@@ -6,7 +6,7 @@ enum TickDirection { up, down, flat }
 
 /// Immutable live quote snapshot for a single stock symbol.
 class StockQuote extends Equatable {
-  StockQuote({
+  const StockQuote({
     required this.symbol,
     required this.lastPrice,
     required this.previousClose,
@@ -14,10 +14,7 @@ class StockQuote extends Equatable {
     required this.tickSequence,
     required this.direction,
     required this.updatedAt,
-    List<int>? recentPricesPaise,
-  }) : recentPricesPaise = List<int>.unmodifiable(
-          recentPricesPaise ?? [previousClose.paise, lastPrice.paise],
-        );
+  });
 
   final String symbol;
   final Money lastPrice;
@@ -26,7 +23,6 @@ class StockQuote extends Equatable {
   final int tickSequence;
   final TickDirection direction;
   final DateTime updatedAt;
-  final List<int> recentPricesPaise;
 
   Money get dayChange => lastPrice - previousClose;
 
@@ -42,6 +38,5 @@ class StockQuote extends Equatable {
         tickSequence,
         direction,
         updatedAt,
-        recentPricesPaise,
       ];
 }

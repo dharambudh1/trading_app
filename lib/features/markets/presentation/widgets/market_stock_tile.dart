@@ -3,9 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/price_flash_badge.dart';
-import '../../../../core/widgets/stock_avatar.dart';
 import '../../../../domain/market/stock_info.dart';
 import '../../../../domain/market/stock_quote.dart';
 
@@ -33,135 +31,111 @@ class MarketStockTile extends StatelessWidget {
 
     if (isGrid) {
       return RepaintBoundary(
-        child: AppCard(
-          onTap: onTap,
-          padding: const EdgeInsets.all(13),
-          borderRadius: 18,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
+        child: Material(
+          color: palette.surface,
+          borderRadius: BorderRadius.circular(14),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: palette.divider, width: 0.7),
+              ),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      StockAvatar(stock: stock, size: 30),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              stock.symbol,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w800,
-                                color: palette.textPrimary,
-                              ),
-                            ),
-                            Text(
-                              sectorText,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: palette.textSecondary,
-                              ),
-                            ),
-                          ],
+                      Text(
+                        stock.symbol,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.2,
+                          color: palette.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        stock.companyName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: palette.textSecondary,
                         ),
                       ),
                     ],
                   ),
+                  Align(
+                    alignment: Alignment.bottomLeft,
+                    child: PriceFlashBadge(
+                      quoteListenable: quoteListenable,
+                      priceFontSize: 15.5,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+                  ),
                 ],
               ),
-              Align(
-                alignment: Alignment.bottomLeft,
-                child: PriceFlashBadge(
-                  quoteListenable: quoteListenable,
-                  priceFontSize: 15,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       );
     }
 
     return RepaintBoundary(
-      child: AppCard(
-        onTap: onTap,
-        margin: const EdgeInsets.fromLTRB(14, 4, 14, 4),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        borderRadius: 16,
-        child: Row(
-          children: [
-            StockAvatar(stock: stock, size: 40),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
+      child: Material(
+        color: palette.canvas,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: palette.divider, width: 0.7),
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         stock.symbol,
                         style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.2,
                           color: palette.textPrimary,
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 1.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: palette.elevatedSurface,
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          child: Text(
-                            sectorText,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w600,
-                              color: palette.textSecondary,
-                            ),
-                          ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${stock.companyName} · $sectorText',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: palette.textSecondary,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    stock.companyName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      color: palette.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 12),
+                PriceFlashBadge(
+                  quoteListenable: quoteListenable,
+                  priceFontSize: 15.5,
+                ),
+              ],
             ),
-            const SizedBox(width: 8),
-            PriceFlashBadge(
-              quoteListenable: quoteListenable,
-              showSparkline: true,
-              priceFontSize: 14.5,
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -18,14 +18,14 @@ class SegmentOption<T> {
   final Key? buttonKey;
 }
 
-/// Smooth sliding segmented pill selector for Theme, Language, and Buy/Sell.
+/// Clean sliding segmented control with subtle elevation and zero heavy outlines.
 class SlidingSegmentControl<T> extends StatelessWidget {
   const SlidingSegmentControl({
     super.key,
     required this.options,
     required this.selectedValue,
     required this.onChanged,
-    this.height = 44,
+    this.height = 42,
   });
 
   final List<SegmentOption<T>> options;
@@ -39,15 +39,19 @@ class SlidingSegmentControl<T> extends StatelessWidget {
     final selectedIdx = options
         .indexWhere((o) => o.value == selectedValue)
         .clamp(0, options.length - 1);
-    final activeColor = options[selectedIdx].activeColor ?? palette.accent;
+    final selectedOption = options[selectedIdx];
+    final hasCustomColor = selectedOption.activeColor != null;
+    final thumbColor = hasCustomColor
+        ? selectedOption.activeColor!.withValues(alpha: 0.16)
+        : palette.canvas;
+    final textActiveColor = selectedOption.activeColor ?? palette.textPrimary;
 
     return Container(
       height: height,
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: palette.elevatedSurface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.border),
+        color: palette.subtleFill,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -55,7 +59,7 @@ class SlidingSegmentControl<T> extends StatelessWidget {
           return Stack(
             children: [
               AnimatedPositioned(
-                duration: const Duration(milliseconds: 210),
+                duration: const Duration(milliseconds: 200),
                 curve: Curves.easeOutCubic,
                 left: selectedIdx * itemWidth,
                 top: 0,
@@ -63,12 +67,17 @@ class SlidingSegmentControl<T> extends StatelessWidget {
                 width: itemWidth,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: activeColor.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: activeColor.withValues(alpha: 0.7),
-                      width: 1.2,
-                    ),
+                    color: thumbColor,
+                    borderRadius: BorderRadius.circular(9),
+                    boxShadow: hasCustomColor
+                        ? null
+                        : [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.08),
+                              blurRadius: 6,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
                   ),
                 ),
               ),
@@ -78,7 +87,7 @@ class SlidingSegmentControl<T> extends StatelessWidget {
                     Expanded(
                       child: InkWell(
                         key: option.buttonKey,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(9),
                         onTap: () => onChanged(option.value),
                         child: Center(
                           child: Row(
@@ -87,9 +96,9 @@ class SlidingSegmentControl<T> extends StatelessWidget {
                               if (option.icon != null) ...[
                                 Icon(
                                   option.icon,
-                                  size: 16,
+                                  size: 15,
                                   color: option.value == selectedValue
-                                      ? (option.activeColor ?? palette.accent)
+                                      ? textActiveColor
                                       : palette.textSecondary,
                                 ),
                                 const SizedBox(width: 6),
@@ -102,10 +111,10 @@ class SlidingSegmentControl<T> extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: option.value == selectedValue
-                                        ? FontWeight.w800
-                                        : FontWeight.w600,
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
                                     color: option.value == selectedValue
-                                        ? (option.activeColor ?? palette.accent)
+                                        ? textActiveColor
                                         : palette.textSecondary,
                                   ),
                                 ),

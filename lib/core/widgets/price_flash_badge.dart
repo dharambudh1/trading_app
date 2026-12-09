@@ -3,24 +3,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../domain/market/stock_quote.dart';
-import 'mini_sparkline.dart';
 
-/// Displays live LTP, day change, change %, and optional mini sparkline with
-/// a directional green/red flash on tick, isolated inside a [RepaintBoundary].
+/// Displays live LTP, day change, and change % with a clean, borderless
+/// directional tick flash isolated inside a [RepaintBoundary].
 class PriceFlashBadge extends StatefulWidget {
   const PriceFlashBadge({
     super.key,
     required this.quoteListenable,
     this.priceFontSize = 15,
     this.showDayChange = true,
-    this.showSparkline = false,
     this.crossAxisAlignment = CrossAxisAlignment.end,
   });
 
   final ValueListenable<StockQuote> quoteListenable;
   final double priceFontSize;
   final bool showDayChange;
-  final bool showSparkline;
   final CrossAxisAlignment crossAxisAlignment;
 
   @override
@@ -39,7 +36,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
     super.initState();
     _flashController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 380),
+      duration: const Duration(milliseconds: 340),
     );
     _attachListenable(widget.quoteListenable);
   }
@@ -66,8 +63,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
     final hasNewTick = next.tickSequence > _lastSequence;
     _lastSequence = next.tickSequence;
 
-    final shouldFlash =
-        hasNewTick && next.direction != TickDirection.flat;
+    final shouldFlash = hasNewTick && next.direction != TickDirection.flat;
 
     setState(() {
       _quote = next;
@@ -93,99 +89,81 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
     final palette = context.palette;
     final dayChange = _quote.dayChange;
     final dayColor = palette.pnlColor(dayChange.paise);
-    final signColor = _flashDirection == TickDirection.up
+    final tickColor = _flashDirection == TickDirection.up
         ? palette.gain
         : (_flashDirection == TickDirection.down
             ? palette.loss
-            : palette.textSecondary);
-
-    final badgeColumn = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: widget.crossAxisAlignment,
-      children: [
-        AnimatedBuilder(
-          animation: _flashController,
-          builder: (context, child) {
-            final active = _flashController.isAnimating &&
-                _flashDirection != TickDirection.flat;
-            final progress = active ? (1.0 - _flashController.value) : 0.0;
-            final bgColor = active
-                ? signColor.withValues(alpha: 0.22 * progress)
-                : Colors.transparent;
-            final borderColor = active
-                ? signColor.withValues(alpha: 0.52 * progress)
-                : Colors.transparent;
-
-            return Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: borderColor, width: 1),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (active) ...[
-                    Text(
-                      _flashDirection == TickDirection.up ? '▲' : '▼',
-                      style: TextStyle(
-                        fontSize: widget.priceFontSize * 0.65,
-                        fontWeight: FontWeight.w800,
-                        color: signColor,
-                      ),
-                    ),
-                    const SizedBox(width: 3),
-                  ],
-                  Text(
-                    _quote.lastPrice.formatInr(),
-                    style: AppTheme.numericStyle(
-                      context,
-                      fontSize: widget.priceFontSize,
-                      fontWeight: FontWeight.w700,
-                      color: active ? signColor : palette.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-        if (widget.showDayChange) ...[
-          const SizedBox(height: 2),
-          Padding(
-            padding: EdgeInsets.only(
-              right: widget.crossAxisAlignment == CrossAxisAlignment.end ? 7 : 0,
-              left: widget.crossAxisAlignment == CrossAxisAlignment.start ? 7 : 0,
-            ),
-            child: Text(
-              '${dayChange.formatInr(signed: true, showSymbol: false)} (${_quote.dayChangePercentFormatted})',
-              style: AppTheme.numericStyle(
-                context,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                color: dayColor,
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-
-    if (!widget.showSparkline) {
-      return RepaintBoundary(child: badgeColumn);
-    }
+            : palette.textPrimary);
 
     return RepaintBoundary(
-      child: Row(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: widget.crossAxisAlignment,
         children: [
-          MiniSparkline(
-            pointsPaise: _quote.recentPricesPaise,
-            color: dayColor,
+          AnimatedBuilder(
+            animation: _flashController,
+            builder: (context, _) {
+              final active = _flashController.isAnimating &&
+                  _flashDirection != TickDirection.flat;
+              final progress = active ? (1.0 - _flashController.value) : 0.0;
+
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: active
+                      ? tickColor.withValues(alpha: 0.16 * progress)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (active) ...[
+                      Text(
+                        _flashDirection == TickDirection.up ? '▲' : '▼',
+                        style: TextStyle(
+                          fontSize: widget.priceFontSize * 0.58,
+                          fontWeight: FontWeight.w700,
+                          color: tickColor,
+                        ),
+                      ),
+                      const SizedBox(width: 3),
+                    ],
+                    Text(
+                      _quote.lastPrice.formatInr(),
+                      style: AppTheme.numericStyle(
+                        context,
+                        fontSize: widget.priceFontSize,
+                        fontWeight: FontWeight.w600,
+                        color: active ? tickColor : palette.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
-          const SizedBox(width: 8),
-          badgeColumn,
+          if (widget.showDayChange) ...[
+            const SizedBox(height: 2),
+            Padding(
+              padding: EdgeInsets.only(
+                right:
+                    widget.crossAxisAlignment == CrossAxisAlignment.end ? 5 : 0,
+                left: widget.crossAxisAlignment == CrossAxisAlignment.start
+                    ? 5
+                    : 0,
+              ),
+              child: Text(
+                '${dayChange.formatInr(signed: true, showSymbol: false)} (${_quote.dayChangePercentFormatted})',
+                style: AppTheme.numericStyle(
+                  context,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: dayColor,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

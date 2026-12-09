@@ -20,34 +20,32 @@ class WatchlistSelectorBar extends StatelessWidget {
         final active = state.activeWatchlist;
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: palette.divider, width: 0.7),
+            ),
+          ),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
                 for (final wl in state.watchlists) ...[
-                  _WatchlistPill(
+                  _WatchlistTab(
                     watchlist: wl,
                     isSelected: wl.id == active?.id,
                     onTap: () =>
                         context.read<WatchlistCubit>().selectWatchlist(wl.id),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 20),
                 ],
                 InkWell(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(8),
                   onTap: () => showCreateWatchlistDialog(context),
-                  child: Container(
+                  child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 13,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: palette.elevatedSurface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: palette.accent.withValues(alpha: 0.4),
-                      ),
+                      horizontal: 6,
+                      vertical: 11,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -55,15 +53,15 @@ class WatchlistSelectorBar extends StatelessWidget {
                         Icon(
                           Icons.add_rounded,
                           size: 16,
-                          color: palette.accent,
+                          color: palette.textSecondary,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 3),
                         Text(
                           l10n.newWatchlist,
                           style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: palette.accent,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            color: palette.textSecondary,
                           ),
                         ),
                       ],
@@ -133,7 +131,10 @@ class WatchlistSelectorBar extends StatelessWidget {
             child: Text(l10n.cancelButton),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: palette.loss),
+            style: FilledButton.styleFrom(
+              backgroundColor: palette.loss,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(l10n.deleteButton),
           ),
@@ -238,8 +239,8 @@ class _WatchlistNameDialogState extends State<_WatchlistNameDialog> {
   }
 }
 
-class _WatchlistPill extends StatelessWidget {
-  const _WatchlistPill({
+class _WatchlistTab extends StatelessWidget {
+  const _WatchlistTab({
     required this.watchlist,
     required this.isSelected,
     required this.onTap,
@@ -254,25 +255,15 @@ class _WatchlistPill extends StatelessWidget {
     final palette = context.palette;
 
     return InkWell(
-      borderRadius: BorderRadius.circular(20),
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 11),
         decoration: BoxDecoration(
-          gradient: isSelected
-              ? LinearGradient(
-                  colors: [
-                    palette.accent.withValues(alpha: 0.22),
-                    palette.accentSecondary.withValues(alpha: 0.14),
-                  ],
-                )
-              : null,
-          color: isSelected ? null : palette.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? palette.accent : palette.border,
+          border: Border(
+            bottom: BorderSide(
+              color: isSelected ? palette.textPrimary : Colors.transparent,
+              width: 2,
+            ),
           ),
         ),
         child: Row(
@@ -281,28 +272,19 @@ class _WatchlistPill extends StatelessWidget {
             Text(
               watchlist.name,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? palette.accent : palette.textPrimary,
+                color: isSelected ? palette.textPrimary : palette.textSecondary,
               ),
             ),
-            const SizedBox(width: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? palette.accent.withValues(alpha: 0.2)
-                    : palette.elevatedSurface,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '${watchlist.symbols.length}',
-                style: AppTheme.numericStyle(
-                  context,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: isSelected ? palette.accent : palette.textSecondary,
-                ),
+            const SizedBox(width: 5),
+            Text(
+              '${watchlist.symbols.length}',
+              style: AppTheme.numericStyle(
+                context,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: palette.textSecondary,
               ),
             ),
           ],

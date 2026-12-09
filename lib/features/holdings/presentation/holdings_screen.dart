@@ -32,10 +32,9 @@ class HoldingsScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(l10n.holdingsTitle),
         actions: [
-          TextButton.icon(
+          TextButton(
             onPressed: () => onOpenTicket(StockUniverse.symbols.first),
-            icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-            label: Text(l10n.tradeAction),
+            child: Text(l10n.tradeAction),
           ),
           const PreferencesButton(),
         ],
@@ -57,16 +56,21 @@ class HoldingsScreen extends StatelessWidget {
               PortfolioSummaryCard(
                 summaryListenable: cubit.summaryListenable,
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              Container(
+                padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: palette.divider, width: 0.7),
+                  ),
+                ),
                 child: Row(
                   children: [
                     Text(
                       l10n.sortByLabel,
                       style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.4,
                         color: palette.textSecondary,
                       ),
                     ),
@@ -83,7 +87,7 @@ class HoldingsScreen extends StatelessWidget {
                                 ascending: state.sortAscending,
                                 onTap: () => cubit.setSort(field),
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: 6),
                             ],
                           ],
                         ),
@@ -149,18 +153,13 @@ class _SortChip extends StatelessWidget {
     final palette = context.palette;
 
     return InkWell(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(16),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         decoration: BoxDecoration(
-          color: selected
-              ? palette.accent.withValues(alpha: 0.16)
-              : palette.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: selected ? palette.accent : palette.border,
-          ),
+          color: selected ? palette.subtleFill : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -168,9 +167,9 @@ class _SortChip extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 12.5,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected ? palette.accent : palette.textSecondary,
+                color: selected ? palette.textPrimary : palette.textSecondary,
               ),
             ),
             if (selected) ...[
@@ -179,8 +178,8 @@ class _SortChip extends StatelessWidget {
                 ascending
                     ? Icons.arrow_upward_rounded
                     : Icons.arrow_downward_rounded,
-                size: 14,
-                color: palette.accent,
+                size: 13,
+                color: palette.textPrimary,
               ),
             ],
           ],

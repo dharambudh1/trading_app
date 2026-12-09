@@ -50,11 +50,11 @@ class WatchlistScreen extends StatelessWidget {
                           : l10n.editItemsTooltip,
                       icon: Icon(
                         state.isEditMode
-                            ? Icons.check_circle_rounded
+                            ? Icons.check_rounded
                             : Icons.tune_rounded,
                         size: 20,
                         color: state.isEditMode
-                            ? palette.accent
+                            ? palette.gain
                             : palette.textSecondary,
                       ),
                       onPressed: () =>
@@ -63,8 +63,8 @@ class WatchlistScreen extends StatelessWidget {
                   PopupMenuButton<String>(
                     tooltip: l10n.watchlistActionsTooltip,
                     icon: Icon(
-                      Icons.more_vert_rounded,
-                      size: 20,
+                      Icons.more_horiz_rounded,
+                      size: 21,
                       color: palette.textSecondary,
                     ),
                     onSelected: (action) {
@@ -132,98 +132,65 @@ class WatchlistScreen extends StatelessWidget {
                   );
                 }
 
-                return Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-                      child: Row(
-                        children: [
-                          Text(
-                            l10n.watchlistReorderHint,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: palette.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: ReorderableListView.builder(
-                        buildDefaultDragHandles: false,
-                        padding: const EdgeInsets.only(
-                          bottom: AppTheme.floatingNavClearance,
-                        ),
-                        proxyDecorator: (child, index, animation) => Material(
-                          color: Colors.transparent,
-                          elevation: 8,
-                          borderRadius: BorderRadius.circular(16),
-                          child: child,
-                        ),
-                        itemCount: active.symbols.length,
-                        onReorderItem: (oldIndex, targetIndex) => context
-                            .read<WatchlistCubit>()
-                            .reorderStock(active.id, oldIndex, targetIndex),
-                        itemBuilder: (context, index) {
-                          final symbol = active.symbols[index];
-                          final itemKey = ValueKey('${active.id}::$symbol');
+                return ReorderableListView.builder(
+                  buildDefaultDragHandles: false,
+                  padding: const EdgeInsets.only(
+                    bottom: AppTheme.floatingNavClearance,
+                  ),
+                  proxyDecorator: (child, index, animation) => Material(
+                    color: palette.surface,
+                    elevation: 6,
+                    child: child,
+                  ),
+                  itemCount: active.symbols.length,
+                  onReorderItem: (oldIndex, targetIndex) => context
+                      .read<WatchlistCubit>()
+                      .reorderStock(active.id, oldIndex, targetIndex),
+                  itemBuilder: (context, index) {
+                    final symbol = active.symbols[index];
+                    final itemKey = ValueKey('${active.id}::$symbol');
 
-                          return Padding(
-                            key: itemKey,
-                            padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
-                              child: Dismissible(
-                                key: ValueKey('dismiss_${active.id}::$symbol'),
-                                direction: DismissDirection.endToStart,
-                                background: Container(
-                                  decoration: BoxDecoration(
-                                    color: palette.loss,
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  alignment: Alignment.centerRight,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 20,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        l10n.removeAction,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      const Icon(
-                                        Icons.delete_outline_rounded,
-                                        color: Colors.white,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                onDismissed: (_) => context
-                                    .read<WatchlistCubit>()
-                                    .removeStock(active.id, symbol),
-                                child: WatchlistStockRow(
-                                  symbol: symbol,
-                                  quoteListenable: marketFeed.watchSymbol(symbol),
-                                  reorderIndex: index,
-                                  isEditMode: state.isEditMode,
-                                  onTap: () => onOpenTicket(symbol),
-                                  onRemove: () => context
-                                      .read<WatchlistCubit>()
-                                      .removeStock(active.id, symbol),
-                                ),
+                    return Dismissible(
+                      key: itemKey,
+                      direction: DismissDirection.endToStart,
+                      background: Container(
+                        color: palette.loss,
+                        alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              l10n.removeAction,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                          );
-                        },
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.delete_outline_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                      onDismissed: (_) => context
+                          .read<WatchlistCubit>()
+                          .removeStock(active.id, symbol),
+                      child: WatchlistStockRow(
+                        symbol: symbol,
+                        quoteListenable: marketFeed.watchSymbol(symbol),
+                        reorderIndex: index,
+                        isEditMode: state.isEditMode,
+                        onTap: () => onOpenTicket(symbol),
+                        onRemove: () => context
+                            .read<WatchlistCubit>()
+                            .removeStock(active.id, symbol),
+                      ),
+                    );
+                  },
                 );
               },
             ),
@@ -240,7 +207,7 @@ class WatchlistScreen extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: context.palette.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => BlocProvider.value(
         value: context.read<WatchlistCubit>(),

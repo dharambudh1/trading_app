@@ -25,9 +25,6 @@ class StockInfo extends Equatable {
   final StockSector sector;
   final Money startingPrice;
 
-  String get monogram =>
-      symbol.length >= 2 ? symbol.substring(0, 2) : symbol;
-
   @override
   List<Object?> get props => [symbol, companyName, sector, startingPrice];
 }

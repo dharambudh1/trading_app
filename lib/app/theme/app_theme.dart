@@ -1,67 +1,59 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Semantic financial palette exposed through [ThemeData.extensions].
+/// Restrained monochrome financial palette with sharp semantic gain/loss tones.
 class TradingPalette extends ThemeExtension<TradingPalette> {
   const TradingPalette({
     required this.canvas,
     required this.surface,
-    required this.elevatedSurface,
-    required this.border,
+    required this.subtleFill,
+    required this.divider,
     required this.textPrimary,
     required this.textSecondary,
     required this.gain,
     required this.loss,
     required this.accent,
-    required this.accentSecondary,
     required this.navBackground,
-    required this.heroStart,
-    required this.heroEnd,
+    required this.onAccent,
   });
 
   final Color canvas;
   final Color surface;
-  final Color elevatedSurface;
-  final Color border;
+  final Color subtleFill;
+  final Color divider;
   final Color textPrimary;
   final Color textSecondary;
   final Color gain;
   final Color loss;
   final Color accent;
-  final Color accentSecondary;
   final Color navBackground;
-  final Color heroStart;
-  final Color heroEnd;
+  final Color onAccent;
 
   static const dark = TradingPalette(
-    canvas: Color(0xFF070A0F),
-    surface: Color(0xFF101621),
-    elevatedSurface: Color(0xFF17202E),
-    border: Color(0xFF233044),
-    textPrimary: Color(0xFFF4F7FB),
-    textSecondary: Color(0xFF8C9BB2),
-    gain: Color(0xFF10B981),
-    loss: Color(0xFFF43F5E),
-    accent: Color(0xFF3B82F6),
-    accentSecondary: Color(0xFF6366F1),
-    navBackground: Color(0xD9121A27),
-    heroStart: Color(0xFF131E31),
-    heroEnd: Color(0xFF0E1522),
+    canvas: Color(0xFF0A0B0E),
+    surface: Color(0xFF13151A),
+    subtleFill: Color(0xFF1C1F27),
+    divider: Color(0x14FFFFFF), // 8% white hairline
+    textPrimary: Color(0xFFF3F4F6),
+    textSecondary: Color(0xFF8B909E),
+    gain: Color(0xFF00C875),
+    loss: Color(0xFFFF4D4F),
+    accent: Color(0xFFF3F4F6),
+    navBackground: Color(0xE615171E),
+    onAccent: Color(0xFF0A0B0E),
   );
 
   static const light = TradingPalette(
-    canvas: Color(0xFFF2F5FA),
-    surface: Color(0xFFFFFFFF),
-    elevatedSurface: Color(0xFFEAF0F8),
-    border: Color(0xFFD9E2EF),
-    textPrimary: Color(0xFF0B1324),
-    textSecondary: Color(0xFF5D6B82),
-    gain: Color(0xFF059669),
-    loss: Color(0xFFE11D48),
-    accent: Color(0xFF2563EB),
-    accentSecondary: Color(0xFF4F46E5),
-    navBackground: Color(0xE8FFFFFF),
-    heroStart: Color(0xFFFFFFFF),
-    heroEnd: Color(0xFFEEF4FF),
+    canvas: Color(0xFFFFFFFF),
+    surface: Color(0xFFF7F8FA),
+    subtleFill: Color(0xFFECEEF2),
+    divider: Color(0x12000000), // 7% black hairline
+    textPrimary: Color(0xFF0F1115),
+    textSecondary: Color(0xFF6B7280),
+    gain: Color(0xFF009E5B),
+    loss: Color(0xFFDC2626),
+    accent: Color(0xFF0F1115),
+    navBackground: Color(0xEEFFFFFF),
+    onAccent: Color(0xFFFFFFFF),
   );
 
   Color pnlColor(int value) {
@@ -74,32 +66,28 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
   TradingPalette copyWith({
     Color? canvas,
     Color? surface,
-    Color? elevatedSurface,
-    Color? border,
+    Color? subtleFill,
+    Color? divider,
     Color? textPrimary,
     Color? textSecondary,
     Color? gain,
     Color? loss,
     Color? accent,
-    Color? accentSecondary,
     Color? navBackground,
-    Color? heroStart,
-    Color? heroEnd,
+    Color? onAccent,
   }) {
     return TradingPalette(
       canvas: canvas ?? this.canvas,
       surface: surface ?? this.surface,
-      elevatedSurface: elevatedSurface ?? this.elevatedSurface,
-      border: border ?? this.border,
+      subtleFill: subtleFill ?? this.subtleFill,
+      divider: divider ?? this.divider,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       gain: gain ?? this.gain,
       loss: loss ?? this.loss,
       accent: accent ?? this.accent,
-      accentSecondary: accentSecondary ?? this.accentSecondary,
       navBackground: navBackground ?? this.navBackground,
-      heroStart: heroStart ?? this.heroStart,
-      heroEnd: heroEnd ?? this.heroEnd,
+      onAccent: onAccent ?? this.onAccent,
     );
   }
 
@@ -109,17 +97,15 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
     return TradingPalette(
       canvas: Color.lerp(canvas, other.canvas, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
-      elevatedSurface: Color.lerp(elevatedSurface, other.elevatedSurface, t)!,
-      border: Color.lerp(border, other.border, t)!,
+      subtleFill: Color.lerp(subtleFill, other.subtleFill, t)!,
+      divider: Color.lerp(divider, other.divider, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       gain: Color.lerp(gain, other.gain, t)!,
       loss: Color.lerp(loss, other.loss, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
-      accentSecondary: Color.lerp(accentSecondary, other.accentSecondary, t)!,
       navBackground: Color.lerp(navBackground, other.navBackground, t)!,
-      heroStart: Color.lerp(heroStart, other.heroStart, t)!,
-      heroEnd: Color.lerp(heroEnd, other.heroEnd, t)!,
+      onAccent: Color.lerp(onAccent, other.onAccent, t)!,
     );
   }
 }
@@ -130,8 +116,7 @@ extension TradingThemeX on BuildContext {
 }
 
 abstract final class AppTheme {
-  /// Bottom scroll clearance so content comfortably clears the floating nav pill.
-  static const double floatingNavClearance = 104;
+  static const double floatingNavClearance = 96;
 
   static const List<FontFeature> tabularFeatures = [
     FontFeature.tabularFigures(),
@@ -161,9 +146,11 @@ abstract final class AppTheme {
       brightness: brightness,
       scaffoldBackgroundColor: palette.canvas,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: palette.accent,
+        seedColor: const Color(0xFF2563EB),
         brightness: brightness,
         surface: palette.surface,
+        primary: palette.accent,
+        onPrimary: palette.onAccent,
       ),
       extensions: [palette],
     );
@@ -175,68 +162,68 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        titleSpacing: 18,
         titleTextStyle: TextStyle(
           color: palette.textPrimary,
-          fontSize: 21,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.5,
-        ),
-      ),
-      cardTheme: CardThemeData(
-        color: palette.surface,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: palette.border),
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.6,
         ),
       ),
       dividerTheme: DividerThemeData(
-        color: palette.border.withValues(alpha: 0.7),
-        thickness: 1,
-        space: 1,
+        color: palette.divider,
+        thickness: 0.7,
+        space: 0.7,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
+          backgroundColor: palette.accent,
+          foregroundColor: palette.onAccent,
+          shape: const StadiumBorder(),
           textStyle: const TextStyle(
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.1,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.1,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          side: BorderSide(color: palette.border),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
+          foregroundColor: palette.textPrimary,
+          side: BorderSide(color: palette.divider, width: 1),
+          shape: const StadiumBorder(),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: palette.textPrimary,
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: palette.elevatedSurface,
+        fillColor: palette.subtleFill,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: palette.border),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: palette.border),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: palette.accent, width: 1.5),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: palette.textSecondary.withValues(alpha: 0.45),
+            width: 1,
+          ),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: palette.loss, width: 1.3),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: palette.loss, width: 1),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: palette.loss, width: 1.5),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: palette.loss, width: 1.2),
         ),
       ),
     );

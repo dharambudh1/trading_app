@@ -42,6 +42,8 @@ class _MarketsScreenState extends State<MarketsScreen> {
               _isGridView
                   ? Icons.view_list_rounded
                   : Icons.grid_view_rounded,
+              size: 20,
+              color: palette.textSecondary,
             ),
             onPressed: () => setState(() => _isGridView = !_isGridView),
           ),
@@ -51,40 +53,13 @@ class _MarketsScreenState extends State<MarketsScreen> {
       body: Column(
         children: [
           FeedControlsBar(marketFeed: widget.marketFeed),
-          if (!_isGridView)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 2, 18, 6),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.marketsHeaderSymbol,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                      color: palette.textSecondary,
-                    ),
-                  ),
-                  Text(
-                    l10n.marketsHeaderPrice,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                      color: palette.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
           Expanded(
             child: _isGridView
                 ? GridView.builder(
                     padding: const EdgeInsets.fromLTRB(
+                      16,
                       14,
-                      4,
-                      14,
+                      16,
                       AppTheme.floatingNavClearance,
                     ),
                     gridDelegate:
@@ -92,7 +67,7 @@ class _MarketsScreenState extends State<MarketsScreen> {
                       crossAxisCount: 2,
                       crossAxisSpacing: 10,
                       mainAxisSpacing: 10,
-                      childAspectRatio: 1.48,
+                      childAspectRatio: 1.5,
                     ),
                     itemCount: StockUniverse.all.length,
                     itemBuilder: (context, index) {

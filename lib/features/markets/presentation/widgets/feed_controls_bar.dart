@@ -4,7 +4,7 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../domain/market/market_feed.dart';
 
-/// Real-time feed speed and pause controls for testing normal and stress loads.
+/// Compact flat feed speed and pause toolbar for Markets.
 class FeedControlsBar extends StatefulWidget {
   const FeedControlsBar({
     super.key,
@@ -29,18 +29,14 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
       valueListenable: widget.marketFeed.metricsListenable,
       builder: (context, metrics, _) {
         final cfg = metrics.config;
-        final isStress = cfg.ticksPerSecond >= 50;
-        final statusColor = cfg.isPaused
-            ? palette.textSecondary
-            : (isStress ? palette.accent : palette.gain);
+        final statusColor = cfg.isPaused ? palette.textSecondary : palette.gain;
 
         return Container(
-          margin: const EdgeInsets.fromLTRB(14, 4, 14, 8),
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          padding: const EdgeInsets.fromLTRB(18, 4, 10, 10),
           decoration: BoxDecoration(
-            color: palette.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: palette.border),
+            border: Border(
+              bottom: BorderSide(color: palette.divider, width: 0.7),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,49 +44,30 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
+                    width: 7,
+                    height: 7,
                     decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: statusColor.withValues(alpha: 0.4),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: statusColor,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          cfg.isPaused
-                              ? l10n.feedPaused
-                              : l10n.feedLiveStatus(
-                                  metrics.actualTicksPerSecond,
-                                  cfg.ticksPerSecond,
-                                ),
-                          style: AppTheme.numericStyle(
-                            context,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: cfg.isPaused
-                                ? palette.textSecondary
-                                : palette.textPrimary,
-                          ),
-                        ),
-                      ],
+                      shape: BoxShape.circle,
+                      color: statusColor,
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Text(
+                      cfg.isPaused
+                          ? l10n.feedPaused
+                          : l10n.feedLiveStatus(
+                              metrics.actualTicksPerSecond,
+                              cfg.ticksPerSecond,
+                            ),
+                      style: AppTheme.numericStyle(
+                        context,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ),
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     tooltip: _showSlider
@@ -98,9 +75,9 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                         : l10n.customRateTooltip,
                     icon: Icon(
                       Icons.tune_rounded,
-                      size: 19,
+                      size: 18,
                       color: _showSlider
-                          ? palette.accent
+                          ? palette.textPrimary
                           : palette.textSecondary,
                     ),
                     onPressed: () =>
@@ -115,7 +92,7 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                       cfg.isPaused
                           ? Icons.play_arrow_rounded
                           : Icons.pause_rounded,
-                      size: 21,
+                      size: 20,
                       color: palette.textPrimary,
                     ),
                     onPressed: () =>
@@ -123,34 +100,17 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 6),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
                     for (final preset in FeedSpeedPreset.values) ...[
-                      ChoiceChip(
-                        label: Text(
-                          '${preset.localize(l10n)} (${l10n.ticksPerSecondShort(preset.ticksPerSecond)})',
-                        ),
+                      _SpeedPill(
+                        label:
+                            '${preset.localize(l10n)} (${l10n.ticksPerSecondShort(preset.ticksPerSecond)})',
                         selected: cfg.ticksPerSecond == preset.ticksPerSecond,
-                        visualDensity: VisualDensity.compact,
-                        labelStyle: AppTheme.numericStyle(
-                          context,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: cfg.ticksPerSecond == preset.ticksPerSecond
-                              ? palette.accent
-                              : palette.textSecondary,
-                        ),
-                        selectedColor: palette.accent.withValues(alpha: 0.16),
-                        backgroundColor: palette.elevatedSurface,
-                        side: BorderSide(
-                          color: cfg.ticksPerSecond == preset.ticksPerSecond
-                              ? palette.accent
-                              : palette.border,
-                        ),
-                        onSelected: (_) => widget.marketFeed
+                        onTap: () => widget.marketFeed
                             .setTickRate(preset.ticksPerSecond),
                       ),
                       const SizedBox(width: 6),
@@ -189,7 +149,7 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                         style: AppTheme.numericStyle(
                           context,
                           fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -200,6 +160,44 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
           ),
         );
       },
+    );
+  }
+}
+
+class _SpeedPill extends StatelessWidget {
+  const _SpeedPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? palette.subtleFill : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Text(
+          label,
+          style: AppTheme.numericStyle(
+            context,
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? palette.textPrimary : palette.textSecondary,
+          ),
+        ),
+      ),
     );
   }
 }

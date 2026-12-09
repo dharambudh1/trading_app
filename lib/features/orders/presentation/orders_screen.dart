@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/stock_universe.dart';
 import '../../../core/l10n/l10n_extensions.dart';
-import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/empty_state_view.dart';
 import '../../../core/widgets/preferences_sheet.dart';
 import '../../../domain/portfolio/order.dart';
@@ -30,10 +29,9 @@ class OrdersScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(l10n.ordersTitle),
         actions: [
-          TextButton.icon(
+          TextButton(
             onPressed: () => onOpenTicket(StockUniverse.symbols.first),
-            icon: const Icon(Icons.add_rounded, size: 18),
-            label: Text(l10n.newOrderAction),
+            child: Text(l10n.newOrderAction),
           ),
           const PreferencesButton(),
         ],
@@ -43,14 +41,13 @@ class OrdersScreen extends StatelessWidget {
         builder: (context, snapshot, _) {
           return Column(
             children: [
-              AppCard(
-                margin: const EdgeInsets.fromLTRB(14, 8, 14, 10),
-                padding: const EdgeInsets.all(18),
-                borderRadius: 20,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [palette.heroStart, palette.heroEnd],
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: palette.divider, width: 0.7),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -61,47 +58,46 @@ class OrdersScreen extends StatelessWidget {
                           Text(
                             l10n.availableWalletBalanceLabel,
                             style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.5,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
                               color: palette.textSecondary,
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           Text(
                             snapshot.walletBalance.formatInr(),
                             style: AppTheme.numericStyle(
                               context,
-                              fontSize: 23,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 27,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    OutlinedButton.icon(
+                    OutlinedButton(
                       onPressed: () => _confirmReset(context),
-                      icon: const Icon(Icons.refresh_rounded, size: 16),
-                      label: Text(l10n.resetButton),
+                      child: Text(l10n.resetButton),
                     ),
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      l10n.executedOrdersHeader(snapshot.orders.length),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
-                        color: palette.textSecondary,
-                      ),
-                    ),
-                  ],
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: palette.divider, width: 0.7),
+                  ),
+                ),
+                child: Text(
+                  l10n.executedOrdersHeader(snapshot.orders.length),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.4,
+                    color: palette.textSecondary,
+                  ),
                 ),
               ),
               Expanded(
@@ -153,7 +149,10 @@ class OrdersScreen extends StatelessWidget {
             child: Text(l10n.cancelButton),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: palette.loss),
+            style: FilledButton.styleFrom(
+              backgroundColor: palette.loss,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(l10n.resetButton),
           ),
@@ -185,83 +184,90 @@ class _OrderHistoryTile extends StatelessWidget {
     final timeStr =
         DateFormat.MMMd(l10n.localeName).add_jms().format(order.executedAt);
 
-    return AppCard(
-      onTap: onTap,
-      margin: const EdgeInsets.fromLTRB(14, 4, 14, 4),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      borderRadius: 16,
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-            decoration: BoxDecoration(
-              color: sideColor.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: sideColor.withValues(alpha: 0.4)),
-            ),
-            child: Text(
-              order.side.localize(l10n),
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: sideColor,
-              ),
+    return Material(
+      color: palette.canvas,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: palette.divider, width: 0.7),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.orderHistoryTitle(order.symbol, order.quantity),
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
-                    color: palette.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.orderHistoryMeta(
-                    order.executionPrice.formatInr(),
-                    timeStr,
-                  ),
-                  style: AppTheme.numericStyle(
-                    context,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w500,
-                    color: palette.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: Row(
             children: [
-              Text(
-                order.orderValue.formatInr(),
-                style: AppTheme.numericStyle(
-                  context,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          order.side.localize(l10n),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: sideColor,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.orderHistoryTitle(order.symbol, order.quantity),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: palette.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      l10n.orderHistoryMeta(
+                        order.executionPrice.formatInr(),
+                        timeStr,
+                      ),
+                      style: AppTheme.numericStyle(
+                        context,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                l10n.orderStatusExecuted,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
-                  color: palette.gain,
-                ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    order.orderValue.formatInr(),
+                    style: AppTheme.numericStyle(
+                      context,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    l10n.orderStatusExecuted,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: palette.gain,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

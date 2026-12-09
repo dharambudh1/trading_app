@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
 
-/// Consistent empty state presentation across Watchlist, Holdings, and Orders.
+/// Restrained centered empty state across Watchlist, Holdings, and Orders.
 class EmptyStateView extends StatelessWidget {
   const EmptyStateView({
     super.key,
@@ -25,40 +25,31 @@ class EmptyStateView extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(28, 24, 28, 96),
+        padding: const EdgeInsets.fromLTRB(32, 24, 32, 96),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 68,
-              height: 68,
+              width: 56,
+              height: 56,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    palette.accent.withValues(alpha: 0.22),
-                    palette.accentSecondary.withValues(alpha: 0.12),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: palette.accent.withValues(alpha: 0.35),
-                ),
+                color: palette.subtleFill,
+                shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 30, color: palette.accent),
+              child: Icon(icon, size: 26, color: palette.textSecondary),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             Text(
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
                 color: palette.textPrimary,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               subtitle,
               textAlign: TextAlign.center,
@@ -70,10 +61,15 @@ class EmptyStateView extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 20),
-              FilledButton.icon(
+              FilledButton(
                 onPressed: onAction,
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text(actionLabel!),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 12,
+                  ),
+                ),
+                child: Text(actionLabel!),
               ),
             ],
           ],

@@ -5,7 +5,6 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/stock_universe.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/widgets/price_flash_badge.dart';
-import '../../../../core/widgets/stock_avatar.dart';
 import '../../../../domain/market/market_feed.dart';
 import '../../cubit/watchlist_cubit.dart';
 import '../../cubit/watchlist_state.dart';
@@ -53,7 +52,7 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 4, 12, 8),
+                padding: const EdgeInsets.fromLTRB(18, 0, 12, 8),
                 child: Row(
                   children: [
                     Expanded(
@@ -61,12 +60,13 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                         l10n.stockPickerTitle,
                         style: TextStyle(
                           fontSize: 17,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
                           color: palette.textPrimary,
                         ),
                       ),
                     ),
-                    FilledButton.tonal(
+                    TextButton(
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(l10n.doneButton),
                     ),
@@ -84,7 +84,7 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                   onChanged: (value) => setState(() => _query = value),
                 ),
               ),
-              const Divider(height: 1),
+              const Divider(),
               Expanded(
                 child: BlocBuilder<WatchlistCubit, WatchlistState>(
                   builder: (context, state) {
@@ -98,45 +98,29 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                     return ListView.separated(
                       controller: scrollController,
                       itemCount: filtered.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const Divider(indent: 16),
                       itemBuilder: (context, index) {
                         final stock = filtered[index];
                         final isAdded = selectedSymbols.contains(stock.symbol);
 
                         return ListTile(
                           contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 4,
+                            horizontal: 18,
+                            vertical: 3,
                           ),
-                          leading: StockAvatar(stock: stock, size: 38),
                           onTap: () => context
                               .read<WatchlistCubit>()
                               .toggleStock(widget.watchlistId, stock.symbol),
-                          title: Row(
-                            children: [
-                              Text(
-                                stock.symbol,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  color: palette.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  stock.sector.localize(l10n),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    color: palette.textSecondary,
-                                  ),
-                                ),
-                              ),
-                            ],
+                          title: Text(
+                            stock.symbol,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: palette.textPrimary,
+                            ),
                           ),
                           subtitle: Text(
-                            stock.companyName,
+                            '${stock.companyName} · ${stock.sector.localize(l10n)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -150,33 +134,18 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                               PriceFlashBadge(
                                 quoteListenable:
                                     widget.marketFeed.watchSymbol(stock.symbol),
-                                priceFontSize: 13.5,
+                                priceFontSize: 14,
                                 showDayChange: false,
                               ),
-                              const SizedBox(width: 10),
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 140),
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: isAdded
-                                      ? palette.gain.withValues(alpha: 0.16)
-                                      : palette.elevatedSurface,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color:
-                                        isAdded ? palette.gain : palette.border,
-                                  ),
-                                ),
-                                child: Icon(
-                                  isAdded
-                                      ? Icons.check_rounded
-                                      : Icons.add_rounded,
-                                  size: 18,
-                                  color: isAdded
-                                      ? palette.gain
-                                      : palette.textSecondary,
-                                ),
+                              const SizedBox(width: 12),
+                              Icon(
+                                isAdded
+                                    ? Icons.check_circle_rounded
+                                    : Icons.add_circle_outline_rounded,
+                                size: 22,
+                                color: isAdded
+                                    ? palette.gain
+                                    : palette.textSecondary,
                               ),
                             ],
                           ),

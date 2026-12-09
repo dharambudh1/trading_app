@@ -4,10 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/stock_universe.dart';
 import '../../../core/l10n/l10n_extensions.dart';
-import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/price_flash_badge.dart';
 import '../../../core/widgets/sliding_segment_control.dart';
-import '../../../core/widgets/stock_avatar.dart';
 import '../../../domain/market/market_feed.dart';
 import '../../../domain/market/stock_quote.dart';
 import '../../../domain/portfolio/order.dart';
@@ -94,7 +92,7 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
       isScrollControlled: true,
       backgroundColor: palette.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => SafeArea(
         child: ConstrainedBox(
@@ -111,30 +109,34 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                   l10n.selectStockTitle,
                   style: TextStyle(
                     fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
                     color: palette.textPrimary,
                   ),
                 ),
               ),
-              const Divider(height: 1),
+              const Divider(),
               Flexible(
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: StockUniverse.all.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  separatorBuilder: (_, _) => const Divider(indent: 18),
                   itemBuilder: (ctx, index) {
                     final stock = StockUniverse.all[index];
                     final selected = stock.symbol == currentSymbol;
                     return ListTile(
-                      leading: StockAvatar(stock: stock, size: 36),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 2,
+                      ),
                       onTap: () => Navigator.of(ctx).pop(stock.symbol),
                       title: Text(
                         stock.symbol,
                         style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: selected
-                              ? palette.accent
-                              : palette.textPrimary,
+                          fontSize: 15,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w600,
+                          color: palette.textPrimary,
                         ),
                       ),
                       subtitle: Text(
@@ -218,154 +220,75 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
 
                 return Column(
                   children: [
+                    // Flat stock header with live price
+                    InkWell(
+                      onTap: () => _pickStock(context, state.symbol),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(
+                              color: palette.divider,
+                              width: 0.7,
+                            ),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Text(
+                                        stock.symbol,
+                                        style: TextStyle(
+                                          fontSize: 21,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: -0.5,
+                                          color: palette.textPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Icon(
+                                        Icons.keyboard_arrow_down_rounded,
+                                        size: 21,
+                                        color: palette.textSecondary,
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    stock.companyName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: palette.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            PriceFlashBadge(
+                              quoteListenable:
+                                  widget.marketFeed.watchSymbol(state.symbol),
+                              priceFontSize: 19,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
                     Expanded(
                       child: ListView(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
                         children: [
-                          AppCard(
-                            onTap: () => _pickStock(context, state.symbol),
-                            padding: const EdgeInsets.all(16),
-                            borderRadius: 18,
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [palette.heroStart, palette.heroEnd],
-                            ),
-                            child: Row(
-                              children: [
-                                StockAvatar(stock: stock, size: 44),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              stock.symbol,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 18.5,
-                                                fontWeight: FontWeight.w800,
-                                                color: palette.textPrimary,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Icon(
-                                            Icons.keyboard_arrow_down_rounded,
-                                            size: 20,
-                                            color: palette.textSecondary,
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        stock.companyName,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: palette.textSecondary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                PriceFlashBadge(
-                                  quoteListenable: widget.marketFeed
-                                      .watchSymbol(state.symbol),
-                                  priceFontSize: 17,
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Wallet & current holding banner
-                          AppCard(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 12,
-                            ),
-                            borderRadius: 14,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        l10n.availableMarginLabel,
-                                        style: TextStyle(
-                                          fontSize: 10.5,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 0.4,
-                                          color: palette.textSecondary,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 3),
-                                      Text(
-                                        portfolio.walletBalance.formatInr(),
-                                        style: AppTheme.numericStyle(
-                                          context,
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Container(
-                                  width: 1,
-                                  height: 30,
-                                  color: palette.border,
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        l10n.sharesHeldLabel,
-                                        style: TextStyle(
-                                          fontSize: 10.5,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 0.4,
-                                          color: palette.textSecondary,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 3),
-                                      Text(
-                                        holding == null
-                                            ? l10n.zeroShares
-                                            : l10n.sharesAtAvg(
-                                                heldQty,
-                                                holding.avgCost.formatInr(),
-                                              ),
-                                        style: AppTheme.numericStyle(
-                                          context,
-                                          fontSize: 13.5,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Animated Buy / Sell switch
                           SlidingSegmentControl<OrderSide>(
                             selectedValue: state.side,
-                            height: 48,
+                            height: 44,
                             onChanged: (side) =>
                                 context.read<OrderTicketCubit>().setSide(side),
                             options: [
@@ -383,12 +306,12 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 22),
 
                           Text(
                             l10n.quantityMarketOrderLabel,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.w600,
                               color: palette.textSecondary,
                             ),
@@ -403,15 +326,15 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                             ),
                             style: AppTheme.numericStyle(
                               context,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
                             ),
                             decoration: InputDecoration(
                               hintText: l10n.quantityInputHint,
                               suffixText: l10n.sharesSuffix,
                               suffixStyle: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
                                 color: palette.textSecondary,
                               ),
                             ),
@@ -419,7 +342,7 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                 .read<OrderTicketCubit>()
                                 .setRawQuantity(value),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 12),
 
                           ValueListenableBuilder<StockQuote>(
                             valueListenable:
@@ -432,28 +355,28 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
 
                               return Wrap(
                                 spacing: 8,
-                                runSpacing: 6,
+                                runSpacing: 8,
                                 children: [
-                                  _QuickQtyChip(
+                                  _QuickQtyPill(
                                     label: '+1',
                                     onTap: () => _incrementQuantity(1),
                                   ),
-                                  _QuickQtyChip(
+                                  _QuickQtyPill(
                                     label: '+5',
                                     onTap: () => _incrementQuantity(5),
                                   ),
-                                  _QuickQtyChip(
+                                  _QuickQtyPill(
                                     label: '+10',
                                     onTap: () => _incrementQuantity(10),
                                   ),
-                                  _QuickQtyChip(
+                                  _QuickQtyPill(
                                     label: l10n.maxQtyChip(maxQty),
                                     onTap: maxQty > 0
                                         ? () => _applyQuantityText('$maxQty')
                                         : null,
                                   ),
                                   if (state.rawQuantity.isNotEmpty)
-                                    _QuickQtyChip(
+                                    _QuickQtyPill(
                                       label: l10n.clearButton,
                                       onTap: () => _applyQuantityText(''),
                                     ),
@@ -461,9 +384,9 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                               );
                             },
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 24),
 
-                          // Real-time projected order value, margin usage, & inline validation
+                          // Clean editorial key-value breakdown without nested cards
                           ValueListenableBuilder<StockQuote>(
                             valueListenable:
                                 widget.marketFeed.watchSymbol(state.symbol),
@@ -484,127 +407,68 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                       : null);
 
                               final projected = validation.projectedOrderValue;
-                              final double? marginRatio =
-                                  (isBuy &&
-                                          projected != null &&
-                                          portfolio.walletBalance.paise > 0)
-                                      ? (projected.paise /
-                                              portfolio.walletBalance.paise)
-                                          .clamp(0.0, 1.0)
-                                      : null;
 
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  AppCard(
-                                    padding: const EdgeInsets.all(16),
-                                    borderRadius: 16,
-                                    child: Column(
-                                      children: [
-                                        _SummaryRow(
-                                          label: l10n.executionTypeLabel,
-                                          value: l10n.executionTypeMarket,
-                                        ),
-                                        const SizedBox(height: 8),
-                                        _SummaryRow(
-                                          label: l10n.liveMarketPriceLabel,
-                                          value: quote.lastPrice.formatInr(),
-                                        ),
-                                        const Divider(height: 20),
-                                        _SummaryRow(
-                                          label: isBuy
-                                              ? l10n.projectedOrderValueLabel
-                                              : l10n.projectedProceedsLabel,
-                                          value: projected != null
-                                              ? projected.formatInr()
-                                              : '—',
-                                          emphasize: true,
-                                        ),
-                                        if (marginRatio != null) ...[
-                                          const SizedBox(height: 12),
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text(
-                                                l10n.marginUtilizationLabel,
-                                                style: TextStyle(
-                                                  fontSize: 11.5,
-                                                  color: palette.textSecondary,
-                                                ),
-                                              ),
-                                              Text(
-                                                '${(marginRatio * 100).toStringAsFixed(0)}%',
-                                                style: AppTheme.numericStyle(
-                                                  context,
-                                                  fontSize: 11.5,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: projected! >
-                                                          portfolio
-                                                              .walletBalance
-                                                      ? palette.loss
-                                                      : palette.accent,
-                                                ),
-                                              ),
-                                            ],
+                                  _KeyValueLine(
+                                    label: l10n.availableMarginLabel,
+                                    value: portfolio.walletBalance.formatInr(),
+                                  ),
+                                  const Divider(),
+                                  _KeyValueLine(
+                                    label: l10n.sharesHeldLabel,
+                                    value: holding == null
+                                        ? l10n.zeroShares
+                                        : l10n.sharesAtAvg(
+                                            heldQty,
+                                            holding.avgCost.formatInr(),
                                           ),
-                                          const SizedBox(height: 6),
-                                          ClipRRect(
-                                            borderRadius:
-                                                BorderRadius.circular(4),
-                                            child: LinearProgressIndicator(
-                                              minHeight: 5,
-                                              value: marginRatio,
-                                              backgroundColor:
-                                                  palette.elevatedSurface,
-                                              color: projected >
-                                                      portfolio.walletBalance
-                                                  ? palette.loss
-                                                  : palette.accent,
-                                            ),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
+                                  ),
+                                  const Divider(),
+                                  _KeyValueLine(
+                                    label: l10n.liveMarketPriceLabel,
+                                    value: quote.lastPrice.formatInr(),
+                                  ),
+                                  const Divider(),
+                                  _KeyValueLine(
+                                    label: isBuy
+                                        ? l10n.projectedOrderValueLabel
+                                        : l10n.projectedProceedsLabel,
+                                    value: projected != null
+                                        ? projected.formatInr()
+                                        : '—',
+                                    emphasize: true,
                                   ),
                                   if (displayFailure != null) ...[
-                                    const SizedBox(height: 12),
-                                    Container(
+                                    const SizedBox(height: 14),
+                                    Row(
                                       key: const ValueKey(
                                         'order_validation_error',
                                       ),
-                                      padding: const EdgeInsets.all(12),
-                                      decoration: BoxDecoration(
-                                        color: palette.loss
-                                            .withValues(alpha: 0.12),
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color: palette.loss
-                                              .withValues(alpha: 0.5),
-                                        ),
-                                      ),
-                                      child: Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Icon(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 1),
+                                          child: Icon(
                                             Icons.error_outline_rounded,
-                                            size: 18,
+                                            size: 16,
                                             color: palette.loss,
                                           ),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: Text(
-                                              displayFailure.localize(l10n),
-                                              style: TextStyle(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w600,
-                                                color: palette.loss,
-                                              ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            displayFailure.localize(l10n),
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w500,
+                                              color: palette.loss,
                                             ),
                                           ),
-                                        ],
-                                      ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ],
@@ -632,27 +496,26 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                 state.rawQuantity.trim().isEmpty);
 
                         return Container(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                          padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
                           decoration: BoxDecoration(
-                            color: palette.surface,
                             border: Border(
-                              top: BorderSide(color: palette.border),
+                              top: BorderSide(
+                                color: palette.divider,
+                                width: 0.7,
+                              ),
                             ),
                           ),
                           child: SizedBox(
                             width: double.infinity,
-                            height: 52,
+                            height: 50,
                             child: FilledButton(
                               key: const ValueKey('submit_order_button'),
                               style: FilledButton.styleFrom(
                                 backgroundColor: sideColor,
                                 foregroundColor: Colors.white,
-                                disabledBackgroundColor:
-                                    palette.elevatedSurface,
+                                disabledBackgroundColor: palette.subtleFill,
                                 disabledForegroundColor: palette.textSecondary,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
+                                shape: const StadiumBorder(),
                               ),
                               onPressed: allowPress
                                   ? () =>
@@ -683,7 +546,7 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                       style: AppTheme.numericStyle(
                                         context,
                                         fontSize: 15,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w700,
                                         color: allowPress
                                             ? Colors.white
                                             : palette.textSecondary,
@@ -705,8 +568,8 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
   }
 }
 
-class _QuickQtyChip extends StatelessWidget {
-  const _QuickQtyChip({
+class _QuickQtyPill extends StatelessWidget {
+  const _QuickQtyPill({
     required this.label,
     required this.onTap,
   });
@@ -718,24 +581,31 @@ class _QuickQtyChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
 
-    return ActionChip(
-      label: Text(label),
-      labelStyle: AppTheme.numericStyle(
-        context,
-        fontSize: 12,
-        fontWeight: FontWeight.w700,
-        color: onTap != null ? palette.textPrimary : palette.textSecondary,
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+        decoration: BoxDecoration(
+          color: palette.subtleFill,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Text(
+          label,
+          style: AppTheme.numericStyle(
+            context,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: onTap != null ? palette.textPrimary : palette.textSecondary,
+          ),
+        ),
       ),
-      backgroundColor: palette.elevatedSurface,
-      side: BorderSide(color: palette.border),
-      visualDensity: VisualDensity.compact,
-      onPressed: onTap,
     );
   }
 }
 
-class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({
+class _KeyValueLine extends StatelessWidget {
+  const _KeyValueLine({
     required this.label,
     required this.value,
     this.emphasize = false,
@@ -749,27 +619,30 @@ class _SummaryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: emphasize ? 14 : 13,
-            fontWeight: emphasize ? FontWeight.w700 : FontWeight.w500,
-            color: emphasize ? palette.textPrimary : palette.textSecondary,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: emphasize ? 14 : 13,
+              fontWeight: emphasize ? FontWeight.w600 : FontWeight.w400,
+              color: emphasize ? palette.textPrimary : palette.textSecondary,
+            ),
           ),
-        ),
-        Text(
-          value,
-          style: AppTheme.numericStyle(
-            context,
-            fontSize: emphasize ? 16.5 : 13.5,
-            fontWeight: emphasize ? FontWeight.w800 : FontWeight.w600,
-            color: palette.textPrimary,
+          Text(
+            value,
+            style: AppTheme.numericStyle(
+              context,
+              fontSize: emphasize ? 16.5 : 13.5,
+              fontWeight: emphasize ? FontWeight.w700 : FontWeight.w600,
+              color: palette.textPrimary,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

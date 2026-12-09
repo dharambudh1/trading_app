@@ -16,7 +16,7 @@ class FloatingNavItem {
   final String label;
 }
 
-/// Frosted-glass floating pill navigation bar detached from screen edges.
+/// Restrained frosted-glass floating capsule navigation bar.
 class FloatingNavBar extends StatelessWidget {
   const FloatingNavBar({
     super.key,
@@ -37,37 +37,35 @@ class FloatingNavBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(30),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
+                color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.08),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
               ),
             ],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(30),
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
               child: Container(
-                height: 66,
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                height: 60,
+                padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
                   color: palette.navBackground,
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(
-                    color: palette.border.withValues(alpha: isDark ? 0.9 : 0.8),
-                  ),
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: palette.divider, width: 0.7),
                 ),
                 child: Row(
                   children: [
                     for (var i = 0; i < items.length; i++)
                       Expanded(
-                        child: _NavPill(
+                        child: _NavTab(
                           item: items[i],
                           selected: i == selectedIndex,
                           onTap: () => onTap(i),
@@ -84,8 +82,8 @@ class FloatingNavBar extends StatelessWidget {
   }
 }
 
-class _NavPill extends StatelessWidget {
-  const _NavPill({
+class _NavTab extends StatelessWidget {
+  const _NavTab({
     required this.item,
     required this.selected,
     required this.onTap,
@@ -98,39 +96,28 @@ class _NavPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final color = selected ? palette.textPrimary : palette.textSecondary;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(25),
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
+          duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
           height: double.infinity,
           decoration: BoxDecoration(
-            gradient: selected
-                ? LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      palette.accent.withValues(alpha: 0.22),
-                      palette.accentSecondary.withValues(alpha: 0.14),
-                    ],
-                  )
-                : null,
-            borderRadius: BorderRadius.circular(22),
-            border: selected
-                ? Border.all(color: palette.accent.withValues(alpha: 0.35))
-                : null,
+            color: selected ? palette.subtleFill : Colors.transparent,
+            borderRadius: BorderRadius.circular(25),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 selected ? item.activeIcon : item.icon,
-                size: 21,
-                color: selected ? palette.accent : palette.textSecondary,
+                size: 20,
+                color: color,
               ),
               const SizedBox(height: 2),
               Text(
@@ -138,9 +125,9 @@ class _NavPill extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? palette.accent : palette.textSecondary,
+                  fontSize: 10.5,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  color: color,
                 ),
               ),
             ],

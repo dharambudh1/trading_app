@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/pnl_text.dart';
 import '../../cubit/holdings_state.dart';
 
+/// Editorial portfolio summary displaying live current value, total P&L,
+/// and invested capital without boxed gradient clutter.
 class PortfolioSummaryCard extends StatelessWidget {
   const PortfolioSummaryCard({
     super.key,
@@ -24,81 +25,67 @@ class PortfolioSummaryCard extends StatelessWidget {
       child: ValueListenableBuilder<PortfolioSummary>(
         valueListenable: summaryListenable,
         builder: (context, summary, _) {
-          final pnlColor = palette.pnlColor(summary.totalPnl.paise);
-          final double valueRatio = summary.totalInvested.paise > 0
-              ? (summary.totalCurrentValue.paise / summary.totalInvested.paise)
-                  .clamp(0.0, 1.5)
-              : 1.0;
-
-          return AppCard(
-            margin: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-            padding: const EdgeInsets.all(18),
-            borderRadius: 20,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [palette.heroStart, palette.heroEnd],
+          return Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: palette.divider, width: 0.7),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  l10n.currentValueLabel,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: palette.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  summary.totalCurrentValue.formatInr(),
+                  style: AppTheme.numericStyle(
+                    context,
+                    fontSize: 29,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                PnlText(
+                  pnl: summary.totalPnl,
+                  investedBasis: summary.totalInvested,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w600,
+                ),
+                const SizedBox(height: 14),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      l10n.totalPnlHeld(summary.holdingCount),
+                      '${l10n.investedLabel}  ',
                       style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
+                        fontSize: 12.5,
                         color: palette.textSecondary,
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: pnlColor.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: pnlColor.withValues(alpha: 0.35),
-                        ),
-                      ),
-                      child: PnlText(
-                        pnl: summary.totalPnl,
-                        investedBasis: summary.totalInvested,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                    Text(
+                      summary.totalInvested.formatInr(),
+                      style: AppTheme.numericStyle(
+                        context,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    minHeight: 4,
-                    value: (valueRatio / 1.5).clamp(0.08, 1.0),
-                    backgroundColor: palette.elevatedSurface,
-                    color: pnlColor,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _MetricBlock(
-                        label: l10n.investedLabel,
-                        value: summary.totalInvested.formatInr(),
-                      ),
-                    ),
-                    Expanded(
-                      child: _MetricBlock(
-                        label: l10n.currentValueLabel,
-                        value: summary.totalCurrentValue.formatInr(),
-                        alignEnd: true,
+                    const Spacer(),
+                    Text(
+                      l10n.totalPnlHeld(summary.holdingCount),
+                      style: AppTheme.numericStyle(
+                        context,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                        color: palette.textSecondary,
                       ),
                     ),
                   ],
@@ -108,46 +95,6 @@ class PortfolioSummaryCard extends StatelessWidget {
           );
         },
       ),
-    );
-  }
-}
-
-class _MetricBlock extends StatelessWidget {
-  const _MetricBlock({
-    required this.label,
-    required this.value,
-    this.alignEnd = false,
-  });
-
-  final String label;
-  final String value;
-  final bool alignEnd;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-
-    return Column(
-      crossAxisAlignment:
-          alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 11.5,
-            color: palette.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          value,
-          style: AppTheme.numericStyle(
-            context,
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ],
     );
   }
 }
