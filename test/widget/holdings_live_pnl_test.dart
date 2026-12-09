@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:trading_app/app/preferences/preferences_cubit.dart';
 import 'package:trading_app/app/theme/app_theme.dart';
+import 'package:trading_app/core/l10n/l10n_extensions.dart';
 import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/core/storage/key_value_store.dart';
 import 'package:trading_app/data/market/mock_market_feed.dart';
@@ -10,6 +12,7 @@ import 'package:trading_app/domain/portfolio/order.dart';
 import 'package:trading_app/features/holdings/cubit/holdings_cubit.dart';
 import 'package:trading_app/features/holdings/presentation/holdings_screen.dart';
 import 'package:trading_app/features/trade/presentation/buy_sell_ticket_screen.dart';
+import 'package:trading_app/l10n/app_localizations.dart';
 
 void main() {
   group('HoldingsScreen live P&L, summary, and dynamic sorting', () {
@@ -36,10 +39,15 @@ void main() {
       addTearDown(cubit.close);
 
       await tester.pumpWidget(
-        BlocProvider.value(
-          value: cubit,
+        MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: cubit),
+            BlocProvider(create: (_) => PreferencesCubit(store: store)),
+          ],
           child: MaterialApp(
             theme: AppTheme.dark(),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Builder(
               builder: (context) => HoldingsScreen(
                 marketFeed: feed,

@@ -1,0 +1,71 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:trading_app/app/app.dart';
+import 'package:trading_app/core/storage/key_value_store.dart';
+import 'package:trading_app/core/widgets/floating_nav_bar.dart';
+import 'package:trading_app/data/market/mock_market_feed.dart';
+import 'package:trading_app/data/portfolio/local_portfolio_repository.dart';
+import 'package:trading_app/data/watchlist/local_watchlist_repository.dart';
+
+void main() {
+  testWidgets('FloatingNavBar navigates tabs, and Theme & Language switchers apply live', (tester) async {
+    final store = MemoryKeyValueStore();
+    final feed = MockMarketFeed(autoStart: false);
+    final watchlistRepo = LocalWatchlistRepository(store);
+    final portfolioRepo = LocalPortfolioRepository(
+      store: store,
+      marketFeed: feed,
+    );
+
+    await tester.pumpWidget(
+      TradingApp(
+        store: store,
+        marketFeed: feed,
+        watchlistRepository: watchlistRepo,
+        portfolioRepository: portfolioRepo,
+        ownsDependencies: true,
+      ),
+    );
+
+    // FloatingNavBar is rendered cleanly
+    expect(find.byType(FloatingNavBar), findsOneWidget);
+
+    // Navigate via FloatingNavBar
+    await tester.tap(find.text('Markets'));
+    await tester.pump();
+    expect(find.text('Live Markets'), findsOneWidget);
+
+    await tester.tap(find.text('Watchlist'));
+    await tester.pump();
+
+    // Open Preferences sheet via AppBar button
+    await tester.tap(find.byKey(const ValueKey('preferences_button')).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Appearance & Language'), findsOneWidget);
+
+    // Switch Theme to Light
+    await tester.tap(find.byKey(const ValueKey('theme_light_option')));
+    await tester.pumpAndSettle();
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.light);
+
+    // Switch Language to Hindi
+    await tester.tap(find.byKey(const ValueKey('lang_hi_option')));
+    await tester.pumpAndSettle();
+
+    final updatedApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(updatedApp.locale, const Locale('hi'));
+
+    // Dismiss sheet and verify localized Hindi UI labels
+    Navigator.of(tester.element(find.byType(FloatingNavBar))).pop();
+    await tester.pumpAndSettle();
+
+    expect(find.text('वॉचलिस्ट'), findsWidgets);
+    expect(find.text('बाज़ार'), findsOneWidget);
+    expect(find.text('होल्डिंग्स'), findsOneWidget);
+    expect(find.text('ऑर्डर'), findsOneWidget);
+    expect(find.text('स्टॉक जोड़ें'), findsOneWidget);
+  });
+}

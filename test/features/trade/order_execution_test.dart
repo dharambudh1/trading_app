@@ -5,6 +5,7 @@ import 'package:trading_app/core/storage/key_value_store.dart';
 import 'package:trading_app/data/market/mock_market_feed.dart';
 import 'package:trading_app/data/portfolio/local_portfolio_repository.dart';
 import 'package:trading_app/domain/portfolio/order.dart';
+import 'package:trading_app/domain/portfolio/order_validation.dart';
 import 'package:trading_app/domain/portfolio/portfolio_snapshot.dart';
 
 void main() {
@@ -81,7 +82,7 @@ void main() {
         rawQuantity: '25',
       );
       expect(overBuy.isSuccess, isFalse);
-      expect(overBuy.errorMessage, contains('Insufficient balance'));
+      expect(overBuy.failure?.code, OrderValidationCode.insufficientBalance);
 
       // Buy 4 shares of ITC @ ₹478.35
       feed.debugEmitTick('ITC', Money.parse('478.35'));
@@ -98,7 +99,7 @@ void main() {
         rawQuantity: '5',
       );
       expect(overSell.isSuccess, isFalse);
-      expect(overSell.errorMessage, contains('Insufficient holdings'));
+      expect(overSell.failure?.code, OrderValidationCode.insufficientHoldings);
 
       // Sell all 4 @ ₹500.00 -> holding removed & wallet credited ₹2,000.00
       feed.debugEmitTick('ITC', Money.parse('500.00'));

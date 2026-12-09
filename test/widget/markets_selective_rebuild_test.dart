@@ -1,11 +1,16 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:trading_app/app/preferences/preferences_cubit.dart';
 import 'package:trading_app/app/theme/app_theme.dart';
 import 'package:trading_app/core/constants/stock_universe.dart';
+import 'package:trading_app/core/l10n/l10n_extensions.dart';
 import 'package:trading_app/core/money/money.dart';
+import 'package:trading_app/core/storage/key_value_store.dart';
 import 'package:trading_app/data/market/mock_market_feed.dart';
 import 'package:trading_app/domain/market/market_feed.dart';
 import 'package:trading_app/features/markets/presentation/markets_screen.dart';
+import 'package:trading_app/l10n/app_localizations.dart';
 
 void main() {
   group('MarketsScreen selective rebuilds, flash direction, and stress mode', () {
@@ -14,11 +19,16 @@ void main() {
       addTearDown(feed.dispose);
 
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark(),
-          home: MarketsScreen(
-            marketFeed: feed,
-            onOpenTicket: (_) {},
+        BlocProvider(
+          create: (_) => PreferencesCubit(store: MemoryKeyValueStore()),
+          child: MaterialApp(
+            theme: AppTheme.dark(),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: MarketsScreen(
+              marketFeed: feed,
+              onOpenTicket: (_) {},
+            ),
           ),
         ),
       );
@@ -77,18 +87,23 @@ void main() {
       addTearDown(feed.dispose);
 
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark(),
-          home: Builder(
-            builder: (context) => MarketsScreen(
-              marketFeed: feed,
-              onOpenTicket: (_) {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const Scaffold(body: Text('Other Route')),
-                  ),
-                );
-              },
+        BlocProvider(
+          create: (_) => PreferencesCubit(store: MemoryKeyValueStore()),
+          child: MaterialApp(
+            theme: AppTheme.dark(),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) => MarketsScreen(
+                marketFeed: feed,
+                onOpenTicket: (_) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const Scaffold(body: Text('Other Route')),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),

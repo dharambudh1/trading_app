@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:trading_app/app/preferences/preferences_cubit.dart';
 import 'package:trading_app/app/theme/app_theme.dart';
+import 'package:trading_app/core/l10n/l10n_extensions.dart';
 import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/core/storage/key_value_store.dart';
 import 'package:trading_app/data/market/mock_market_feed.dart';
@@ -10,6 +12,7 @@ import 'package:trading_app/data/watchlist/local_watchlist_repository.dart';
 import 'package:trading_app/features/trade/presentation/buy_sell_ticket_screen.dart';
 import 'package:trading_app/features/watchlist/cubit/watchlist_cubit.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_screen.dart';
+import 'package:trading_app/l10n/app_localizations.dart';
 
 void main() {
   group('WatchlistScreen widget scenarios', () {
@@ -31,10 +34,15 @@ void main() {
     });
 
     Widget buildApp(WatchlistCubit cubit) {
-      return BlocProvider.value(
-        value: cubit,
+      return MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: cubit),
+          BlocProvider(create: (_) => PreferencesCubit(store: store)),
+        ],
         child: MaterialApp(
           theme: AppTheme.dark(),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
             builder: (context) => WatchlistScreen(
               marketFeed: feed,

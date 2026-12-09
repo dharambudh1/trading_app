@@ -1,12 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/theme/app_theme.dart';
+import 'package:trading_app/core/l10n/l10n_extensions.dart';
 import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/core/storage/key_value_store.dart';
 import 'package:trading_app/data/market/mock_market_feed.dart';
 import 'package:trading_app/data/portfolio/local_portfolio_repository.dart';
 import 'package:trading_app/features/trade/presentation/buy_sell_ticket_screen.dart';
 import 'package:trading_app/features/trade/presentation/order_confirmation_screen.dart';
+import 'package:trading_app/l10n/app_localizations.dart';
 
 void main() {
   group('BuySellTicketScreen validation & live execution', () {
@@ -31,6 +33,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.dark(),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: BuySellTicketScreen(
             initialSymbol: 'RELIANCE',
             marketFeed: feed,

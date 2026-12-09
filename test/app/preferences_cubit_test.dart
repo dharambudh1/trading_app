@@ -1,0 +1,33 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:trading_app/app/preferences/preferences_cubit.dart';
+import 'package:trading_app/app/preferences/preferences_state.dart';
+import 'package:trading_app/core/storage/key_value_store.dart';
+
+void main() {
+  group('PreferencesCubit', () {
+    test('defaults to dark theme and English, and persists changes across restarts', () async {
+      final store = MemoryKeyValueStore();
+      var cubit = PreferencesCubit(store: store);
+
+      expect(cubit.state.themeMode, ThemeMode.dark);
+      expect(cubit.state.language, AppLanguage.english);
+      expect(cubit.state.locale, const Locale('en'));
+
+      await cubit.setThemeMode(ThemeMode.light);
+      await cubit.setLanguage(AppLanguage.hindi);
+      await cubit.close();
+
+      // Restart with new cubit over same store
+      cubit = PreferencesCubit(store: store);
+      addTearDown(cubit.close);
+
+      expect(cubit.state.themeMode, ThemeMode.light);
+      expect(cubit.state.language, AppLanguage.hindi);
+      expect(cubit.state.locale, const Locale('hi'));
+
+      await cubit.setThemeMode(ThemeMode.system);
+      expect(cubit.state.themeMode, ThemeMode.system);
+    });
+  });
+}
