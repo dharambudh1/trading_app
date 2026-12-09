@@ -1,19 +1,57 @@
+import 'package:equatable/equatable.dart';
+
 import '../../core/money/money.dart';
 import 'order.dart';
+
+enum OrderValidationCode {
+  empty,
+  fractional,
+  invalidNumber,
+  nonPositive,
+  maxQtyExceeded,
+  valueOverflow,
+  insufficientBalance,
+  noHoldingToSell,
+  insufficientHoldings,
+  unknownSymbol,
+  alreadySubmitting,
+  generic,
+}
+
+class OrderValidationFailure extends Equatable {
+  const OrderValidationFailure(
+    this.code, {
+    this.symbol,
+    this.needed,
+    this.available,
+    this.held,
+    this.entered,
+  });
+
+  final OrderValidationCode code;
+  final String? symbol;
+  final Money? needed;
+  final Money? available;
+  final int? held;
+  final int? entered;
+
+  @override
+  List<Object?> get props => [code, symbol, needed, available, held, entered];
+}
 
 class OrderValidationResult {
   const OrderValidationResult({
     this.parsedQuantity,
     this.projectedOrderValue,
-    this.errorMessage,
+    this.failure,
   });
 
   final int? parsedQuantity;
   final Money? projectedOrderValue;
-  final String? errorMessage;
+  final OrderValidationFailure? failure;
 
   bool get isValid =>
-      errorMessage == null &&
+      failure == null &&
       parsedQuantity != null &&
       projectedOrderValue != null;
 }
@@ -22,7 +60,7 @@ abstract final class OrderValidator {
   static const int maxSingleOrderQuantity = 1000000;
 
   /// Validates [rawQuantity] against [liveLtp], [walletBalance], and
-  /// [heldQuantity] for the given [side].
+  /// [heldQuantity] for the given [side] using pure typed domain codes.
   static OrderValidationResult validate({
     required String symbol,
     required OrderSide side,
@@ -34,32 +72,32 @@ abstract final class OrderValidator {
     final trimmed = rawQuantity.trim();
     if (trimmed.isEmpty) {
       return const OrderValidationResult(
-        errorMessage: 'Enter quantity to place an order.',
+        failure: OrderValidationFailure(OrderValidationCode.empty),
       );
     }
 
     if (trimmed.contains('.')) {
       return const OrderValidationResult(
-        errorMessage: 'Fractional quantities are not allowed.',
+        failure: OrderValidationFailure(OrderValidationCode.fractional),
       );
     }
 
     final bigQty = BigInt.tryParse(trimmed);
     if (bigQty == null) {
       return const OrderValidationResult(
-        errorMessage: 'Enter a valid whole number quantity.',
+        failure: OrderValidationFailure(OrderValidationCode.invalidNumber),
       );
     }
 
     if (bigQty <= BigInt.zero) {
       return const OrderValidationResult(
-        errorMessage: 'Quantity must be a positive whole number.',
+        failure: OrderValidationFailure(OrderValidationCode.nonPositive),
       );
     }
 
     if (bigQty > BigInt.from(maxSingleOrderQuantity)) {
       return const OrderValidationResult(
-        errorMessage: 'Maximum order quantity is 10,00,000 shares.',
+        failure: OrderValidationFailure(OrderValidationCode.maxQtyExceeded),
       );
     }
 
@@ -67,7 +105,7 @@ abstract final class OrderValidator {
     final orderValue = liveLtp.tryMultiplyByQty(qty);
     if (orderValue == null) {
       return const OrderValidationResult(
-        errorMessage: 'Order value exceeds supported range.',
+        failure: OrderValidationFailure(OrderValidationCode.valueOverflow),
       );
     }
 
@@ -75,19 +113,28 @@ abstract final class OrderValidator {
       return OrderValidationResult(
         parsedQuantity: qty,
         projectedOrderValue: orderValue,
-        errorMessage:
-            'Insufficient balance. Needed ${orderValue.formatInr()}, available ${walletBalance.formatInr()}.',
+        failure: OrderValidationFailure(
+          OrderValidationCode.insufficientBalance,
+          needed: orderValue,
+          available: walletBalance,
+        ),
       );
     }
 
     if (side == OrderSide.sell && qty > heldQuantity) {
-      final msg = heldQuantity == 0
-          ? 'You do not hold any $symbol shares to sell.'
-          : 'Insufficient holdings. Held $heldQuantity ${heldQuantity == 1 ? 'share' : 'shares'}, entered $qty.';
       return OrderValidationResult(
         parsedQuantity: qty,
         projectedOrderValue: orderValue,
-        errorMessage: msg,
+        failure: heldQuantity == 0
+            ? OrderValidationFailure(
+                OrderValidationCode.noHoldingToSell,
+                symbol: symbol,
+              )
+            : OrderValidationFailure(
+                OrderValidationCode.insufficientHoldings,
+                held: heldQuantity,
+                entered: qty,
+              ),
       );
     }
 

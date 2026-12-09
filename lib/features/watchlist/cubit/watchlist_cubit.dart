@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -5,6 +6,23 @@ import '../../../core/constants/stock_universe.dart';
 import '../../../domain/watchlist/watchlist.dart';
 import '../../../domain/watchlist/watchlist_repository.dart';
 import 'watchlist_state.dart';
+
+enum WatchlistNameCode { empty, tooLong, duplicate }
+
+class WatchlistNameFailure extends Equatable {
+  const WatchlistNameFailure(
+    this.code, {
+    this.name,
+    this.maxLength,
+  });
+
+  final WatchlistNameCode code;
+  final String? name;
+  final int? maxLength;
+
+  @override
+  List<Object?> get props => [code, name, maxLength];
+}
 
 class WatchlistCubit extends Cubit<WatchlistState> {
   WatchlistCubit({
@@ -43,29 +61,35 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     emit(state.copyWith(isEditMode: !state.isEditMode));
   }
 
-  String? validateName(String rawName, {String? excludingId}) {
+  WatchlistNameFailure? validateName(String rawName, {String? excludingId}) {
     final trimmed = rawName.trim();
     if (trimmed.isEmpty) {
-      return 'Watchlist name cannot be empty.';
+      return const WatchlistNameFailure(WatchlistNameCode.empty);
     }
     if (trimmed.length > maxNameLength) {
-      return 'Name must be at most $maxNameLength characters.';
+      return const WatchlistNameFailure(
+        WatchlistNameCode.tooLong,
+        maxLength: maxNameLength,
+      );
     }
     final normalized = trimmed.toLowerCase();
     final duplicate = state.watchlists.any(
       (w) => w.id != excludingId && w.name.trim().toLowerCase() == normalized,
     );
     if (duplicate) {
-      return 'A watchlist named "$trimmed" already exists.';
+      return WatchlistNameFailure(
+        WatchlistNameCode.duplicate,
+        name: trimmed,
+      );
     }
     return null;
   }
 
   /// Creates a new empty watchlist and switches to it.
-  /// Returns an inline validation error string if invalid, otherwise `null`.
-  Future<String?> createWatchlist(String rawName) async {
-    final error = validateName(rawName);
-    if (error != null) return error;
+  /// Returns a typed [WatchlistNameFailure] if invalid, otherwise `null`.
+  Future<WatchlistNameFailure?> createWatchlist(String rawName) async {
+    final failure = validateName(rawName);
+    if (failure != null) return failure;
 
     final created = Watchlist(
       id: 'wl_${_uuid.v4()}',
@@ -83,10 +107,13 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     return null;
   }
 
-  /// Renames the watchlist matching [id]. Returns validation error or `null`.
-  Future<String?> renameWatchlist(String id, String rawName) async {
-    final error = validateName(rawName, excludingId: id);
-    if (error != null) return error;
+  /// Renames the watchlist matching [id]. Returns failure or `null`.
+  Future<WatchlistNameFailure?> renameWatchlist(
+    String id,
+    String rawName,
+  ) async {
+    final failure = validateName(rawName, excludingId: id);
+    if (failure != null) return failure;
 
     final trimmed = rawName.trim();
     final updated = [
@@ -109,7 +136,8 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       if (updated.isEmpty) {
         nextActive = null;
       } else {
-        final fallbackIndex = index < updated.length ? index : updated.length - 1;
+        final fallbackIndex =
+            index < updated.length ? index : updated.length - 1;
         nextActive = updated[fallbackIndex].id;
       }
     }

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../domain/portfolio/order.dart';
+import '../../../domain/portfolio/order_validation.dart';
 
 class OrderTicketState extends Equatable {
   const OrderTicketState({
@@ -9,7 +10,7 @@ class OrderTicketState extends Equatable {
     this.rawQuantity = '',
     this.isSubmitting = false,
     this.hasAttemptedSubmit = false,
-    this.submitError,
+    this.submitFailure,
   });
 
   final String symbol;
@@ -17,7 +18,7 @@ class OrderTicketState extends Equatable {
   final String rawQuantity;
   final bool isSubmitting;
   final bool hasAttemptedSubmit;
-  final String? submitError;
+  final OrderValidationFailure? submitFailure;
 
   OrderTicketState copyWith({
     String? symbol,
@@ -25,7 +26,7 @@ class OrderTicketState extends Equatable {
     String? rawQuantity,
     bool? isSubmitting,
     bool? hasAttemptedSubmit,
-    String? Function()? submitError,
+    OrderValidationFailure? Function()? submitFailure,
   }) {
     return OrderTicketState(
       symbol: symbol ?? this.symbol,
@@ -33,7 +34,8 @@ class OrderTicketState extends Equatable {
       rawQuantity: rawQuantity ?? this.rawQuantity,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       hasAttemptedSubmit: hasAttemptedSubmit ?? this.hasAttemptedSubmit,
-      submitError: submitError != null ? submitError() : this.submitError,
+      submitFailure:
+          submitFailure != null ? submitFailure() : this.submitFailure,
     );
   }
 
@@ -44,6 +46,6 @@ class OrderTicketState extends Equatable {
         rawQuantity,
         isSubmitting,
         hasAttemptedSubmit,
-        submitError,
+        submitFailure,
       ];
 }

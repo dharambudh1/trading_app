@@ -62,6 +62,10 @@ class MockMarketFeed implements MarketFeed {
         }
       }
 
+      final startHistory = applyInitialSpread
+          ? _seedHistory(prevClose.paise, startLtp.paise)
+          : <int>[prevClose.paise, startLtp.paise];
+
       _notifiers[info.symbol] = _TrackedValueNotifier<StockQuote>(
         StockQuote(
           symbol: info.symbol,
@@ -71,6 +75,7 @@ class MockMarketFeed implements MarketFeed {
           tickSequence: 0,
           direction: direction,
           updatedAt: now,
+          recentPricesPaise: startHistory,
         ),
       );
     }
@@ -93,6 +98,20 @@ class MockMarketFeed implements MarketFeed {
   static const int _tickGridPaise = 5; // ₹0.05 NSE tick grid
   static const int _minPricePaise = 100; // ₹1.00 floor
   static const int _minTimerIntervalMs = 20; // <= 50 timer callbacks/sec
+  static const int _maxHistoryPoints = 18;
+
+  List<int> _seedHistory(int prevClosePaise, int endPaise) {
+    const steps = 10;
+    final list = <int>[prevClosePaise];
+    for (var i = 1; i < steps; i++) {
+      final t = i / steps;
+      final interp = (prevClosePaise + (endPaise - prevClosePaise) * t).round();
+      final jitter = ((i.isEven ? 1 : -1) * (prevClosePaise * 8 / 10000)).round();
+      list.add(max(_minPricePaise, interp + jitter));
+    }
+    list.add(endPaise);
+    return list;
+  }
 
   final Random _random;
   final Map<String, _TrackedValueNotifier<StockQuote>> _notifiers = {};
@@ -264,6 +283,11 @@ class MockMarketFeed implements MarketFeed {
         ? TickDirection.up
         : (nextPrice < prev.lastPrice ? TickDirection.down : TickDirection.flat);
 
+    final nextHistory = List<int>.from(prev.recentPricesPaise)..add(nextPrice.paise);
+    if (nextHistory.length > _maxHistoryPoints) {
+      nextHistory.removeAt(0);
+    }
+
     final updated = StockQuote(
       symbol: symbol,
       lastPrice: nextPrice,
@@ -272,6 +296,7 @@ class MockMarketFeed implements MarketFeed {
       tickSequence: prev.tickSequence + 1,
       direction: direction,
       updatedAt: DateTime.now(),
+      recentPricesPaise: nextHistory,
     );
 
     notifier.value = updated;

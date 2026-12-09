@@ -1,13 +1,14 @@
 import 'package:flutter/foundation.dart';
 
 import 'order.dart';
+import 'order_validation.dart';
 import 'portfolio_snapshot.dart';
 
 class OrderExecutionResult {
   const OrderExecutionResult._({
     this.order,
     this.snapshot,
-    this.errorMessage,
+    this.failure,
   });
 
   factory OrderExecutionResult.success({
@@ -17,15 +18,15 @@ class OrderExecutionResult {
     return OrderExecutionResult._(order: order, snapshot: snapshot);
   }
 
-  factory OrderExecutionResult.failure(String errorMessage) {
-    return OrderExecutionResult._(errorMessage: errorMessage);
+  factory OrderExecutionResult.failure(OrderValidationFailure failure) {
+    return OrderExecutionResult._(failure: failure);
   }
 
   final OrderRecord? order;
   final PortfolioSnapshot? snapshot;
-  final String? errorMessage;
+  final OrderValidationFailure? failure;
 
-  bool get isSuccess => order != null && errorMessage == null;
+  bool get isSuccess => order != null && failure == null;
 }
 
 abstract interface class PortfolioRepository {

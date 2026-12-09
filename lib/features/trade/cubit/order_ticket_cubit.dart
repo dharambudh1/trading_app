@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/portfolio/order.dart';
+import '../../../domain/portfolio/order_validation.dart';
 import '../../../domain/portfolio/portfolio_repository.dart';
 import 'order_ticket_state.dart';
 
@@ -23,7 +24,7 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
     emit(
       state.copyWith(
         symbol: symbol,
-        submitError: () => null,
+        submitFailure: () => null,
       ),
     );
   }
@@ -33,7 +34,7 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
     emit(
       state.copyWith(
         side: side,
-        submitError: () => null,
+        submitFailure: () => null,
       ),
     );
   }
@@ -43,7 +44,7 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
     emit(
       state.copyWith(
         rawQuantity: rawQuantity,
-        submitError: () => null,
+        submitFailure: () => null,
       ),
     );
   }
@@ -56,14 +57,16 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
 
   Future<OrderExecutionResult> submitOrder() async {
     if (state.isSubmitting) {
-      return OrderExecutionResult.failure('Order submission already in progress.');
+      return OrderExecutionResult.failure(
+        const OrderValidationFailure(OrderValidationCode.alreadySubmitting),
+      );
     }
 
     emit(
       state.copyWith(
         isSubmitting: true,
         hasAttemptedSubmit: true,
-        submitError: () => null,
+        submitFailure: () => null,
       ),
     );
 
@@ -77,7 +80,7 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
       emit(
         state.copyWith(
           isSubmitting: false,
-          submitError: () => result.isSuccess ? null : result.errorMessage,
+          submitFailure: () => result.isSuccess ? null : result.failure,
         ),
       );
     }

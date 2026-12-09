@@ -4,21 +4,15 @@ import 'package:flutter/foundation.dart';
 import 'stock_quote.dart';
 
 enum FeedSpeedPreset {
-  calm(ticksPerSecond: 5, label: 'Calm', detail: '5/s'),
-  normal(ticksPerSecond: 15, label: 'Normal', detail: '15/s'),
-  fast(ticksPerSecond: 30, label: 'Fast', detail: '30/s'),
-  stress(ticksPerSecond: 60, label: 'Stress', detail: '60/s'),
-  extreme(ticksPerSecond: 100, label: 'Extreme', detail: '100/s');
+  calm(ticksPerSecond: 5),
+  normal(ticksPerSecond: 15),
+  fast(ticksPerSecond: 30),
+  stress(ticksPerSecond: 60),
+  extreme(ticksPerSecond: 100);
 
-  const FeedSpeedPreset({
-    required this.ticksPerSecond,
-    required this.label,
-    required this.detail,
-  });
+  const FeedSpeedPreset({required this.ticksPerSecond});
 
   final int ticksPerSecond;
-  final String label;
-  final String detail;
 }
 
 class FeedConfig extends Equatable {
@@ -78,8 +72,7 @@ abstract interface class MarketFeed {
   /// Synchronous snapshot of the latest quote for [symbol].
   StockQuote currentQuote(String symbol);
 
-  /// Stream of individual stock quote updates for cross-cutting consumers
-  /// (such as Holdings rank-diffed sorting and portfolio summary aggregation).
+  /// Stream of individual stock quote updates for cross-cutting consumers.
   Stream<StockQuote> get ticks;
 
   /// Live throughput and configuration state.

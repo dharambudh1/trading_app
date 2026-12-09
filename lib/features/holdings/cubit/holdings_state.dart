@@ -3,14 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../core/money/money.dart';
 import '../../../domain/portfolio/holding.dart';
 
-enum HoldingSortField {
-  pnl('P&L'),
-  currentValue('Value'),
-  symbol('Symbol');
-
-  const HoldingSortField(this.label);
-  final String label;
-}
+enum HoldingSortField { pnl, currentValue, symbol }
 
 class PortfolioSummary extends Equatable {
   const PortfolioSummary({

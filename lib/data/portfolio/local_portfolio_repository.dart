@@ -76,7 +76,12 @@ class LocalPortfolioRepository implements PortfolioRepository {
     required String rawQuantity,
   }) async {
     if (!StockUniverse.contains(symbol)) {
-      return OrderExecutionResult.failure('Unknown stock symbol "$symbol".');
+      return OrderExecutionResult.failure(
+        OrderValidationFailure(
+          OrderValidationCode.unknownSymbol,
+          symbol: symbol,
+        ),
+      );
     }
 
     final snapshot = _snapshotNotifier.value;
@@ -95,7 +100,8 @@ class LocalPortfolioRepository implements PortfolioRepository {
 
     if (!validation.isValid) {
       return OrderExecutionResult.failure(
-        validation.errorMessage ?? 'Invalid order parameters.',
+        validation.failure ??
+            const OrderValidationFailure(OrderValidationCode.generic),
       );
     }
 

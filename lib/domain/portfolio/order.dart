@@ -2,12 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../core/money/money.dart';
 
-enum OrderSide {
-  buy,
-  sell;
-
-  String get label => this == buy ? 'BUY' : 'SELL';
-}
+enum OrderSide { buy, sell }
 
 enum OrderStatus { executed }
 
