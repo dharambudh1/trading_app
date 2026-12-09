@@ -1,30 +1,43 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
-import 'package:trading_app/main.dart';
+import 'package:trading_app/app/app.dart';
+import 'package:trading_app/core/storage/key_value_store.dart';
+import 'package:trading_app/data/market/mock_market_feed.dart';
+import 'package:trading_app/data/portfolio/local_portfolio_repository.dart';
+import 'package:trading_app/data/watchlist/local_watchlist_repository.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('App boots cleanly and navigates across all 4 tabs', (tester) async {
+    final store = MemoryKeyValueStore();
+    final feed = MockMarketFeed(autoStart: false);
+    final watchlistRepo = LocalWatchlistRepository(store);
+    final portfolioRepo = LocalPortfolioRepository(
+      store: store,
+      marketFeed: feed,
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      TradingApp(
+        store: store,
+        marketFeed: feed,
+        watchlistRepository: watchlistRepo,
+        portfolioRepository: portfolioRepo,
+        ownsDependencies: true,
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    expect(find.text('Watchlist'), findsWidgets);
+    expect(find.text('RELIANCE'), findsOneWidget);
+
+    await tester.tap(find.text('Markets'));
     await tester.pump();
+    expect(find.text('Live Markets'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Holdings'));
+    await tester.pump();
+    expect(find.text('No Holdings Yet'), findsOneWidget);
+
+    await tester.tap(find.text('Orders'));
+    await tester.pump();
+    expect(find.text('Orders & Wallet'), findsOneWidget);
   });
 }
