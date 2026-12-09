@@ -50,21 +50,29 @@ flutter test
 - **Rank-diffed live sorting**: Defaults to `P&L` descending (with `Value` and `Symbol` options + direction toggle). Reorders automatically when a stock crosses another in P&L while avoiding list rebuilds on ticks that leave rank unchanged.
 - **Zero-quantity cleanup & empty state**: Selling all shares removes the holding and transitions cleanly to an empty state when no holdings remain.
 
+### 5. Modern Fintech UI, Theme & Localization
+- **Floating frosted-glass navigation bar**: Capsule `FloatingNavBar` with backdrop blur (`ImageFilter.blur`) and smooth tab pills floating above scrollable screens.
+- **Custom fintech micro-widgets**: Sector-tinted `StockAvatar` monogram badges, `AppCard` surfaces, `MiniSparkline` (`CustomPainter` real-time tick trajectory), `SlidingSegmentControl`, and a margin-utilization indicator on the Buy/Sell ticket.
+- **Theme switcher & Language switcher**: Persistent `PreferencesCubit` accessible from every tab header via `PreferencesSheet` supporting `System` / `Dark` / `Light` themes and `English` (`en`) / `हिन्दी` (`hi`) localization.
+- **Zero hardcoded UI strings**: All UI copy and typed domain validation errors map through `AppLocalizations` (`lib/l10n/app_en.arb`, `lib/l10n/app_hi.arb`).
+
 ---
 
 ## Architecture & Money Math
 
 ```
 lib/
-├── app/                     # App shell, dark/light TradingPalette themes
+├── app/                     # App shell, PreferencesCubit (theme + locale), TradingPalette
 ├── core/
 │   ├── constants/           # Fixed 10-stock NSE universe & starting prices
+│   ├── l10n/                # BuildContext & typed domain-to-ARB localization extensions
 │   ├── money/               # Fixed-point integer paise Money value object
 │   ├── storage/             # KeyValueStore abstraction & SharedPreferences adapter
-│   └── widgets/             # PriceFlashBadge (RepaintBoundary), PnlText, EmptyStateView
-├── domain/                  # Pure models, repositories, and OrderValidator
+│   └── widgets/             # FloatingNavBar, MiniSparkline, StockAvatar, PriceFlashBadge
+├── domain/                  # Pure models, repositories, and typed OrderValidator
 ├── data/                    # MockMarketFeed & local JSON persistence repositories
-└── features/                # Watchlist, Markets, Trade, Holdings, Orders, HomeShell
+├── features/                # Watchlist, Markets, Trade, Holdings, Orders, HomeShell
+└── l10n/                    # ARB sources & generated AppLocalizations
 ```
 
 ### Fixed-Point Financial Arithmetic (`Money`)
