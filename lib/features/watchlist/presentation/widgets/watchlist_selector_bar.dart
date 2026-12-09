@@ -17,103 +17,42 @@ class WatchlistSelectorBar extends StatelessWidget {
       builder: (context, state) {
         final active = state.activeWatchlist;
         return Container(
-          padding: const EdgeInsets.fromLTRB(16, 8, 12, 10),
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: palette.border)),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final wl in state.watchlists) ...[
-                        _WatchlistPill(
-                          watchlist: wl,
-                          isSelected: wl.id == active?.id,
-                          onTap: () => context
-                              .read<WatchlistCubit>()
-                              .selectWatchlist(wl.id),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      ActionChip(
-                        avatar: Icon(
-                          Icons.add_rounded,
-                          size: 17,
-                          color: palette.accent,
-                        ),
-                        label: const Text('New'),
-                        labelStyle: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: palette.accent,
-                        ),
-                        backgroundColor: palette.elevatedSurface,
-                        side: BorderSide(color: palette.border),
-                        onPressed: () => showCreateWatchlistDialog(context),
-                      ),
-                    ],
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final wl in state.watchlists) ...[
+                  _WatchlistPill(
+                    watchlist: wl,
+                    isSelected: wl.id == active?.id,
+                    onTap: () =>
+                        context.read<WatchlistCubit>().selectWatchlist(wl.id),
                   ),
-                ),
-              ),
-              if (active != null) ...[
-                const SizedBox(width: 6),
-                if (active.symbols.isNotEmpty)
-                  IconButton(
-                    tooltip: state.isEditMode ? 'Done editing' : 'Edit items',
-                    icon: Icon(
-                      state.isEditMode
-                          ? Icons.check_circle_rounded
-                          : Icons.tune_rounded,
-                      size: 20,
-                      color: state.isEditMode
-                          ? palette.accent
-                          : palette.textSecondary,
-                    ),
-                    onPressed: () =>
-                        context.read<WatchlistCubit>().toggleEditMode(),
+                  const SizedBox(width: 8),
+                ],
+                ActionChip(
+                  avatar: Icon(
+                    Icons.add_rounded,
+                    size: 17,
+                    color: palette.accent,
                   ),
-                PopupMenuButton<String>(
-                  tooltip: 'Watchlist actions',
-                  icon: Icon(
-                    Icons.more_vert_rounded,
-                    size: 20,
-                    color: palette.textSecondary,
+                  label: const Text('New'),
+                  labelStyle: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: palette.accent,
                   ),
-                  onSelected: (action) {
-                    if (action == 'rename') {
-                      _showRenameDialog(context, active);
-                    } else if (action == 'delete') {
-                      _showDeleteDialog(context, active);
-                    }
-                  },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(
-                      value: 'rename',
-                      child: Row(
-                        children: [
-                          Icon(Icons.edit_outlined, size: 18),
-                          SizedBox(width: 10),
-                          Text('Rename watchlist'),
-                        ],
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: Row(
-                        children: [
-                          Icon(Icons.delete_outline, size: 18),
-                          SizedBox(width: 10),
-                          Text('Delete watchlist'),
-                        ],
-                      ),
-                    ),
-                  ],
+                  backgroundColor: palette.elevatedSurface,
+                  side: BorderSide(color: palette.border),
+                  onPressed: () => showCreateWatchlistDialog(context),
                 ),
               ],
-            ],
+            ),
           ),
         );
       },
@@ -122,30 +61,34 @@ class WatchlistSelectorBar extends StatelessWidget {
 
   static Future<void> showCreateWatchlistDialog(BuildContext context) async {
     final cubit = context.read<WatchlistCubit>();
-    await _showNameDialog(
+    await showDialog<void>(
       context: context,
-      title: 'Create Watchlist',
-      confirmLabel: 'Create',
-      initialValue: '',
-      onSubmit: cubit.createWatchlist,
+      builder: (_) => _WatchlistNameDialog(
+        title: 'Create Watchlist',
+        confirmLabel: 'Create',
+        initialValue: '',
+        onSubmit: cubit.createWatchlist,
+      ),
     );
   }
 
-  Future<void> _showRenameDialog(
+  static Future<void> showRenameDialog(
     BuildContext context,
     Watchlist watchlist,
   ) async {
     final cubit = context.read<WatchlistCubit>();
-    await _showNameDialog(
+    await showDialog<void>(
       context: context,
-      title: 'Rename Watchlist',
-      confirmLabel: 'Save',
-      initialValue: watchlist.name,
-      onSubmit: (name) => cubit.renameWatchlist(watchlist.id, name),
+      builder: (_) => _WatchlistNameDialog(
+        title: 'Rename Watchlist',
+        confirmLabel: 'Save',
+        initialValue: watchlist.name,
+        onSubmit: (name) => cubit.renameWatchlist(watchlist.id, name),
+      ),
     );
   }
 
-  Future<void> _showDeleteDialog(
+  static Future<void> showDeleteDialog(
     BuildContext context,
     Watchlist watchlist,
   ) async {
@@ -177,66 +120,94 @@ class WatchlistSelectorBar extends StatelessWidget {
       await cubit.deleteWatchlist(watchlist.id);
     }
   }
+}
 
-  static Future<void> _showNameDialog({
-    required BuildContext context,
-    required String title,
-    required String confirmLabel,
-    required String initialValue,
-    required Future<String?> Function(String name) onSubmit,
-  }) async {
-    final controller = TextEditingController(text: initialValue);
-    String? errorText;
+/// Owns its [TextEditingController] lifecycle inside [State] so it is disposed
+/// only after the dialog exit transition fully unmounts.
+class _WatchlistNameDialog extends StatefulWidget {
+  const _WatchlistNameDialog({
+    required this.title,
+    required this.confirmLabel,
+    required this.initialValue,
+    required this.onSubmit,
+  });
 
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) {
-          Future<void> submit() async {
-            final err = await onSubmit(controller.text);
-            if (!ctx.mounted) return;
-            if (err != null) {
-              setState(() => errorText = err);
-            } else {
-              Navigator.of(ctx).pop();
-            }
+  final String title;
+  final String confirmLabel;
+  final String initialValue;
+  final Future<String?> Function(String name) onSubmit;
+
+  @override
+  State<_WatchlistNameDialog> createState() => _WatchlistNameDialogState();
+}
+
+class _WatchlistNameDialogState extends State<_WatchlistNameDialog> {
+  late final TextEditingController _controller;
+  String? _errorText;
+  bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    setState(() => _submitting = true);
+
+    final err = await widget.onSubmit(_controller.text);
+    if (!mounted) return;
+
+    if (err != null) {
+      setState(() {
+        _errorText = err;
+        _submitting = false;
+      });
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        maxLength: WatchlistCubit.maxNameLength,
+        textCapitalization: TextCapitalization.words,
+        decoration: InputDecoration(
+          labelText: 'Watchlist name',
+          hintText: 'e.g. Momentum Picks',
+          errorText: _errorText,
+          errorMaxLines: 2,
+        ),
+        onChanged: (_) {
+          if (_errorText != null) {
+            setState(() => _errorText = null);
           }
-
-          return AlertDialog(
-            title: Text(title),
-            content: TextField(
-              controller: controller,
-              autofocus: true,
-              maxLength: WatchlistCubit.maxNameLength,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                labelText: 'Watchlist name',
-                hintText: 'e.g. Momentum Picks',
-                errorText: errorText,
-              ),
-              onChanged: (_) {
-                if (errorText != null) {
-                  setState(() => errorText = null);
-                }
-              },
-              onSubmitted: (_) => submit(),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Cancel'),
-              ),
-              FilledButton(
-                onPressed: submit,
-                child: Text(confirmLabel),
-              ),
-            ],
-          );
         },
+        onSubmitted: (_) => _submit(),
       ),
+      actions: [
+        TextButton(
+          onPressed: _submitting ? null : () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submitting ? null : _submit,
+          child: Text(widget.confirmLabel),
+        ),
+      ],
     );
-
-    controller.dispose();
   }
 }
 

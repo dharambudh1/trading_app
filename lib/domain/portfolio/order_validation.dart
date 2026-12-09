@@ -83,7 +83,7 @@ abstract final class OrderValidator {
     if (side == OrderSide.sell && qty > heldQuantity) {
       final msg = heldQuantity == 0
           ? 'You do not hold any $symbol shares to sell.'
-          : 'Insufficient holdings. Held $heldQuantity shares, entered $qty.';
+          : 'Insufficient holdings. Held $heldQuantity ${heldQuantity == 1 ? 'share' : 'shares'}, entered $qty.';
       return OrderValidationResult(
         parsedQuantity: qty,
         projectedOrderValue: orderValue,

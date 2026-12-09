@@ -152,5 +152,52 @@ void main() {
       expect(cubit.state.activeWatchlist!.symbols.contains('RELIANCE'), isFalse);
       expect(feed.activeListenerCount('RELIANCE'), 0);
     });
+
+    testWidgets('create, rename, and delete watchlist dialogs validate and dismiss cleanly', (tester) async {
+      final cubit = WatchlistCubit(repository: watchlistRepo);
+      addTearDown(cubit.close);
+
+      await tester.pumpWidget(buildApp(cubit));
+
+      // Open Create Watchlist dialog
+      await tester.tap(find.text('New'));
+      await tester.pumpAndSettle();
+      expect(find.text('Create Watchlist'), findsOneWidget);
+
+      // Empty submission shows inline error
+      await tester.tap(find.text('Create'));
+      await tester.pump();
+      expect(find.text('Watchlist name cannot be empty.'), findsOneWidget);
+
+      // Enter valid name and submit
+      await tester.enterText(find.byType(TextField), 'Momentum');
+      await tester.tap(find.text('Create'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('"Momentum" is Empty'), findsOneWidget);
+
+      // Rename via popup menu
+      await tester.tap(find.byTooltip('Watchlist actions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rename watchlist'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'Alpha Picks');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('"Alpha Picks" is Empty'), findsOneWidget);
+
+      // Delete via popup menu
+      await tester.tap(find.byTooltip('Watchlist actions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete watchlist'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+
+      expect(cubit.state.watchlists.length, 2);
+      expect(cubit.state.activeWatchlist!.name, 'Banking');
+    });
   });
 }

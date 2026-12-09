@@ -65,7 +65,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${order.quantity} shares of ${order.symbol} @ ${order.executionPrice.formatInr()}',
+                          '${order.quantity} ${order.quantity == 1 ? 'share' : 'shares'} of ${order.symbol} @ ${order.executionPrice.formatInr()}',
                           style: AppTheme.numericStyle(
                             context,
                             fontSize: 14.5,
@@ -97,7 +97,8 @@ class OrderConfirmationScreen extends StatelessWidget {
                                 const SizedBox(height: 10),
                                 _ReceiptRow(
                                   label: 'Quantity',
-                                  value: '${order.quantity} shares',
+                                  value:
+                                      '${order.quantity} ${order.quantity == 1 ? 'share' : 'shares'}',
                                 ),
                                 const SizedBox(height: 10),
                                 _ReceiptRow(
@@ -122,7 +123,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                                   label: 'Position After',
                                   value: updatedHolding == null
                                       ? '0 shares (Closed)'
-                                      : '${updatedHolding!.quantity} shares @ Avg ${updatedHolding!.avgCost.formatInr()}',
+                                      : '${updatedHolding!.quantity} ${updatedHolding!.quantity == 1 ? 'share' : 'shares'} @ Avg ${updatedHolding!.avgCost.formatInr()}',
                                 ),
                                 const SizedBox(height: 10),
                                 _ReceiptRow(

@@ -84,38 +84,71 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
     final palette = context.palette;
     final chosen = await showModalBottomSheet<String>(
       context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
       backgroundColor: palette.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => SafeArea(
-        child: ListView.separated(
-          shrinkWrap: true,
-          itemCount: StockUniverse.all.length,
-          separatorBuilder: (_, _) => const Divider(height: 1),
-          itemBuilder: (ctx, index) {
-            final stock = StockUniverse.all[index];
-            final selected = stock.symbol == currentSymbol;
-            return ListTile(
-              onTap: () => Navigator.of(ctx).pop(stock.symbol),
-              title: Text(
-                stock.symbol,
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: selected ? palette.accent : palette.textPrimary,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.72,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: Text(
+                  'Select Stock',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: palette.textPrimary,
+                  ),
                 ),
               ),
-              subtitle: Text(
-                stock.companyName,
-                style: TextStyle(fontSize: 12, color: palette.textSecondary),
+              const Divider(height: 1),
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: StockUniverse.all.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (ctx, index) {
+                    final stock = StockUniverse.all[index];
+                    final selected = stock.symbol == currentSymbol;
+                    return ListTile(
+                      onTap: () => Navigator.of(ctx).pop(stock.symbol),
+                      title: Text(
+                        stock.symbol,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: selected
+                              ? palette.accent
+                              : palette.textPrimary,
+                        ),
+                      ),
+                      subtitle: Text(
+                        stock.companyName,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                      trailing: PriceFlashBadge(
+                        quoteListenable:
+                            widget.marketFeed.watchSymbol(stock.symbol),
+                        priceFontSize: 14,
+                        showDayChange: false,
+                      ),
+                    );
+                  },
+                ),
               ),
-              trailing: PriceFlashBadge(
-                quoteListenable: widget.marketFeed.watchSymbol(stock.symbol),
-                priceFontSize: 14,
-                showDayChange: false,
-              ),
-            );
-          },
+            ],
+          ),
         ),
       ),
     );

@@ -32,10 +32,67 @@ class WatchlistScreen extends StatelessWidget {
             builder: (context, state) {
               final active = state.activeWatchlist;
               if (active == null) return const SizedBox.shrink();
-              return TextButton.icon(
-                onPressed: () => _openStockPicker(context, active.id),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Add Stocks'),
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => _openStockPicker(context, active.id),
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('Add Stocks'),
+                  ),
+                  if (active.symbols.isNotEmpty)
+                    IconButton(
+                      tooltip: state.isEditMode ? 'Done editing' : 'Edit items',
+                      icon: Icon(
+                        state.isEditMode
+                            ? Icons.check_circle_rounded
+                            : Icons.tune_rounded,
+                        size: 20,
+                        color: state.isEditMode
+                            ? palette.accent
+                            : palette.textSecondary,
+                      ),
+                      onPressed: () =>
+                          context.read<WatchlistCubit>().toggleEditMode(),
+                    ),
+                  PopupMenuButton<String>(
+                    tooltip: 'Watchlist actions',
+                    icon: Icon(
+                      Icons.more_vert_rounded,
+                      size: 20,
+                      color: palette.textSecondary,
+                    ),
+                    onSelected: (action) {
+                      if (action == 'rename') {
+                        WatchlistSelectorBar.showRenameDialog(context, active);
+                      } else if (action == 'delete') {
+                        WatchlistSelectorBar.showDeleteDialog(context, active);
+                      }
+                    },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: 'rename',
+                        child: Row(
+                          children: [
+                            Icon(Icons.edit_outlined, size: 18),
+                            SizedBox(width: 10),
+                            Text('Rename watchlist'),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Row(
+                          children: [
+                            Icon(Icons.delete_outline, size: 18),
+                            SizedBox(width: 10),
+                            Text('Delete watchlist'),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               );
             },
           ),

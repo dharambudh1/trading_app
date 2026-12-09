@@ -216,7 +216,7 @@ class _OrderHistoryTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${order.symbol} · ${order.quantity} shares',
+                      '${order.symbol} · ${order.quantity} ${order.quantity == 1 ? 'share' : 'shares'}',
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
