@@ -1,14 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/l10n/l10n_extensions.dart';
 import '../core/storage/key_value_store.dart';
-import '../core/storage/storage_keys.dart';
 import '../domain/market/market_feed.dart';
 import '../domain/portfolio/portfolio_repository.dart';
 import '../domain/watchlist/watchlist_repository.dart';
 import '../features/holdings/cubit/holdings_cubit.dart';
 import '../features/home/home_shell.dart';
 import '../features/watchlist/cubit/watchlist_cubit.dart';
+import '../l10n/app_localizations.dart';
+import 'preferences/preferences_cubit.dart';
+import 'preferences/preferences_state.dart';
 import 'theme/app_theme.dart';
 
 class TradingApp extends StatefulWidget {
@@ -32,22 +35,6 @@ class TradingApp extends StatefulWidget {
 }
 
 class _TradingAppState extends State<TradingApp> {
-  late bool _isDarkMode;
-
-  @override
-  void initState() {
-    super.initState();
-    _isDarkMode = widget.store.getString(StorageKeys.themeMode) != 'light';
-  }
-
-  void _toggleTheme() {
-    setState(() => _isDarkMode = !_isDarkMode);
-    widget.store.setString(
-      StorageKeys.themeMode,
-      _isDarkMode ? 'dark' : 'light',
-    );
-  }
-
   @override
   void dispose() {
     if (widget.ownsDependencies) {
@@ -62,6 +49,9 @@ class _TradingAppState extends State<TradingApp> {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
+          create: (_) => PreferencesCubit(store: widget.store),
+        ),
+        BlocProvider(
           create: (_) => WatchlistCubit(
             repository: widget.watchlistRepository,
           ),
@@ -73,18 +63,23 @@ class _TradingAppState extends State<TradingApp> {
           ),
         ),
       ],
-      child: MaterialApp(
-        title: '021 Trade',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
-        home: HomeShell(
-          marketFeed: widget.marketFeed,
-          portfolioRepository: widget.portfolioRepository,
-          isDarkMode: _isDarkMode,
-          onToggleTheme: _toggleTheme,
-        ),
+      child: BlocBuilder<PreferencesCubit, PreferencesState>(
+        builder: (context, prefs) {
+          return MaterialApp(
+            onGenerateTitle: (ctx) => ctx.l10n.appTitle,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            themeMode: prefs.themeMode,
+            locale: prefs.locale,
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: HomeShell(
+              marketFeed: widget.marketFeed,
+              portfolioRepository: widget.portfolioRepository,
+            ),
+          );
+        },
       ),
     );
   }

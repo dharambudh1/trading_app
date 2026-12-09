@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../domain/market/market_feed.dart';
 
 /// Real-time feed speed and pause controls for testing normal and stress loads.
@@ -22,18 +23,24 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final l10n = context.l10n;
 
     return ValueListenableBuilder<FeedMetrics>(
       valueListenable: widget.marketFeed.metricsListenable,
       builder: (context, metrics, _) {
         final cfg = metrics.config;
         final isStress = cfg.ticksPerSecond >= 50;
+        final statusColor = cfg.isPaused
+            ? palette.textSecondary
+            : (isStress ? palette.accent : palette.gain);
 
         return Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          margin: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: BoxDecoration(
             color: palette.surface,
-            border: Border(bottom: BorderSide(color: palette.border)),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: palette.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,20 +49,14 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                      horizontal: 10,
+                      vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: (cfg.isPaused
-                              ? palette.textSecondary
-                              : (isStress ? palette.accent : palette.gain))
-                          .withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(16),
+                      color: statusColor.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: cfg.isPaused
-                            ? palette.border
-                            : (isStress ? palette.accent : palette.gain)
-                                .withValues(alpha: 0.4),
+                        color: statusColor.withValues(alpha: 0.4),
                       ),
                     ),
                     child: Row(
@@ -66,16 +67,17 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                           height: 7,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: cfg.isPaused
-                                ? palette.textSecondary
-                                : (isStress ? palette.accent : palette.gain),
+                            color: statusColor,
                           ),
                         ),
                         const SizedBox(width: 6),
                         Text(
                           cfg.isPaused
-                              ? 'PAUSED'
-                              : 'LIVE · ${metrics.actualTicksPerSecond} ticks/s (target ${cfg.ticksPerSecond}/s)',
+                              ? l10n.feedPaused
+                              : l10n.feedLiveStatus(
+                                  metrics.actualTicksPerSecond,
+                                  cfg.ticksPerSecond,
+                                ),
                           style: AppTheme.numericStyle(
                             context,
                             fontSize: 11.5,
@@ -91,7 +93,9 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                   const Spacer(),
                   IconButton(
                     visualDensity: VisualDensity.compact,
-                    tooltip: _showSlider ? 'Hide custom slider' : 'Custom rate',
+                    tooltip: _showSlider
+                        ? l10n.hideCustomSliderTooltip
+                        : l10n.customRateTooltip,
                     icon: Icon(
                       Icons.tune_rounded,
                       size: 19,
@@ -104,7 +108,9 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                   ),
                   IconButton(
                     visualDensity: VisualDensity.compact,
-                    tooltip: cfg.isPaused ? 'Resume feed' : 'Pause feed',
+                    tooltip: cfg.isPaused
+                        ? l10n.resumeFeedTooltip
+                        : l10n.pauseFeedTooltip,
                     icon: Icon(
                       cfg.isPaused
                           ? Icons.play_arrow_rounded
@@ -117,14 +123,16 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
                     for (final preset in FeedSpeedPreset.values) ...[
                       ChoiceChip(
-                        label: Text('${preset.label} (${preset.detail})'),
+                        label: Text(
+                          '${preset.localize(l10n)} (${l10n.ticksPerSecondShort(preset.ticksPerSecond)})',
+                        ),
                         selected: cfg.ticksPerSecond == preset.ticksPerSecond,
                         visualDensity: VisualDensity.compact,
                         labelStyle: AppTheme.numericStyle(
@@ -155,7 +163,7 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                 Row(
                   children: [
                     Text(
-                      'Rate:',
+                      l10n.feedRateLabel,
                       style: TextStyle(
                         fontSize: 12,
                         color: palette.textSecondary,
@@ -168,15 +176,15 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                         divisions: FeedConfig.maxTicksPerSecond -
                             FeedConfig.minTicksPerSecond,
                         value: cfg.ticksPerSecond.toDouble(),
-                        label: '${cfg.ticksPerSecond}/s',
+                        label: l10n.ticksPerSecondShort(cfg.ticksPerSecond),
                         onChanged: (value) =>
                             widget.marketFeed.setTickRate(value.round()),
                       ),
                     ),
                     SizedBox(
-                      width: 52,
+                      width: 56,
                       child: Text(
-                        '${cfg.ticksPerSecond}/s',
+                        l10n.ticksPerSecondShort(cfg.ticksPerSecond),
                         textAlign: TextAlign.end,
                         style: AppTheme.numericStyle(
                           context,

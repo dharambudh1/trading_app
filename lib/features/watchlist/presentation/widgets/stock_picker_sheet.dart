@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/stock_universe.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/widgets/price_flash_badge.dart';
+import '../../../../core/widgets/stock_avatar.dart';
 import '../../../../domain/market/market_feed.dart';
 import '../../cubit/watchlist_cubit.dart';
 import '../../cubit/watchlist_state.dart';
@@ -30,17 +32,20 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final l10n = context.l10n;
+
     final filtered = StockUniverse.all.where((stock) {
       if (_query.trim().isEmpty) return true;
       final q = _query.trim().toLowerCase();
+      final localizedSector = stock.sector.localize(l10n).toLowerCase();
       return stock.symbol.toLowerCase().contains(q) ||
           stock.companyName.toLowerCase().contains(q) ||
-          stock.sector.toLowerCase().contains(q);
+          localizedSector.contains(q);
     }).toList();
 
     return SafeArea(
       child: DraggableScrollableSheet(
-        initialChildSize: 0.8,
+        initialChildSize: 0.82,
         minChildSize: 0.5,
         maxChildSize: 0.94,
         expand: false,
@@ -48,32 +53,32 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+                padding: const EdgeInsets.fromLTRB(18, 4, 12, 8),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(
-                        'Add Stocks to Watchlist',
+                        l10n.stockPickerTitle,
                         style: TextStyle(
                           fontSize: 17,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                           color: palette.textPrimary,
                         ),
                       ),
                     ),
-                    TextButton(
+                    FilledButton.tonal(
                       onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Done'),
+                      child: Text(l10n.doneButton),
                     ),
                   ],
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: TextField(
-                  decoration: const InputDecoration(
-                    hintText: 'Search symbol, company, or sector...',
-                    prefixIcon: Icon(Icons.search_rounded, size: 20),
+                  decoration: InputDecoration(
+                    hintText: l10n.searchStocksHint,
+                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
                     isDense: true,
                   ),
                   onChanged: (value) => setState(() => _query = value),
@@ -99,6 +104,11 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                         final isAdded = selectedSymbols.contains(stock.symbol);
 
                         return ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 4,
+                          ),
+                          leading: StockAvatar(stock: stock, size: 38),
                           onTap: () => context
                               .read<WatchlistCubit>()
                               .toggleStock(widget.watchlistId, stock.symbol),
@@ -107,16 +117,20 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                               Text(
                                 stock.symbol,
                                 style: TextStyle(
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w800,
                                   color: palette.textPrimary,
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Text(
-                                stock.sector,
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  color: palette.textSecondary,
+                              Flexible(
+                                child: Text(
+                                  stock.sector.localize(l10n),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: palette.textSecondary,
+                                  ),
                                 ),
                               ),
                             ],
@@ -126,7 +140,7 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 12,
                               color: palette.textSecondary,
                             ),
                           ),
@@ -148,7 +162,7 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                                   color: isAdded
                                       ? palette.gain.withValues(alpha: 0.16)
                                       : palette.elevatedSurface,
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
                                     color:
                                         isAdded ? palette.gain : palette.border,

@@ -3,7 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/stock_universe.dart';
+import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/price_flash_badge.dart';
+import '../../../core/widgets/sliding_segment_control.dart';
+import '../../../core/widgets/stock_avatar.dart';
 import '../../../domain/market/market_feed.dart';
 import '../../../domain/market/stock_quote.dart';
 import '../../../domain/portfolio/order.dart';
@@ -82,13 +86,15 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
 
   Future<void> _pickStock(BuildContext context, String currentSymbol) async {
     final palette = context.palette;
+    final l10n = context.l10n;
+
     final chosen = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
       backgroundColor: palette.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) => SafeArea(
         child: ConstrainedBox(
@@ -100,12 +106,12 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
                 child: Text(
-                  'Select Stock',
+                  l10n.selectStockTitle,
                   style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
                     color: palette.textPrimary,
                   ),
                 ),
@@ -120,11 +126,12 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                     final stock = StockUniverse.all[index];
                     final selected = stock.symbol == currentSymbol;
                     return ListTile(
+                      leading: StockAvatar(stock: stock, size: 36),
                       onTap: () => Navigator.of(ctx).pop(stock.symbol),
                       title: Text(
                         stock.symbol,
                         style: TextStyle(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                           color: selected
                               ? palette.accent
                               : palette.textPrimary,
@@ -189,16 +196,18 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final l10n = context.l10n;
 
     return BlocBuilder<OrderTicketCubit, OrderTicketState>(
       builder: (context, state) {
         final stock = StockUniverse.require(state.symbol);
         final isBuy = state.side == OrderSide.buy;
         final sideColor = isBuy ? palette.gain : palette.loss;
+        final sideLabel = state.side.localize(l10n);
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Market Order Ticket'),
+            title: Text(l10n.marketOrderTicketTitle),
           ),
           body: SafeArea(
             child: ValueListenableBuilder<PortfolioSnapshot>(
@@ -213,73 +222,77 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                       child: ListView(
                         padding: const EdgeInsets.all(16),
                         children: [
-                          // Stock selector + live LTP header
-                          Card(
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(14),
-                              onTap: () => _pickStock(context, state.symbol),
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                          AppCard(
+                            onTap: () => _pickStock(context, state.symbol),
+                            padding: const EdgeInsets.all(16),
+                            borderRadius: 18,
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [palette.heroStart, palette.heroEnd],
+                            ),
+                            child: Row(
+                              children: [
+                                StockAvatar(stock: stock, size: 44),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
                                         children: [
-                                          Row(
-                                            children: [
-                                              Text(
-                                                stock.symbol,
-                                                style: TextStyle(
-                                                  fontSize: 19,
-                                                  fontWeight: FontWeight.w800,
-                                                  color: palette.textPrimary,
-                                                ),
+                                          Flexible(
+                                            child: Text(
+                                              stock.symbol,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 18.5,
+                                                fontWeight: FontWeight.w800,
+                                                color: palette.textPrimary,
                                               ),
-                                              const SizedBox(width: 4),
-                                              Icon(
-                                                Icons
-                                                    .keyboard_arrow_down_rounded,
-                                                size: 20,
-                                                color: palette.textSecondary,
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            stock.companyName,
-                                            style: TextStyle(
-                                              fontSize: 12.5,
-                                              color: palette.textSecondary,
                                             ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Icon(
+                                            Icons.keyboard_arrow_down_rounded,
+                                            size: 20,
+                                            color: palette.textSecondary,
                                           ),
                                         ],
                                       ),
-                                    ),
-                                    PriceFlashBadge(
-                                      quoteListenable: widget.marketFeed
-                                          .watchSymbol(state.symbol),
-                                      priceFontSize: 18,
-                                    ),
-                                  ],
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        stock.companyName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: palette.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(width: 8),
+                                PriceFlashBadge(
+                                  quoteListenable: widget.marketFeed
+                                      .watchSymbol(state.symbol),
+                                  priceFontSize: 17,
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 12),
 
                           // Wallet & current holding banner
-                          Container(
+                          AppCard(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
                               vertical: 12,
                             ),
-                            decoration: BoxDecoration(
-                              color: palette.elevatedSurface,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: palette.border),
-                            ),
+                            borderRadius: 14,
                             child: Row(
                               children: [
                                 Expanded(
@@ -288,7 +301,7 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'AVAILABLE MARGIN',
+                                        l10n.availableMarginLabel,
                                         style: TextStyle(
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w700,
@@ -319,7 +332,7 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       Text(
-                                        'SHARES HELD',
+                                        l10n.sharesHeldLabel,
                                         style: TextStyle(
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w700,
@@ -330,8 +343,11 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                       const SizedBox(height: 3),
                                       Text(
                                         holding == null
-                                            ? '0 shares'
-                                            : '$heldQty @ ${holding.avgCost.formatInr()}',
+                                            ? l10n.zeroShares
+                                            : l10n.sharesAtAvg(
+                                                heldQty,
+                                                holding.avgCost.formatInr(),
+                                              ),
                                         style: AppTheme.numericStyle(
                                           context,
                                           fontSize: 13.5,
@@ -346,40 +362,31 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                           ),
                           const SizedBox(height: 16),
 
-                          // Buy / Sell side toggle
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _SideSegmentButton(
-                                  key: const ValueKey('side_buy_button'),
-                                  label: 'BUY',
-                                  selected: isBuy,
-                                  activeColor: palette.gain,
-                                  onTap: () => context
-                                      .read<OrderTicketCubit>()
-                                      .setSide(OrderSide.buy),
-                                ),
+                          // Animated Buy / Sell switch
+                          SlidingSegmentControl<OrderSide>(
+                            selectedValue: state.side,
+                            height: 48,
+                            onChanged: (side) =>
+                                context.read<OrderTicketCubit>().setSide(side),
+                            options: [
+                              SegmentOption(
+                                value: OrderSide.buy,
+                                label: l10n.sideBuy,
+                                activeColor: palette.gain,
+                                buttonKey: const ValueKey('side_buy_button'),
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _SideSegmentButton(
-                                  key: const ValueKey('side_sell_button'),
-                                  label: 'SELL',
-                                  selected: !isBuy,
-                                  activeColor: palette.loss,
-                                  onTap: () => context
-                                      .read<OrderTicketCubit>()
-                                      .setSide(OrderSide.sell),
-                                ),
+                              SegmentOption(
+                                value: OrderSide.sell,
+                                label: l10n.sideSell,
+                                activeColor: palette.loss,
+                                buttonKey: const ValueKey('side_sell_button'),
                               ),
                             ],
                           ),
                           const SizedBox(height: 16),
 
-                          // Quantity input (allows raw text including '.' or '-'
-                          // so fractional/negative validation errors show inline)
                           Text(
-                            'Quantity (Market Order)',
+                            l10n.quantityMarketOrderLabel,
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -396,14 +403,14 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                             ),
                             style: AppTheme.numericStyle(
                               context,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
                             ),
                             decoration: InputDecoration(
-                              hintText: 'Enter shares (e.g. 5)',
-                              suffixText: 'SHARES',
+                              hintText: l10n.quantityInputHint,
+                              suffixText: l10n.sharesSuffix,
                               suffixStyle: TextStyle(
-                                fontSize: 12,
+                                fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
                                 color: palette.textSecondary,
                               ),
@@ -414,7 +421,6 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                           ),
                           const SizedBox(height: 10),
 
-                          // Quick-fill quantity chips
                           ValueListenableBuilder<StockQuote>(
                             valueListenable:
                                 widget.marketFeed.watchSymbol(state.symbol),
@@ -441,14 +447,14 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                     onTap: () => _incrementQuantity(10),
                                   ),
                                   _QuickQtyChip(
-                                    label: 'MAX ($maxQty)',
+                                    label: l10n.maxQtyChip(maxQty),
                                     onTap: maxQty > 0
                                         ? () => _applyQuantityText('$maxQty')
                                         : null,
                                   ),
                                   if (state.rawQuantity.isNotEmpty)
                                     _QuickQtyChip(
-                                      label: 'Clear',
+                                      label: l10n.clearButton,
                                       onTap: () => _applyQuantityText(''),
                                     ),
                                 ],
@@ -457,7 +463,7 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                           ),
                           const SizedBox(height: 16),
 
-                          // Real-time projected order value & inline validation
+                          // Real-time projected order value, margin usage, & inline validation
                           ValueListenableBuilder<StockQuote>(
                             valueListenable:
                                 widget.marketFeed.watchSymbol(state.symbol),
@@ -471,48 +477,97 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                 heldQuantity: heldQty,
                               );
 
-                              final displayError = state.submitError ??
+                              final displayFailure = state.submitFailure ??
                                   ((state.rawQuantity.isNotEmpty ||
                                           state.hasAttemptedSubmit)
-                                      ? validation.errorMessage
+                                      ? validation.failure
                                       : null);
+
+                              final projected = validation.projectedOrderValue;
+                              final double? marginRatio =
+                                  (isBuy &&
+                                          projected != null &&
+                                          portfolio.walletBalance.paise > 0)
+                                      ? (projected.paise /
+                                              portfolio.walletBalance.paise)
+                                          .clamp(0.0, 1.0)
+                                      : null;
 
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Card(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(16),
-                                      child: Column(
-                                        children: [
-                                          _SummaryRow(
-                                            label: 'Execution Type',
-                                            value: 'Market (Instant LTP)',
+                                  AppCard(
+                                    padding: const EdgeInsets.all(16),
+                                    borderRadius: 16,
+                                    child: Column(
+                                      children: [
+                                        _SummaryRow(
+                                          label: l10n.executionTypeLabel,
+                                          value: l10n.executionTypeMarket,
+                                        ),
+                                        const SizedBox(height: 8),
+                                        _SummaryRow(
+                                          label: l10n.liveMarketPriceLabel,
+                                          value: quote.lastPrice.formatInr(),
+                                        ),
+                                        const Divider(height: 20),
+                                        _SummaryRow(
+                                          label: isBuy
+                                              ? l10n.projectedOrderValueLabel
+                                              : l10n.projectedProceedsLabel,
+                                          value: projected != null
+                                              ? projected.formatInr()
+                                              : '—',
+                                          emphasize: true,
+                                        ),
+                                        if (marginRatio != null) ...[
+                                          const SizedBox(height: 12),
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                l10n.marginUtilizationLabel,
+                                                style: TextStyle(
+                                                  fontSize: 11.5,
+                                                  color: palette.textSecondary,
+                                                ),
+                                              ),
+                                              Text(
+                                                '${(marginRatio * 100).toStringAsFixed(0)}%',
+                                                style: AppTheme.numericStyle(
+                                                  context,
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: projected! >
+                                                          portfolio
+                                                              .walletBalance
+                                                      ? palette.loss
+                                                      : palette.accent,
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                          const SizedBox(height: 8),
-                                          _SummaryRow(
-                                            label: 'Live Market Price',
-                                            value: quote.lastPrice.formatInr(),
-                                          ),
-                                          const Divider(height: 20),
-                                          _SummaryRow(
-                                            label: isBuy
-                                                ? 'Projected Order Value'
-                                                : 'Projected Proceeds',
-                                            value: validation
-                                                        .projectedOrderValue !=
-                                                    null
-                                                ? validation
-                                                    .projectedOrderValue!
-                                                    .formatInr()
-                                                : '—',
-                                            emphasize: true,
+                                          const SizedBox(height: 6),
+                                          ClipRRect(
+                                            borderRadius:
+                                                BorderRadius.circular(4),
+                                            child: LinearProgressIndicator(
+                                              minHeight: 5,
+                                              value: marginRatio,
+                                              backgroundColor:
+                                                  palette.elevatedSurface,
+                                              color: projected >
+                                                      portfolio.walletBalance
+                                                  ? palette.loss
+                                                  : palette.accent,
+                                            ),
                                           ),
                                         ],
-                                      ),
+                                      ],
                                     ),
                                   ),
-                                  if (displayError != null) ...[
+                                  if (displayFailure != null) ...[
                                     const SizedBox(height: 12),
                                     Container(
                                       key: const ValueKey(
@@ -522,7 +577,7 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                       decoration: BoxDecoration(
                                         color: palette.loss
                                             .withValues(alpha: 0.12),
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(12),
                                         border: Border.all(
                                           color: palette.loss
                                               .withValues(alpha: 0.5),
@@ -540,7 +595,7 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                           const SizedBox(width: 8),
                                           Expanded(
                                             child: Text(
-                                              displayError,
+                                              displayFailure.localize(l10n),
                                               style: TextStyle(
                                                 fontSize: 13,
                                                 fontWeight: FontWeight.w600,
@@ -560,7 +615,6 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                       ),
                     ),
 
-                    // Bottom sticky Submit CTA bound to real-time validation
                     ValueListenableBuilder<StockQuote>(
                       valueListenable:
                           widget.marketFeed.watchSymbol(state.symbol),
@@ -578,7 +632,7 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                 state.rawQuantity.trim().isEmpty);
 
                         return Container(
-                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                           decoration: BoxDecoration(
                             color: palette.surface,
                             border: Border(
@@ -587,7 +641,7 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                           ),
                           child: SizedBox(
                             width: double.infinity,
-                            height: 50,
+                            height: 52,
                             child: FilledButton(
                               key: const ValueKey('submit_order_button'),
                               style: FilledButton.styleFrom(
@@ -597,7 +651,7 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                     palette.elevatedSurface,
                                 disabledForegroundColor: palette.textSecondary,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(14),
                                 ),
                               ),
                               onPressed: allowPress
@@ -615,12 +669,21 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                     )
                                   : Text(
                                       validation.isValid
-                                          ? '${state.side.label} ${validation.parsedQuantity} ${state.symbol} · ${validation.projectedOrderValue!.formatInr()}'
-                                          : '${state.side.label} ${state.symbol}',
+                                          ? l10n.submitOrderWithSummary(
+                                              sideLabel,
+                                              validation.parsedQuantity!,
+                                              state.symbol,
+                                              validation.projectedOrderValue!
+                                                  .formatInr(),
+                                            )
+                                          : l10n.submitOrderPlain(
+                                              sideLabel,
+                                              state.symbol,
+                                            ),
                                       style: AppTheme.numericStyle(
                                         context,
                                         fontSize: 15,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w800,
                                         color: allowPress
                                             ? Colors.white
                                             : palette.textSecondary,
@@ -638,55 +701,6 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
           ),
         );
       },
-    );
-  }
-}
-
-class _SideSegmentButton extends StatelessWidget {
-  const _SideSegmentButton({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.activeColor,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final Color activeColor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 140),
-        height: 44,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected
-              ? activeColor.withValues(alpha: 0.18)
-              : palette.elevatedSurface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected ? activeColor : palette.border,
-            width: selected ? 1.5 : 1,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.6,
-            color: selected ? activeColor : palette.textSecondary,
-          ),
-        ),
-      ),
     );
   }
 }
@@ -750,7 +764,7 @@ class _SummaryRow extends StatelessWidget {
           value,
           style: AppTheme.numericStyle(
             context,
-            fontSize: emphasize ? 16 : 13.5,
+            fontSize: emphasize ? 16.5 : 13.5,
             fontWeight: emphasize ? FontWeight.w800 : FontWeight.w600,
             color: palette.textPrimary,
           ),

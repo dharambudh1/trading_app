@@ -1,0 +1,126 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/theme/app_theme.dart';
+
+class SegmentOption<T> {
+  const SegmentOption({
+    required this.value,
+    required this.label,
+    this.icon,
+    this.activeColor,
+    this.buttonKey,
+  });
+
+  final T value;
+  final String label;
+  final IconData? icon;
+  final Color? activeColor;
+  final Key? buttonKey;
+}
+
+/// Smooth sliding segmented pill selector for Theme, Language, and Buy/Sell.
+class SlidingSegmentControl<T> extends StatelessWidget {
+  const SlidingSegmentControl({
+    super.key,
+    required this.options,
+    required this.selectedValue,
+    required this.onChanged,
+    this.height = 44,
+  });
+
+  final List<SegmentOption<T>> options;
+  final T selectedValue;
+  final ValueChanged<T> onChanged;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final selectedIdx = options
+        .indexWhere((o) => o.value == selectedValue)
+        .clamp(0, options.length - 1);
+    final activeColor = options[selectedIdx].activeColor ?? palette.accent;
+
+    return Container(
+      height: height,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: palette.elevatedSurface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: palette.border),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final itemWidth = constraints.maxWidth / options.length;
+          return Stack(
+            children: [
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 210),
+                curve: Curves.easeOutCubic,
+                left: selectedIdx * itemWidth,
+                top: 0,
+                bottom: 0,
+                width: itemWidth,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: activeColor.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: activeColor.withValues(alpha: 0.7),
+                      width: 1.2,
+                    ),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  for (final option in options)
+                    Expanded(
+                      child: InkWell(
+                        key: option.buttonKey,
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => onChanged(option.value),
+                        child: Center(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (option.icon != null) ...[
+                                Icon(
+                                  option.icon,
+                                  size: 16,
+                                  color: option.value == selectedValue
+                                      ? (option.activeColor ?? palette.accent)
+                                      : palette.textSecondary,
+                                ),
+                                const SizedBox(width: 6),
+                              ],
+                              Flexible(
+                                child: Text(
+                                  option.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: option.value == selectedValue
+                                        ? FontWeight.w800
+                                        : FontWeight.w600,
+                                    color: option.value == selectedValue
+                                        ? (option.activeColor ?? palette.accent)
+                                        : palette.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

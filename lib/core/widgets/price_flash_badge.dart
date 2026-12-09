@@ -3,21 +3,24 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../domain/market/stock_quote.dart';
+import 'mini_sparkline.dart';
 
-/// Displays live LTP, day change, and change % with a directional green/red
-/// flash on every price tick, isolated in a [RepaintBoundary].
+/// Displays live LTP, day change, change %, and optional mini sparkline with
+/// a directional green/red flash on tick, isolated inside a [RepaintBoundary].
 class PriceFlashBadge extends StatefulWidget {
   const PriceFlashBadge({
     super.key,
     required this.quoteListenable,
     this.priceFontSize = 15,
     this.showDayChange = true,
+    this.showSparkline = false,
     this.crossAxisAlignment = CrossAxisAlignment.end,
   });
 
   final ValueListenable<StockQuote> quoteListenable;
   final double priceFontSize;
   final bool showDayChange;
+  final bool showSparkline;
   final CrossAxisAlignment crossAxisAlignment;
 
   @override
@@ -96,74 +99,93 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
             ? palette.loss
             : palette.textSecondary);
 
-    return RepaintBoundary(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: widget.crossAxisAlignment,
-        children: [
-          AnimatedBuilder(
-            animation: _flashController,
-            builder: (context, child) {
-              final active = _flashController.isAnimating &&
-                  _flashDirection != TickDirection.flat;
-              final progress = active ? (1.0 - _flashController.value) : 0.0;
-              final bgColor = active
-                  ? signColor.withValues(alpha: 0.24 * progress)
-                  : Colors.transparent;
-              final borderColor = active
-                  ? signColor.withValues(alpha: 0.55 * progress)
-                  : Colors.transparent;
+    final badgeColumn = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: widget.crossAxisAlignment,
+      children: [
+        AnimatedBuilder(
+          animation: _flashController,
+          builder: (context, child) {
+            final active = _flashController.isAnimating &&
+                _flashDirection != TickDirection.flat;
+            final progress = active ? (1.0 - _flashController.value) : 0.0;
+            final bgColor = active
+                ? signColor.withValues(alpha: 0.22 * progress)
+                : Colors.transparent;
+            final borderColor = active
+                ? signColor.withValues(alpha: 0.52 * progress)
+                : Colors.transparent;
 
-              return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: bgColor,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: borderColor, width: 1),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (active) ...[
-                      Text(
-                        _flashDirection == TickDirection.up ? '▲' : '▼',
-                        style: TextStyle(
-                          fontSize: widget.priceFontSize * 0.65,
-                          fontWeight: FontWeight.w800,
-                          color: signColor,
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                    ],
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: borderColor, width: 1),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (active) ...[
                     Text(
-                      _quote.lastPrice.formatInr(),
-                      style: AppTheme.numericStyle(
-                        context,
-                        fontSize: widget.priceFontSize,
-                        fontWeight: FontWeight.w700,
-                        color: active ? signColor : palette.textPrimary,
+                      _flashDirection == TickDirection.up ? '▲' : '▼',
+                      style: TextStyle(
+                        fontSize: widget.priceFontSize * 0.65,
+                        fontWeight: FontWeight.w800,
+                        color: signColor,
                       ),
                     ),
+                    const SizedBox(width: 3),
                   ],
-                ),
-              );
-            },
-          ),
-          if (widget.showDayChange) ...[
-            const SizedBox(height: 2),
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: Text(
-                '${dayChange.formatInr(signed: true, showSymbol: false)} (${_quote.dayChangePercentFormatted})',
-                style: AppTheme.numericStyle(
-                  context,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: dayColor,
-                ),
+                  Text(
+                    _quote.lastPrice.formatInr(),
+                    style: AppTheme.numericStyle(
+                      context,
+                      fontSize: widget.priceFontSize,
+                      fontWeight: FontWeight.w700,
+                      color: active ? signColor : palette.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        if (widget.showDayChange) ...[
+          const SizedBox(height: 2),
+          Padding(
+            padding: EdgeInsets.only(
+              right: widget.crossAxisAlignment == CrossAxisAlignment.end ? 7 : 0,
+              left: widget.crossAxisAlignment == CrossAxisAlignment.start ? 7 : 0,
+            ),
+            child: Text(
+              '${dayChange.formatInr(signed: true, showSymbol: false)} (${_quote.dayChangePercentFormatted})',
+              style: AppTheme.numericStyle(
+                context,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: dayColor,
               ),
             ),
-          ],
+          ),
+        ],
+      ],
+    );
+
+    if (!widget.showSparkline) {
+      return RepaintBoundary(child: badgeColumn);
+    }
+
+    return RepaintBoundary(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MiniSparkline(
+            pointsPaise: _quote.recentPricesPaise,
+            color: dayColor,
+          ),
+          const SizedBox(width: 8),
+          badgeColumn,
         ],
       ),
     );

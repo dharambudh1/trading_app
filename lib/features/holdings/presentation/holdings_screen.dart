@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/stock_universe.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/widgets/empty_state_view.dart';
+import '../../../../core/widgets/preferences_sheet.dart';
 import '../../../../domain/market/market_feed.dart';
 import '../cubit/holdings_cubit.dart';
 import '../cubit/holdings_state.dart';
@@ -23,17 +25,19 @@ class HoldingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final l10n = context.l10n;
     final cubit = context.read<HoldingsCubit>();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Holdings'),
+        title: Text(l10n.holdingsTitle),
         actions: [
           TextButton.icon(
             onPressed: () => onOpenTicket(StockUniverse.symbols.first),
             icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-            label: const Text('Trade'),
+            label: Text(l10n.tradeAction),
           ),
+          const PreferencesButton(),
         ],
       ),
       body: BlocBuilder<HoldingsCubit, HoldingsState>(
@@ -41,10 +45,9 @@ class HoldingsScreen extends StatelessWidget {
           if (state.isEmpty) {
             return EmptyStateView(
               icon: Icons.pie_chart_outline_rounded,
-              title: 'No Holdings Yet',
-              subtitle:
-                  'Place a market Buy order from Watchlist, Markets, or Trade to track live portfolio P&L.',
-              actionLabel: 'Buy a Stock',
+              title: l10n.noHoldingsTitle,
+              subtitle: l10n.noHoldingsSubtitle,
+              actionLabel: l10n.buyStockCta,
               onAction: () => onOpenTicket(StockUniverse.symbols.first),
             );
           }
@@ -59,7 +62,7 @@ class HoldingsScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     Text(
-                      'SORT BY',
+                      l10n.sortByLabel,
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
@@ -75,7 +78,7 @@ class HoldingsScreen extends StatelessWidget {
                           children: [
                             for (final field in HoldingSortField.values) ...[
                               _SortChip(
-                                label: field.label,
+                                label: field.localize(l10n),
                                 selected: state.sortBy == field,
                                 ascending: state.sortAscending,
                                 onTap: () => cubit.setSort(field),
@@ -89,9 +92,11 @@ class HoldingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const Divider(height: 1),
               Expanded(
                 child: ListView.custom(
+                  padding: const EdgeInsets.only(
+                    bottom: AppTheme.floatingNavClearance,
+                  ),
                   childrenDelegate: SliverChildBuilderDelegate(
                     (context, index) {
                       final symbol = state.orderedSymbols[index];
@@ -151,7 +156,7 @@ class _SortChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? palette.accent.withValues(alpha: 0.16)
-              : palette.elevatedSurface,
+              : palette.surface,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: selected ? palette.accent : palette.border,

@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../domain/watchlist/watchlist.dart';
 import '../../cubit/watchlist_cubit.dart';
 import '../../cubit/watchlist_state.dart';
@@ -12,16 +13,14 @@ class WatchlistSelectorBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final l10n = context.l10n;
 
     return BlocBuilder<WatchlistCubit, WatchlistState>(
       builder: (context, state) {
         final active = state.activeWatchlist;
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: palette.border)),
-          ),
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -35,21 +34,41 @@ class WatchlistSelectorBar extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                 ],
-                ActionChip(
-                  avatar: Icon(
-                    Icons.add_rounded,
-                    size: 17,
-                    color: palette.accent,
+                InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () => showCreateWatchlistDialog(context),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 13,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: palette.elevatedSurface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: palette.accent.withValues(alpha: 0.4),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.add_rounded,
+                          size: 16,
+                          color: palette.accent,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          l10n.newWatchlist,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: palette.accent,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  label: const Text('New'),
-                  labelStyle: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: palette.accent,
-                  ),
-                  backgroundColor: palette.elevatedSurface,
-                  side: BorderSide(color: palette.border),
-                  onPressed: () => showCreateWatchlistDialog(context),
                 ),
               ],
             ),
@@ -61,11 +80,12 @@ class WatchlistSelectorBar extends StatelessWidget {
 
   static Future<void> showCreateWatchlistDialog(BuildContext context) async {
     final cubit = context.read<WatchlistCubit>();
+    final l10n = context.l10n;
     await showDialog<void>(
       context: context,
       builder: (_) => _WatchlistNameDialog(
-        title: 'Create Watchlist',
-        confirmLabel: 'Create',
+        title: l10n.createWatchlistDialogTitle,
+        confirmLabel: l10n.createButton,
         initialValue: '',
         onSubmit: cubit.createWatchlist,
       ),
@@ -77,11 +97,12 @@ class WatchlistSelectorBar extends StatelessWidget {
     Watchlist watchlist,
   ) async {
     final cubit = context.read<WatchlistCubit>();
+    final l10n = context.l10n;
     await showDialog<void>(
       context: context,
       builder: (_) => _WatchlistNameDialog(
-        title: 'Rename Watchlist',
-        confirmLabel: 'Save',
+        title: l10n.renameWatchlistDialogTitle,
+        confirmLabel: l10n.saveButton,
         initialValue: watchlist.name,
         onSubmit: (name) => cubit.renameWatchlist(watchlist.id, name),
       ),
@@ -94,23 +115,27 @@ class WatchlistSelectorBar extends StatelessWidget {
   ) async {
     final palette = context.palette;
     final cubit = context.read<WatchlistCubit>();
+    final l10n = context.l10n;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Watchlist?'),
+        title: Text(l10n.deleteWatchlistDialogTitle),
         content: Text(
-          'Remove "${watchlist.name}" (${watchlist.symbols.length} stocks)? This cannot be undone.',
+          l10n.deleteWatchlistDialogBody(
+            watchlist.name,
+            watchlist.symbols.length,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancelButton),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: palette.loss),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete'),
+            child: Text(l10n.deleteButton),
           ),
         ],
       ),
@@ -135,7 +160,7 @@ class _WatchlistNameDialog extends StatefulWidget {
   final String title;
   final String confirmLabel;
   final String initialValue;
-  final Future<String?> Function(String name) onSubmit;
+  final Future<WatchlistNameFailure?> Function(String name) onSubmit;
 
   @override
   State<_WatchlistNameDialog> createState() => _WatchlistNameDialogState();
@@ -143,7 +168,7 @@ class _WatchlistNameDialog extends StatefulWidget {
 
 class _WatchlistNameDialogState extends State<_WatchlistNameDialog> {
   late final TextEditingController _controller;
-  String? _errorText;
+  WatchlistNameFailure? _failure;
   bool _submitting = false;
 
   @override
@@ -162,12 +187,12 @@ class _WatchlistNameDialogState extends State<_WatchlistNameDialog> {
     if (_submitting) return;
     setState(() => _submitting = true);
 
-    final err = await widget.onSubmit(_controller.text);
+    final failure = await widget.onSubmit(_controller.text);
     if (!mounted) return;
 
-    if (err != null) {
+    if (failure != null) {
       setState(() {
-        _errorText = err;
+        _failure = failure;
         _submitting = false;
       });
     } else {
@@ -177,6 +202,8 @@ class _WatchlistNameDialogState extends State<_WatchlistNameDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return AlertDialog(
       title: Text(widget.title),
       content: TextField(
@@ -185,14 +212,14 @@ class _WatchlistNameDialogState extends State<_WatchlistNameDialog> {
         maxLength: WatchlistCubit.maxNameLength,
         textCapitalization: TextCapitalization.words,
         decoration: InputDecoration(
-          labelText: 'Watchlist name',
-          hintText: 'e.g. Momentum Picks',
-          errorText: _errorText,
+          labelText: l10n.watchlistNameLabel,
+          hintText: l10n.watchlistNameHint,
+          errorText: _failure?.localize(l10n),
           errorMaxLines: 2,
         ),
         onChanged: (_) {
-          if (_errorText != null) {
-            setState(() => _errorText = null);
+          if (_failure != null) {
+            setState(() => _failure = null);
           }
         },
         onSubmitted: (_) => _submit(),
@@ -200,7 +227,7 @@ class _WatchlistNameDialogState extends State<_WatchlistNameDialog> {
       actions: [
         TextButton(
           onPressed: _submitting ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancelButton),
         ),
         FilledButton(
           onPressed: _submitting ? null : _submit,
@@ -230,12 +257,19 @@ class _WatchlistPill extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected
-              ? palette.accent.withValues(alpha: 0.16)
-              : palette.elevatedSurface,
+          gradient: isSelected
+              ? LinearGradient(
+                  colors: [
+                    palette.accent.withValues(alpha: 0.22),
+                    palette.accentSecondary.withValues(alpha: 0.14),
+                  ],
+                )
+              : null,
+          color: isSelected ? null : palette.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected ? palette.accent : palette.border,
@@ -258,7 +292,7 @@ class _WatchlistPill extends StatelessWidget {
               decoration: BoxDecoration(
                 color: isSelected
                     ? palette.accent.withValues(alpha: 0.2)
-                    : palette.surface,
+                    : palette.elevatedSurface,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
