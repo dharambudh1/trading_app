@@ -1,0 +1,291 @@
+{
+  "@@locale": "en",
+  "appTitle": "021 Trade",
+  "tabWatchlist": "Watchlist",
+  "tabMarkets": "Markets",
+  "tabHoldings": "Holdings",
+  "tabOrders": "Orders",
+
+  "preferencesTitle": "Appearance & Language",
+  "preferencesTooltip": "Theme & language",
+  "themeLabel": "Theme",
+  "themeSystem": "System",
+  "themeDark": "Dark",
+  "themeLight": "Light",
+  "languageLabel": "Language",
+  "languageEnglish": "English",
+  "languageHindi": "हिन्दी",
+
+  "watchlistTitle": "Watchlist",
+  "addStocks": "Add Stocks",
+  "newWatchlist": "New",
+  "editItemsTooltip": "Edit items",
+  "doneEditingTooltip": "Done editing",
+  "watchlistActionsTooltip": "Watchlist actions",
+  "renameWatchlist": "Rename watchlist",
+  "deleteWatchlist": "Delete watchlist",
+  "noWatchlistsTitle": "No Watchlists Yet",
+  "noWatchlistsSubtitle": "Create a watchlist to organize stocks and monitor live prices.",
+  "createWatchlistCta": "Create Watchlist",
+  "emptyWatchlistTitle": "\"{name}\" is Empty",
+  "@emptyWatchlistTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "emptyWatchlistSubtitle": "Pick from the 10 NSE stocks to track live ticks, reorder rows, and trade with a tap.",
+  "watchlistReorderHint": "Drag handle to reorder · Swipe left to remove",
+  "removeAction": "Remove",
+  "removeStockTooltip": "Remove {symbol}",
+  "@removeStockTooltip": {
+    "placeholders": {
+      "symbol": { "type": "String" }
+    }
+  },
+  "createWatchlistDialogTitle": "Create Watchlist",
+  "renameWatchlistDialogTitle": "Rename Watchlist",
+  "watchlistNameLabel": "Watchlist name",
+  "watchlistNameHint": "e.g. Momentum Picks",
+  "createButton": "Create",
+  "saveButton": "Save",
+  "cancelButton": "Cancel",
+  "deleteButton": "Delete",
+  "deleteWatchlistDialogTitle": "Delete Watchlist?",
+  "deleteWatchlistDialogBody": "Remove \"{name}\" ({count, plural, =1{1 stock} other{{count} stocks}})? This cannot be undone.",
+  "@deleteWatchlistDialogBody": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "watchlistErrEmpty": "Watchlist name cannot be empty.",
+  "watchlistErrTooLong": "Name must be at most {max} characters.",
+  "@watchlistErrTooLong": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "watchlistErrDuplicate": "A watchlist named \"{name}\" already exists.",
+  "@watchlistErrDuplicate": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "stockPickerTitle": "Add Stocks to Watchlist",
+  "doneButton": "Done",
+  "searchStocksHint": "Search symbol, company, or sector...",
+  "exchangeNse": "NSE",
+
+  "sectorEnergyRetail": "Energy & Retail",
+  "sectorItServices": "IT Services",
+  "sectorBanking": "Banking",
+  "sectorFmcg": "FMCG",
+  "sectorInfrastructure": "Infrastructure",
+  "sectorTelecom": "Telecom",
+
+  "marketsTitle": "Live Markets",
+  "switchToListTooltip": "Switch to list view",
+  "switchToGridTooltip": "Switch to grid view",
+  "feedPaused": "PAUSED",
+  "feedLiveStatus": "LIVE · {actual}/s (target {target}/s)",
+  "@feedLiveStatus": {
+    "placeholders": {
+      "actual": { "type": "int" },
+      "target": { "type": "int" }
+    }
+  },
+  "customRateTooltip": "Custom rate",
+  "hideCustomSliderTooltip": "Hide custom slider",
+  "pauseFeedTooltip": "Pause feed",
+  "resumeFeedTooltip": "Resume feed",
+  "feedRateLabel": "Rate:",
+  "ticksPerSecondShort": "{rate}/s",
+  "@ticksPerSecondShort": {
+    "placeholders": {
+      "rate": { "type": "int" }
+    }
+  },
+  "presetCalm": "Calm",
+  "presetNormal": "Normal",
+  "presetFast": "Fast",
+  "presetStress": "Stress",
+  "presetExtreme": "Extreme",
+  "marketsHeaderSymbol": "SYMBOL · NSE",
+  "marketsHeaderPrice": "LTP · DAY CHANGE",
+
+  "marketOrderTicketTitle": "Market Order Ticket",
+  "selectStockTitle": "Select Stock",
+  "availableMarginLabel": "AVAILABLE MARGIN",
+  "sharesHeldLabel": "SHARES HELD",
+  "zeroShares": "0 shares",
+  "sharesAtAvg": "{count, plural, =1{1 share} other{{count} shares}} @ {avg}",
+  "@sharesAtAvg": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "avg": { "type": "String" }
+    }
+  },
+  "sideBuy": "BUY",
+  "sideSell": "SELL",
+  "quantityMarketOrderLabel": "Quantity (Market Order)",
+  "quantityInputHint": "Enter shares (e.g. 5)",
+  "sharesSuffix": "SHARES",
+  "maxQtyChip": "MAX ({max})",
+  "@maxQtyChip": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "clearButton": "Clear",
+  "executionTypeLabel": "Execution Type",
+  "executionTypeMarket": "Market (Instant LTP)",
+  "liveMarketPriceLabel": "Live Market Price",
+  "projectedOrderValueLabel": "Projected Order Value",
+  "projectedProceedsLabel": "Projected Proceeds",
+  "marginUtilizationLabel": "Margin Usage",
+  "submitOrderWithSummary": "{side} {qty} {symbol} · {value}",
+  "@submitOrderWithSummary": {
+    "placeholders": {
+      "side": { "type": "String" },
+      "qty": { "type": "int" },
+      "symbol": { "type": "String" },
+      "value": { "type": "String" }
+    }
+  },
+  "submitOrderPlain": "{side} {symbol}",
+  "@submitOrderPlain": {
+    "placeholders": {
+      "side": { "type": "String" },
+      "symbol": { "type": "String" }
+    }
+  },
+  "orderErrEmpty": "Enter quantity to place an order.",
+  "orderErrFractional": "Fractional quantities are not allowed.",
+  "orderErrInvalidNumber": "Enter a valid whole number quantity.",
+  "orderErrNonPositive": "Quantity must be a positive whole number.",
+  "orderErrMaxQty": "Maximum order quantity is 10,00,000 shares.",
+  "orderErrOverflow": "Order value exceeds supported range.",
+  "orderErrInsufficientBalance": "Insufficient balance. Needed {needed}, available {available}.",
+  "@orderErrInsufficientBalance": {
+    "placeholders": {
+      "needed": { "type": "String" },
+      "available": { "type": "String" }
+    }
+  },
+  "orderErrNoHoldingToSell": "You do not hold any {symbol} shares to sell.",
+  "@orderErrNoHoldingToSell": {
+    "placeholders": {
+      "symbol": { "type": "String" }
+    }
+  },
+  "orderErrInsufficientHoldings": "Insufficient holdings. Held {held, plural, =1{1 share} other{{held} shares}}, entered {entered}.",
+  "@orderErrInsufficientHoldings": {
+    "placeholders": {
+      "held": { "type": "int" },
+      "entered": { "type": "int" }
+    }
+  },
+  "orderErrUnknownSymbol": "Unknown stock symbol \"{symbol}\".",
+  "@orderErrUnknownSymbol": {
+    "placeholders": {
+      "symbol": { "type": "String" }
+    }
+  },
+  "orderErrAlreadySubmitting": "Order submission already in progress.",
+  "orderErrInvalidGeneric": "Invalid order parameters.",
+  "orderExecutedTitle": "Order Executed",
+  "orderConfirmedTitle": "{side} Order Confirmed",
+  "@orderConfirmedTitle": {
+    "placeholders": {
+      "side": { "type": "String" }
+    }
+  },
+  "orderConfirmedSubtitle": "{count, plural, =1{1 share} other{{count} shares}} of {symbol} @ {price}",
+  "@orderConfirmedSubtitle": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "symbol": { "type": "String" },
+      "price": { "type": "String" }
+    }
+  },
+  "receiptOrderId": "Order ID",
+  "receiptSide": "Side",
+  "receiptStock": "Stock",
+  "receiptQuantity": "Quantity",
+  "receiptExecutionLtp": "Execution LTP",
+  "receiptAmountDebited": "Amount Debited",
+  "receiptProceedsCredited": "Proceeds Credited",
+  "receiptWalletAfter": "Wallet Balance After",
+  "receiptPositionAfter": "Position After",
+  "receiptPositionClosed": "0 shares (Closed)",
+  "receiptExecutedAt": "Executed At",
+  "shareCountLabel": "{count, plural, =1{1 share} other{{count} shares}}",
+  "@shareCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "holdingsTitle": "Holdings",
+  "tradeAction": "Trade",
+  "noHoldingsTitle": "No Holdings Yet",
+  "noHoldingsSubtitle": "Place a market Buy order from Watchlist, Markets, or Trade to track live portfolio P&L.",
+  "buyStockCta": "Buy a Stock",
+  "totalPnlHeld": "TOTAL P&L ({count} HELD)",
+  "@totalPnlHeld": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "investedLabel": "Invested",
+  "currentValueLabel": "Current Value",
+  "sortByLabel": "SORT BY",
+  "sortPnl": "P&L",
+  "sortValue": "Value",
+  "sortSymbol": "Symbol",
+  "qtyPill": "{qty} Qty",
+  "@qtyPill": {
+    "placeholders": {
+      "qty": { "type": "int" }
+    }
+  },
+  "avgLabel": "Avg",
+  "ltpLabel": "LTP",
+  "valueLabel": "Value",
+
+  "ordersTitle": "Orders & Wallet",
+  "newOrderAction": "New Order",
+  "availableWalletBalanceLabel": "AVAILABLE WALLET BALANCE",
+  "resetButton": "Reset",
+  "executedOrdersHeader": "EXECUTED ORDERS ({count})",
+  "@executedOrdersHeader": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "noOrdersTitle": "No Orders Placed Yet",
+  "noOrdersSubtitle": "Market orders executed from Watchlist, Markets, or Holdings are recorded here and saved across restarts.",
+  "placeFirstOrderCta": "Place First Order",
+  "resetAccountDialogTitle": "Reset Demo Account?",
+  "resetAccountDialogBody": "This restores wallet balance to {balance} and clears holdings and order history.",
+  "@resetAccountDialogBody": {
+    "placeholders": {
+      "balance": { "type": "String" }
+    }
+  },
+  "orderHistoryMeta": "@ {price} · {time}",
+  "@orderHistoryMeta": {
+    "placeholders": {
+      "price": { "type": "String" },
+      "time": { "type": "String" }
+    }
+  },
+  "orderStatusExecuted": "EXECUTED",
+  "orderHistoryTitle": "{symbol} · {count, plural, =1{1 share} other{{count} shares}}",
+  "@orderHistoryTitle": {
+    "placeholders": {
+      "symbol": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  }
+}
