@@ -34,90 +34,111 @@ class OrderConfirmationScreen extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
-              const Spacer(),
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.16),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: accent, width: 1.5),
-                ),
-                child: Icon(
-                  Icons.check_rounded,
-                  size: 38,
-                  color: accent,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                '${order.side.label} Order Confirmed',
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
-                  color: palette.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${order.quantity} shares of ${order.symbol} @ ${order.executionPrice.formatInr()}',
-                style: AppTheme.numericStyle(
-                  context,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w600,
-                  color: palette.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      _ReceiptRow(label: 'Order ID', value: order.id),
-                      const Divider(height: 20),
-                      _ReceiptRow(
-                        label: 'Side',
-                        value: order.side.label,
-                        valueColor: accent,
-                      ),
-                      const SizedBox(height: 10),
-                      _ReceiptRow(label: 'Stock', value: order.symbol),
-                      const SizedBox(height: 10),
-                      _ReceiptRow(
-                        label: 'Quantity',
-                        value: '${order.quantity} shares',
-                      ),
-                      const SizedBox(height: 10),
-                      _ReceiptRow(
-                        label: 'Execution LTP',
-                        value: order.executionPrice.formatInr(),
-                      ),
-                      const SizedBox(height: 10),
-                      _ReceiptRow(
-                        label: isBuy ? 'Amount Debited' : 'Proceeds Credited',
-                        value: order.orderValue.formatInr(),
-                        emphasize: true,
-                      ),
-                      const Divider(height: 20),
-                      _ReceiptRow(
-                        label: 'Wallet Balance After',
-                        value: order.balanceAfter.formatInr(),
-                      ),
-                      const SizedBox(height: 10),
-                      _ReceiptRow(
-                        label: 'Position After',
-                        value: updatedHolding == null
-                            ? '0 shares (Closed)'
-                            : '${updatedHolding!.quantity} shares @ Avg ${updatedHolding!.avgCost.formatInr()}',
-                      ),
-                      const SizedBox(height: 10),
-                      _ReceiptRow(label: 'Executed At', value: timestamp),
-                    ],
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 72,
+                          height: 72,
+                          decoration: BoxDecoration(
+                            color: accent.withValues(alpha: 0.16),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: accent, width: 1.5),
+                          ),
+                          child: Icon(
+                            Icons.check_rounded,
+                            size: 38,
+                            color: accent,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          '${order.side.label} Order Confirmed',
+                          style: TextStyle(
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                            color: palette.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${order.quantity} shares of ${order.symbol} @ ${order.executionPrice.formatInr()}',
+                          style: AppTheme.numericStyle(
+                            context,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w600,
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              children: [
+                                _ReceiptRow(
+                                  label: 'Order ID',
+                                  value: order.id,
+                                ),
+                                const Divider(height: 20),
+                                _ReceiptRow(
+                                  label: 'Side',
+                                  value: order.side.label,
+                                  valueColor: accent,
+                                ),
+                                const SizedBox(height: 10),
+                                _ReceiptRow(
+                                  label: 'Stock',
+                                  value: order.symbol,
+                                ),
+                                const SizedBox(height: 10),
+                                _ReceiptRow(
+                                  label: 'Quantity',
+                                  value: '${order.quantity} shares',
+                                ),
+                                const SizedBox(height: 10),
+                                _ReceiptRow(
+                                  label: 'Execution LTP',
+                                  value: order.executionPrice.formatInr(),
+                                ),
+                                const SizedBox(height: 10),
+                                _ReceiptRow(
+                                  label: isBuy
+                                      ? 'Amount Debited'
+                                      : 'Proceeds Credited',
+                                  value: order.orderValue.formatInr(),
+                                  emphasize: true,
+                                ),
+                                const Divider(height: 20),
+                                _ReceiptRow(
+                                  label: 'Wallet Balance After',
+                                  value: order.balanceAfter.formatInr(),
+                                ),
+                                const SizedBox(height: 10),
+                                _ReceiptRow(
+                                  label: 'Position After',
+                                  value: updatedHolding == null
+                                      ? '0 shares (Closed)'
+                                      : '${updatedHolding!.quantity} shares @ Avg ${updatedHolding!.avgCost.formatInr()}',
+                                ),
+                                const SizedBox(height: 10),
+                                _ReceiptRow(
+                                  label: 'Executed At',
+                                  value: timestamp,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 height: 50,
