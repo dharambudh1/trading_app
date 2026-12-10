@@ -1,6 +1,24 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../preferences/preferences_state.dart';
+
+/// Platform-adaptive scroll physics supporting smooth Apple bounce and Android stretch.
+class AppScrollBehavior extends MaterialScrollBehavior {
+  const AppScrollBehavior();
+
+  @override
+  // Uses crisp Apple bouncing scroll physics on iOS/macOS and stretch on Android.
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    final platform = getPlatform(context);
+    if (platform == TargetPlatform.iOS || platform == TargetPlatform.macOS) {
+      return const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      );
+    }
+    return super.getScrollPhysics(context);
+  }
+}
 
 /// Restrained monochrome financial palette with eye-comfortable gain/loss tones.
 class TradingPalette extends ThemeExtension<TradingPalette> {
@@ -294,6 +312,9 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleSpacing: 18,
+        systemOverlayStyle: brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
         titleTextStyle: TextStyle(
           fontFamily: displayFont,
           color: palette.textPrimary,
@@ -304,12 +325,31 @@ abstract final class AppTheme {
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: palette.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: palette.divider, width: 0.7),
+        ),
         titleTextStyle: TextStyle(
           fontFamily: displayFont,
           color: palette.textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.w600,
           letterSpacing: -0.3,
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: palette.surface,
+        contentTextStyle: TextStyle(
+          fontFamily: uiFont,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w500,
+          color: palette.textPrimary,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: palette.divider, width: 0.7),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(

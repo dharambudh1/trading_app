@@ -35,42 +35,47 @@ class FloatingNavBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.08),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(30),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-              child: Container(
-                height: 60,
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  color: palette.navBackground,
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: palette.divider, width: 0.7),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        child: RepaintBoundary(
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.08),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
                 ),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < items.length; i++)
-                      Expanded(
-                        child: _NavTab(
-                          item: items[i],
-                          selected: i == selectedIndex,
-                          // Notifies parent HomeShell when user taps this tab.
-                          onTap: () => onTap(i),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(30),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                child: Container(
+                  height: 60,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: palette.navBackground,
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: palette.divider, width: 0.7),
+                  ),
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < items.length; i++)
+                        Expanded(
+                          child: _NavTab(
+                            item: items[i],
+                            selected: i == selectedIndex,
+                            // Notifies parent HomeShell when user taps this tab.
+                            onTap: () => onTap(i),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -121,7 +126,7 @@ class _NavTab extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 child: AppIcon(
                   item.icon,
-                  size: 19,
+                  size: 18,
                   color: color,
                   strokeWidth: selected ? 2.0 : 1.6,
                 ),
@@ -130,10 +135,11 @@ class _NavTab extends StatelessWidget {
               Text(
                 item.label,
                 maxLines: 1,
+                softWrap: false,
                 overflow: TextOverflow.ellipsis,
                 style: AppTheme.tickerStyle(
                   context,
-                  fontSize: 10.5,
+                  fontSize: 9.5,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   letterSpacing: -0.1,
                   color: color,

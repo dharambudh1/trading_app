@@ -1,11 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Custom smooth page route pairing subtle horizontal/vertical slide with fade.
 class AppPageRoute<T> extends PageRouteBuilder<T> {
   AppPageRoute({required WidgetBuilder builder, bool verticalReveal = false})
     : super(
-        transitionDuration: const Duration(milliseconds: 280),
-        reverseTransitionDuration: const Duration(milliseconds: 230),
+        transitionDuration: const Duration(milliseconds: 260),
+        reverseTransitionDuration: const Duration(milliseconds: 220),
         // Constructs the routed destination widget cleanly.
         pageBuilder: (context, animation, secondaryAnimation) =>
             builder(context),
@@ -13,17 +14,17 @@ class AppPageRoute<T> extends PageRouteBuilder<T> {
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           final primaryCurve = CurvedAnimation(
             parent: animation,
-            curve: Curves.easeOutCubic,
+            curve: Curves.easeOutQuart,
             reverseCurve: Curves.easeInCubic,
           );
           final exitCurve = CurvedAnimation(
             parent: secondaryAnimation,
-            curve: Curves.easeOutCubic,
+            curve: Curves.easeOutQuart,
           );
 
           final beginOffset = verticalReveal
-              ? const Offset(0, 0.06)
-              : const Offset(0.08, 0);
+              ? const Offset(0, 0.05)
+              : const Offset(0.07, 0);
 
           return SlideTransition(
             position: Tween<Offset>(
@@ -33,7 +34,7 @@ class AppPageRoute<T> extends PageRouteBuilder<T> {
             child: FadeTransition(
               opacity: primaryCurve,
               child: ScaleTransition(
-                scale: Tween<double>(begin: 1.0, end: 0.97).animate(exitCurve),
+                scale: Tween<double>(begin: 1.0, end: 0.98).animate(exitCurve),
                 child: child,
               ),
             ),
@@ -44,6 +45,9 @@ class AppPageRoute<T> extends PageRouteBuilder<T> {
 
 /// Lifecycle-safe navigation and modal helpers preventing double-opens,
 /// double-pops onto underlying routes, and unmounted-context crashes.
+///
+/// Uses native [CupertinoPageRoute] on iOS/macOS so left-edge swipe back
+/// gestures work naturally on Apple platforms.
 abstract final class SafeNav {
   /// Returns true when context is mounted and currently on top of the stack.
   static bool canPresent(BuildContext context) {
@@ -52,10 +56,17 @@ abstract final class SafeNav {
     return route == null || route.isCurrent;
   }
 
-  /// Pushes a custom animated route only if the caller route is active.
+  /// Pushes a smooth animated route (with interactive iOS edge-swipe back on Apple).
   static Future<T?> push<T>(BuildContext context, WidgetBuilder builder) {
     if (!canPresent(context)) return Future<T?>.value();
-    return Navigator.of(context).push<T>(AppPageRoute<T>(builder: builder));
+    FocusManager.instance.primaryFocus?.unfocus();
+    final isApple =
+        defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.macOS;
+    final Route<T> route = isApple
+        ? MaterialPageRoute<T>(builder: builder)
+        : AppPageRoute<T>(builder: builder);
+    return Navigator.of(context).push<T>(route);
   }
 
   /// Replaces the current route with a smooth animated transition.
@@ -66,6 +77,7 @@ abstract final class SafeNav {
     bool verticalReveal = false,
   }) {
     if (!canPresent(context)) return Future<T?>.value();
+    FocusManager.instance.primaryFocus?.unfocus();
     return Navigator.of(context).pushReplacement<T, TO>(
       AppPageRoute<T>(builder: builder, verticalReveal: verticalReveal),
       result: result,
@@ -89,6 +101,7 @@ abstract final class SafeNav {
     bool barrierDismissible = true,
   }) {
     if (!canPresent(context)) return Future<T?>.value();
+    FocusManager.instance.primaryFocus?.unfocus();
     return showGeneralDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
@@ -122,6 +135,7 @@ abstract final class SafeNav {
     bool isScrollControlled = true,
   }) {
     if (!canPresent(context)) return Future<T?>.value();
+    FocusManager.instance.primaryFocus?.unfocus();
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: isScrollControlled,

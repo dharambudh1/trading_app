@@ -17,30 +17,123 @@ import 'app_icon.dart';
 import 'price_flash_badge.dart';
 import 'sliding_segment_control.dart';
 
-/// Quiet AppBar button opening the Settings modal bottom sheet.
-class PreferencesButton extends StatelessWidget {
-  const PreferencesButton({super.key});
+/// Shared settings controls (Theme, Price Highlight with live sample, Rolling
+/// Numbers, and Language) reused cleanly across [SettingsScreen] and modals.
+class PreferencesControls extends StatelessWidget {
+  const PreferencesControls({super.key});
 
   @override
-  // Renders the HugeIcons settings trigger cleanly in the AppBar.
+  // Renders themed preference selectors with crisp HugeIcons indicators.
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final palette = context.palette;
 
-    return IconButton(
-      key: const ValueKey('preferences_button'),
-      tooltip: context.l10n.preferencesTooltip,
-      // Opens the reactive Settings bottom sheet on tap.
-      onPressed: () => PreferencesSheet.show(context),
-      icon: AppIcon(
-        HugeIcons.strokeRoundedSettings02,
-        size: 20,
-        color: palette.textSecondary,
-      ),
+    return BlocBuilder<PreferencesCubit, PreferencesState>(
+      // Rebuilds preference controls cleanly whenever any user setting updates.
+      builder: (context, state) {
+        final cubit = context.read<PreferencesCubit>();
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _SectionHeading(
+              icon: HugeIcons.strokeRoundedMoon02,
+              label: l10n.themeLabel,
+            ),
+            const SizedBox(height: 8),
+            SlidingSegmentControl<ThemeMode>(
+              selectedValue: state.themeMode,
+              onChanged: cubit.setThemeMode,
+              options: [
+                SegmentOption(
+                  value: ThemeMode.system,
+                  label: l10n.themeSystem,
+                  icon: HugeIcons.strokeRoundedComputer,
+                  buttonKey: const ValueKey('theme_system_option'),
+                ),
+                SegmentOption(
+                  value: ThemeMode.dark,
+                  label: l10n.themeDark,
+                  icon: HugeIcons.strokeRoundedMoon02,
+                  buttonKey: const ValueKey('theme_dark_option'),
+                ),
+                SegmentOption(
+                  value: ThemeMode.light,
+                  label: l10n.themeLight,
+                  icon: HugeIcons.strokeRoundedSun03,
+                  buttonKey: const ValueKey('theme_light_option'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            _SectionHeading(
+              icon: HugeIcons.strokeRoundedSparkles,
+              label: l10n.tickFlashLabel,
+            ),
+            const SizedBox(height: 8),
+            SlidingSegmentControl<TickFlashStyle>(
+              selectedValue: state.tickFlashStyle,
+              onChanged: cubit.setTickFlashStyle,
+              options: [
+                SegmentOption(
+                  value: TickFlashStyle.trailing,
+                  label: l10n.tickFlashTrailing,
+                  buttonKey: const ValueKey('flash_trailing_option'),
+                ),
+                SegmentOption(
+                  value: TickFlashStyle.softFade,
+                  label: l10n.tickFlashSoftFade,
+                  buttonKey: const ValueKey('flash_soft_fade_option'),
+                ),
+                SegmentOption(
+                  value: TickFlashStyle.off,
+                  label: l10n.tickFlashOff,
+                  buttonKey: const ValueKey('flash_off_option'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            _PriceFlashPreview(
+              style: state.tickFlashStyle,
+              odometerEnabled: state.odometerEnabled,
+            ),
+            const SizedBox(height: 12),
+            _OdometerToggleRow(
+              enabled: state.odometerEnabled,
+              onChanged: cubit.setOdometerEnabled,
+            ),
+            const SizedBox(height: 18),
+            _SectionHeading(
+              icon: HugeIcons.strokeRoundedTranslate,
+              label: l10n.languageLabel,
+            ),
+            const SizedBox(height: 8),
+            SlidingSegmentControl<AppLanguage>(
+              selectedValue: state.language,
+              onChanged: cubit.setLanguage,
+              options: [
+                SegmentOption(
+                  value: AppLanguage.english,
+                  label: l10n.languageEnglish,
+                  buttonKey: const ValueKey('lang_en_option'),
+                ),
+                SegmentOption(
+                  value: AppLanguage.hindi,
+                  label: l10n.languageHindi,
+                  buttonKey: const ValueKey('lang_hi_option'),
+                ),
+              ],
+            ),
+            if (palette.tickFlashStyle == TickFlashStyle.off)
+              const SizedBox(height: 2),
+          ],
+        );
+      },
     );
   }
 }
 
-/// Modal sheet exposing Theme, Price Highlight (with live demo), Odometer, and Language.
+/// Modal sheet exposing quick preference controls when presented directly.
 class PreferencesSheet extends StatelessWidget {
   const PreferencesSheet({super.key});
 
@@ -60,121 +153,67 @@ class PreferencesSheet extends StatelessWidget {
   // Builds the scrollable settings content inside a theme-reactive sheet surface.
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final palette = context.palette;
 
     return AppBottomSheetSurface(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-        child: BlocBuilder<PreferencesCubit, PreferencesState>(
-          // Rebuilds controls cleanly whenever any user preference updates.
-          builder: (context, state) {
-            final cubit = context.read<PreferencesCubit>();
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Text(
-                  l10n.preferencesTitle,
-                  style: AppTheme.displayStyle(
-                    context,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.3,
+                Expanded(
+                  child: Text(
+                    l10n.preferencesTitle,
+                    style: AppTheme.displayStyle(
+                      context,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 18),
-                Text(
-                  l10n.themeLabel,
-                  style: AppTheme.eyebrowStyle(context, fontSize: 11),
-                ),
-                const SizedBox(height: 8),
-                SlidingSegmentControl<ThemeMode>(
-                  selectedValue: state.themeMode,
-                  onChanged: cubit.setThemeMode,
-                  options: [
-                    SegmentOption(
-                      value: ThemeMode.system,
-                      label: l10n.themeSystem,
-                      icon: HugeIcons.strokeRoundedComputer,
-                      buttonKey: const ValueKey('theme_system_option'),
-                    ),
-                    SegmentOption(
-                      value: ThemeMode.dark,
-                      label: l10n.themeDark,
-                      icon: HugeIcons.strokeRoundedMoon02,
-                      buttonKey: const ValueKey('theme_dark_option'),
-                    ),
-                    SegmentOption(
-                      value: ThemeMode.light,
-                      label: l10n.themeLight,
-                      icon: HugeIcons.strokeRoundedSun03,
-                      buttonKey: const ValueKey('theme_light_option'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  l10n.tickFlashLabel,
-                  style: AppTheme.eyebrowStyle(context, fontSize: 11),
-                ),
-                const SizedBox(height: 8),
-                SlidingSegmentControl<TickFlashStyle>(
-                  selectedValue: state.tickFlashStyle,
-                  onChanged: cubit.setTickFlashStyle,
-                  options: [
-                    SegmentOption(
-                      value: TickFlashStyle.trailing,
-                      label: l10n.tickFlashTrailing,
-                      buttonKey: const ValueKey('flash_trailing_option'),
-                    ),
-                    SegmentOption(
-                      value: TickFlashStyle.softFade,
-                      label: l10n.tickFlashSoftFade,
-                      buttonKey: const ValueKey('flash_soft_fade_option'),
-                    ),
-                    SegmentOption(
-                      value: TickFlashStyle.off,
-                      label: l10n.tickFlashOff,
-                      buttonKey: const ValueKey('flash_off_option'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                _PriceFlashPreview(
-                  style: state.tickFlashStyle,
-                  odometerEnabled: state.odometerEnabled,
-                ),
-                const SizedBox(height: 14),
-                _OdometerToggleRow(
-                  enabled: state.odometerEnabled,
-                  onChanged: cubit.setOdometerEnabled,
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  l10n.languageLabel,
-                  style: AppTheme.eyebrowStyle(context, fontSize: 11),
-                ),
-                const SizedBox(height: 8),
-                SlidingSegmentControl<AppLanguage>(
-                  selectedValue: state.language,
-                  onChanged: cubit.setLanguage,
-                  options: [
-                    SegmentOption(
-                      value: AppLanguage.english,
-                      label: l10n.languageEnglish,
-                      buttonKey: const ValueKey('lang_en_option'),
-                    ),
-                    SegmentOption(
-                      value: AppLanguage.hindi,
-                      label: l10n.languageHindi,
-                      buttonKey: const ValueKey('lang_hi_option'),
-                    ),
-                  ],
+                IconButton(
+                  tooltip: l10n.closeButtonTooltip,
+                  // Dismisses the preferences bottom sheet cleanly.
+                  onPressed: () => SafeNav.pop<void>(context),
+                  icon: AppIcon(
+                    HugeIcons.strokeRoundedCancel01,
+                    size: 19,
+                    color: palette.textSecondary,
+                  ),
                 ),
               ],
-            );
-          },
+            ),
+            const SizedBox(height: 14),
+            const PreferencesControls(),
+          ],
         ),
       ),
+    );
+  }
+}
+
+/// Small uppercase section label paired with a subtle leading icon.
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.icon, required this.label});
+
+  final AppIconData icon;
+  final String label;
+
+  @override
+  // Renders icon and eyebrow label cleanly for each setting block.
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+
+    return Row(
+      children: [
+        AppIcon(icon, size: 14, color: palette.textSecondary),
+        const SizedBox(width: 6),
+        Text(label, style: AppTheme.eyebrowStyle(context, fontSize: 11)),
+      ],
     );
   }
 }
@@ -193,17 +232,34 @@ class _OdometerToggleRow extends StatelessWidget {
     final l10n = context.l10n;
 
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       // Toggles rolling digits when user taps anywhere on the row.
       onTap: () => onChanged(!enabled),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(
           color: palette.subtleFill,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: palette.divider, width: 0.7),
         ),
         child: Row(
           children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: palette.surface,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Center(
+                child: AppIcon(
+                  HugeIcons.strokeRoundedSorting01,
+                  size: 17,
+                  color: enabled ? palette.gain : palette.textSecondary,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,7 +285,7 @@ class _OdometerToggleRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Switch.adaptive(
               key: const ValueKey('odometer_toggle_switch'),
               value: enabled,
@@ -243,7 +299,7 @@ class _OdometerToggleRow extends StatelessWidget {
   }
 }
 
-/// Self-contained preview card inside PreferencesSheet showing live highlight styles.
+/// Self-contained preview card showing live price highlight and odometer rolling.
 class _PriceFlashPreview extends StatefulWidget {
   const _PriceFlashPreview({
     required this.style,
@@ -342,7 +398,7 @@ class _PriceFlashPreviewState extends State<_PriceFlashPreview> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: palette.canvas,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: palette.divider, width: 0.7),
       ),
       child: Row(

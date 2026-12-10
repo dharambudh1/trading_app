@@ -74,6 +74,7 @@ class _TradingAppState extends State<TradingApp> {
             // Resolves the localized app title at runtime.
             onGenerateTitle: (ctx) => ctx.l10n.appTitle,
             debugShowCheckedModeBanner: false,
+            scrollBehavior: const AppScrollBehavior(),
             theme: AppTheme.light(
               tickFlashStyle: prefs.tickFlashStyle,
               odometerEnabled: prefs.odometerEnabled,
