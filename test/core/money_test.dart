@@ -37,7 +37,10 @@ void main() {
       expect(Money.parse('-320.5').formatInr(signed: true), '-₹320.50');
       expect(Money.tryParse('-0.00')!.formatInr(signed: true), '₹0.00');
       expect(
-        Money.formatPercent(Money.fromPaise(-1), Money.fromRupees(1000000)),
+        Money.formatPercent(
+          const Money.fromPaise(-1),
+          Money.fromRupees(1000000),
+        ),
         '0.00%',
       );
     });
@@ -51,10 +54,7 @@ void main() {
         Money.formatPercent(Money.parse('-25.00'), Money.parse('500.00')),
         '-5.00%',
       );
-      expect(
-        Money.formatPercent(Money.parse('10.00'), Money.zero),
-        '0.00%',
-      );
+      expect(Money.formatPercent(Money.parse('10.00'), Money.zero), '0.00%');
     });
 
     test('rejects invalid inputs and guards integer overflow', () {

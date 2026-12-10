@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/app.dart';
 import 'package:trading_app/core/storage/key_value_store.dart';
@@ -8,74 +9,80 @@ import 'package:trading_app/data/portfolio/local_portfolio_repository.dart';
 import 'package:trading_app/data/watchlist/local_watchlist_repository.dart';
 
 void main() {
-  testWidgets('FloatingNavBar navigates tabs, and Theme & Language switchers apply live', (tester) async {
-    final store = MemoryKeyValueStore();
-    final feed = MockMarketFeed(autoStart: false);
-    final watchlistRepo = LocalWatchlistRepository(store);
-    final portfolioRepo = LocalPortfolioRepository(
-      store: store,
-      marketFeed: feed,
-    );
-
-    await tester.pumpWidget(
-      TradingApp(
+  testWidgets(
+    'FloatingNavBar navigates tabs, and Theme & Language switchers apply live',
+    (tester) async {
+      final store = MemoryKeyValueStore();
+      final feed = MockMarketFeed(autoStart: false);
+      final watchlistRepo = LocalWatchlistRepository(store);
+      final portfolioRepo = LocalPortfolioRepository(
         store: store,
         marketFeed: feed,
-        watchlistRepository: watchlistRepo,
-        portfolioRepository: portfolioRepo,
-        ownsDependencies: true,
-      ),
-    );
+      );
 
-    // FloatingNavBar is rendered cleanly
-    expect(find.byType(FloatingNavBar), findsOneWidget);
+      await tester.pumpWidget(
+        TradingApp(
+          store: store,
+          marketFeed: feed,
+          watchlistRepository: watchlistRepo,
+          portfolioRepository: portfolioRepo,
+          ownsDependencies: true,
+        ),
+      );
 
-    // Navigate via FloatingNavBar
-    await tester.tap(find.text('Markets'));
-    await tester.pump();
-    expect(find.text('Live Markets'), findsOneWidget);
+      // FloatingNavBar is rendered cleanly using HugeIcons
+      expect(find.byType(FloatingNavBar), findsOneWidget);
+      expect(find.byType(HugeIcon), findsWidgets);
 
-    await tester.tap(find.text('Watchlist'));
-    await tester.pump();
+      // Navigate via FloatingNavBar (animated tab transition)
+      await tester.tap(find.text('Markets'));
+      await tester.pumpAndSettle();
+      expect(find.text('Markets'), findsWidgets);
+      expect(find.text('Slow (5/s)'), findsOneWidget);
+      expect(find.text('SBIN'), findsOneWidget);
 
-    // Open Preferences sheet via AppBar button
-    await tester.tap(find.byKey(const ValueKey('preferences_button')).first);
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Watchlist'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Appearance & Language'), findsOneWidget);
+      // Open Settings sheet via AppBar icon
+      await tester.tap(find.byKey(const ValueKey('preferences_button')).first);
+      await tester.pumpAndSettle();
 
-    // Switch Theme to Light
-    await tester.tap(find.byKey(const ValueKey('theme_light_option')));
-    await tester.pumpAndSettle();
+      expect(find.text('Settings'), findsOneWidget);
 
-    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app.themeMode, ThemeMode.light);
+      // Switch Theme to Light
+      await tester.tap(find.byKey(const ValueKey('theme_light_option')));
+      await tester.pumpAndSettle();
 
-    // Switch Price Flash mode to Soft Glow and verify palette propagates
-    await tester.tap(find.byKey(const ValueKey('flash_soft_fade_option')));
-    await tester.pumpAndSettle();
+      final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.light);
 
-    // Toggle Odometer Spinner switch off then back on cleanly
-    await tester.tap(find.byKey(const ValueKey('odometer_toggle_switch')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('odometer_toggle_switch')));
-    await tester.pumpAndSettle();
+      // Switch Price Flash mode to Soft Glow and verify palette propagates
+      await tester.tap(find.byKey(const ValueKey('flash_soft_fade_option')));
+      await tester.pumpAndSettle();
 
-    // Switch Language to Hindi
-    await tester.tap(find.byKey(const ValueKey('lang_hi_option')));
-    await tester.pumpAndSettle();
+      // Toggle Odometer Spinner switch off then back on cleanly
+      await tester.tap(find.byKey(const ValueKey('odometer_toggle_switch')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('odometer_toggle_switch')));
+      await tester.pumpAndSettle();
 
-    final updatedApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(updatedApp.locale, const Locale('hi'));
+      // Switch Language to Hindi
+      await tester.tap(find.byKey(const ValueKey('lang_hi_option')));
+      await tester.pumpAndSettle();
 
-    // Dismiss sheet and verify localized Hindi UI labels
-    Navigator.of(tester.element(find.byType(FloatingNavBar))).pop();
-    await tester.pumpAndSettle();
+      final updatedApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(updatedApp.locale, const Locale('hi'));
 
-    expect(find.text('वॉचलिस्ट'), findsWidgets);
-    expect(find.text('बाज़ार'), findsOneWidget);
-    expect(find.text('होल्डिंग्स'), findsOneWidget);
-    expect(find.text('ऑर्डर'), findsOneWidget);
-    expect(find.text('स्टॉक जोड़ें'), findsOneWidget);
-  });
+      // Dismiss sheet and verify localized Hindi UI labels
+      Navigator.of(tester.element(find.byType(FloatingNavBar))).pop();
+      await tester.pumpAndSettle();
+
+      expect(find.text('वॉचलिस्ट'), findsWidgets);
+      expect(find.text('बाज़ार'), findsOneWidget);
+      expect(find.text('होल्डिंग्स'), findsOneWidget);
+      expect(find.text('ऑर्डर'), findsOneWidget);
+      expect(find.byTooltip('स्टॉक जोड़ें'), findsOneWidget);
+    },
+  );
 }

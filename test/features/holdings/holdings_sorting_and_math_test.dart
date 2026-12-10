@@ -71,41 +71,44 @@ void main() {
       expect(cubit.state.orderedSymbols, ['RELIANCE', 'INFY']);
     });
 
-    test('aggregate summary equals exact sum of all 10 held rows at any moment', () async {
-      for (final symbol in StockUniverse.symbols) {
-        feed.debugEmitTick(symbol, Money.parse('500.05'));
-        final res = await repo.placeMarketOrder(
-          symbol: symbol,
-          side: OrderSide.buy,
-          rawQuantity: '3',
-        );
-        expect(res.isSuccess, isTrue);
-      }
+    test(
+      'aggregate summary equals exact sum of all 10 held rows at any moment',
+      () async {
+        for (final symbol in StockUniverse.symbols) {
+          feed.debugEmitTick(symbol, Money.parse('500.05'));
+          final res = await repo.placeMarketOrder(
+            symbol: symbol,
+            side: OrderSide.buy,
+            rawQuantity: '3',
+          );
+          expect(res.isSuccess, isTrue);
+        }
 
-      // Tick all 10 stocks to varied decimal prices
-      for (var i = 0; i < StockUniverse.symbols.length; i++) {
-        final sym = StockUniverse.symbols[i];
-        final delta = Money.fromPaise((i - 4) * 37); // varied paise up & down
-        feed.debugEmitTick(sym, Money.parse('500.05') + delta);
-      }
-      await pumpEventQueue();
+        // Tick all 10 stocks to varied decimal prices
+        for (var i = 0; i < StockUniverse.symbols.length; i++) {
+          final sym = StockUniverse.symbols[i];
+          final delta = Money.fromPaise((i - 4) * 37); // varied paise up & down
+          feed.debugEmitTick(sym, Money.parse('500.05') + delta);
+        }
+        await pumpEventQueue();
 
-      final summary = cubit.summaryListenable.value;
-      var sumInvested = Money.zero;
-      var sumCurrent = Money.zero;
-      var sumPnl = Money.zero;
+        final summary = cubit.summaryListenable.value;
+        var sumInvested = Money.zero;
+        var sumCurrent = Money.zero;
+        var sumPnl = Money.zero;
 
-      for (final holding in repo.currentSnapshot.holdings.values) {
-        final ltp = feed.currentQuote(holding.symbol).lastPrice;
-        sumInvested = sumInvested + holding.totalInvested;
-        sumCurrent = sumCurrent + holding.currentValue(ltp);
-        sumPnl = sumPnl + holding.pnl(ltp);
-      }
+        for (final holding in repo.currentSnapshot.holdings.values) {
+          final ltp = feed.currentQuote(holding.symbol).lastPrice;
+          sumInvested = sumInvested + holding.totalInvested;
+          sumCurrent = sumCurrent + holding.currentValue(ltp);
+          sumPnl = sumPnl + holding.pnl(ltp);
+        }
 
-      expect(summary.totalInvested, sumInvested);
-      expect(summary.totalCurrentValue, sumCurrent);
-      expect(summary.totalPnl, sumPnl);
-      expect(summary.holdingCount, 10);
-    });
+        expect(summary.totalInvested, sumInvested);
+        expect(summary.totalCurrentValue, sumCurrent);
+        expect(summary.totalPnl, sumPnl);
+        expect(summary.holdingCount, 10);
+      },
+    );
   });
 }

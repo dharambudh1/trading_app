@@ -1,19 +1,19 @@
-# 021 Trade — Flutter Trading App
+# 021 Trade — Simple Real-Time Trading App
 
-A real-time simulated equity trading and portfolio tracking app built with Flutter (stable channel), powered by a single-source mock market feed for 10 NSE equities (`RELIANCE`, `TCS`, `INFY`, `HDFCBANK`, `ICICIBANK`, `SBIN`, `ITC`, `LT`, `BHARTIARTL`, `AXISBANK`).
+A fast, clean stock trading and portfolio app built with Flutter. It tracks 10 popular Indian NSE stocks (`RELIANCE`, `TCS`, `INFY`, `HDFCBANK`, `ICICIBANK`, `SBIN`, `ITC`, `LT`, `BHARTIARTL`, `AXISBANK`) using an in-app live price engine.
 
 ---
 
 ## Quick Start
 
-No backend, API keys, or external setup required:
+No API key, login, or backend server is needed. Run locally in two commands:
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-To verify static analysis and all unit + widget tests:
+Run code checks and all automated tests:
 
 ```bash
 flutter analyze
@@ -22,61 +22,140 @@ flutter test
 
 ---
 
-## Features Implemented
+## App Architecture & Flow Charts
 
-### 1. Watchlist
-- **Multi-watchlist management**: Create, rename, and delete watchlists with inline validation against empty, overly long, or duplicate names.
-- **Stock picker**: Modal picker over all 10 NSE stocks with live search filtering (by symbol, company, or sector), empty-search state, and live price previews.
-- **Drag-to-reorder & removal**: `ReorderableListView.builder` bound via `ValueKey('<watchlistId>::<symbol>')` preserves exact live price bindings across drags. Swipe left or toggle Edit mode (`tune` icon) to remove stocks (immediately disposing row listeners).
-- **Shared live prices & persistence**: Overlapping stocks across multiple watchlists subscribe to the same `ValueListenable<StockQuote>` and persist across app restarts via `SharedPreferences`.
-- **Tap to trade**: Tapping any row opens the Buy/Sell ticket pre-filled with that stock.
+### 1. Clean Layered Architecture
 
-### 2. Live Prices Mimic (`Markets`)
-- **Single-source `MockMarketFeed`**: Emits bounded random-walk ticks snapped to `₹0.05` across all 10 stocks as the single source of truth for the entire app.
-- **Scoped cell-level rebuilds**: Each symbol exposes an independent `ValueNotifier<StockQuote>` wrapped in `RepaintBoundary` (`PriceFlashBadge`), ensuring ticks rebuild **only** the affected stock cell.
-- **Eye-safe directional feedback & Odometer Spinner**: Combines an upward/downward rolling `OdometerText` digit spinner (`280ms` ease-out with anti-strobe in-flight retargeting) with configurable TradingView-inspired tick highlights (`Digits`, `Glow`, or `Off`) and directional hairline indicators.
-- **Configurable tick rate & stress mode**: Preset chips (`Calm 5/s`, `Normal 15/s`, `Fast 30/s`, `Stress 60/s`, `Extreme 100/s`), a custom slider (`1–120 ticks/s`), List/Grid views, and Pause/Resume controls with a live throughput readout.
-- **Always current**: Because the feed runs independently of UI routes, prices are immediately current upon returning from any screen.
+Each layer has one clear job. Business math and models live in pure Dart, separate from screens and local storage.
 
-### 3. Buy/Sell Ticket & Order History (`Orders`)
-- **Pre-filled & switchable stock**: Opens pre-filled when tapped from Watchlist, Markets, or Holdings, or allows switching across all 10 stocks.
-- **Live LTP & projected order value**: Updates execution price and `quantity × LTP` in real time as ticks arrive while the form stays open.
-- **Strict validation (inline)**: Blocks empty, non-numeric, fractional (`2.5`), negative (`-3`), zero (`0`), over-balance Buy, and over-held-quantity Sell orders.
-- **Submission-time execution**: Captures live `lastPrice` atomically at submission, updates wallet balance (initial `₹1,00,000.00`) and holdings, appends an `OrderRecord`, persists the snapshot, and navigates to `OrderConfirmationScreen`.
+```mermaid
+flowchart TD
+    UI["Presentation Layer (Watchlist, Markets, Holdings, Orders, Buy/Sell)"]
+    State["State Management (WatchlistCubit, HoldingsCubit, OrderTicketCubit, PreferencesCubit)"]
+    Domain["Domain Layer (Money, StockQuote, Holding, OrderRecord, OrderValidator)"]
+    Data["Data Layer (MockMarketFeed, LocalWatchlistRepository, LocalPortfolioRepository)"]
+    Store["Local Storage (SharedPreferences via KeyValueStore)"]
 
-### 4. Holdings & Portfolio Aggregation (`Holdings`)
-- **Live P&L & aggregate summary**: Displays `symbol`, `quantity`, `avg cost`, `LTP`, `current value`, and `P&L (₹ and %)`.
-- **Exact summary invariant**: Top summary (`Invested`, `Current Value`, `Total P&L ₹ & %`) is computed in exact integer paise from the same live snapshot so `Total P&L == sum(row.pnl)` at every moment.
-- **Rank-diffed live sorting**: Defaults to `P&L` descending (with `Value` and `Symbol` options + direction toggle). Reorders automatically when a stock crosses another in P&L while avoiding list rebuilds on ticks that leave rank unchanged.
-- **Zero-quantity cleanup & empty state**: Selling all shares removes the holding and transitions cleanly to an empty state when no holdings remain.
-
-### 5. Editorial Terminal UI, Typography, Theme & Localization
-- **Floating frosted-glass navigation bar**: Sleek capsule `FloatingNavBar` with backdrop blur (`ImageFilter.blur`), hairline border, and flat pill active states floating cleanly above scrollable screens.
-- **Multi-font editorial typography**: Bundled `PlayfairDisplay`, `SpaceGrotesk`, `JetBrainsMono`, and `Inter` weights mapped cleanly by role across headers, tickers, tabular prices, eyebrows, and body copy.
-- **Preferences switcher**: Theme-reactive bottom sheet (`PreferencesSheet`) accessible from every tab header supporting `System` / `Dark` / `Light` themes, `Price Flash` (`Digits` / `Glow` / `Off` with live preview), `Odometer Spinner` toggle, and `English` (`en`) / `हिन्दी` (`hi`) localization with zero hardcoded UI strings.
-- **Modal & lifecycle safety**: Guarded navigation transitions (`SafeNav`), mounted/closed cubit checks, and storage error recovery across dialogs, popups, bottom sheets, and routes.
+    UI --> State
+    UI --> Data
+    State --> Domain
+    Data --> Domain
+    Data --> Store
+```
 
 ---
 
-## Architecture & Money Math
+### 2. Real-Time Price Flow (Why Scrolling Stays Smooth at 100 Ticks/Sec)
 
+The single `MockMarketFeed` keeps one `ValueNotifier<StockQuote>` per stock. When a stock price moves, **only that single row widget repaints** instead of reloading the whole screen.
+
+```mermaid
+sequenceDiagram
+    participant Feed as MockMarketFeed
+    participant Notifier as StockQuote ValueNotifier
+    participant Row as Stock Row (RepaintBoundary)
+    participant HC as HoldingsCubit
+    participant Card as PortfolioSummaryCard
+
+    Feed->>Notifier: Update single symbol price (snapped to ₹0.05)
+    Notifier-->>Row: Rebuild only this symbol's PriceFlashBadge and OdometerText
+    Feed->>HC: Broadcast tick on stream
+    HC->>Card: Update aggregate Total P&L and Current Value
+    Note over HC,Row: Re-sort list ONLY if stock ranking actually changed
 ```
+
+---
+
+### 3. Buy / Sell Order Flow & Exact Paisa Math
+
+All prices, balances, and totals are stored as **whole integer paise** (`int`, where `100 paise = ₹1.00`) using `Money`. This prevents decimal rounding bugs (`0.1 + 0.2`) and guarantees `Total P&L == Sum of Row P&L`.
+
+```mermaid
+flowchart LR
+    Start["Tap Stock or New Order"] --> Pick["Pick BUY or SELL and Enter Whole Shares"]
+    Pick --> Validate{"OrderValidator Check"}
+    Validate -- "Invalid (Empty / Decimal / Low Balance / Not Enough Shares)" --> Error["Show Plain Error Message"]
+    Validate -- "Valid Quantity" --> Snapshot["Lock Live Market Price (LTP)"]
+    Snapshot --> Calc["Compute Exact Order Value in Paise"]
+    Calc --> Update["Update Wallet, Holdings & Avg Cost"]
+    Update --> Save["Save to Local Storage"]
+    Save --> Receipt["Animated Push to Order Done Screen"]
+```
+
+---
+
+### 4. App Navigation & User Journeys
+
+```mermaid
+stateDiagram-v2
+    [*] --> Watchlist
+    Watchlist --> Markets : Floating Nav Bar
+    Markets --> Holdings : Floating Nav Bar
+    Holdings --> Orders : Floating Nav Bar
+    Orders --> Watchlist : Floating Nav Bar
+
+    Watchlist --> BuySell : Tap stock row
+    Markets --> BuySell : Tap stock tile or card
+    Holdings --> BuySell : Tap holding row
+    Orders --> BuySell : Tap + New Order button
+
+    BuySell --> OrderDone : Place valid order
+    OrderDone --> Watchlist : Done (or back to origin tab)
+```
+
+---
+
+## Folder Structure
+
+```text
 lib/
-├── app/                     # App shell, PreferencesCubit (theme/flash/odometer/locale), AppTheme
+├── main.dart                     # App startup and dependency wiring
+├── app/
+│   ├── app.dart                  # Root BLoC providers, theme, and language setup
+│   ├── preferences/              # Saved Theme, Language, Price Highlight, and Odometer settings
+│   └── theme/                    # Light/Dark palettes & editorial typography
 ├── core/
-│   ├── constants/           # Fixed 10-stock NSE universe & starting prices
-│   ├── l10n/                # BuildContext & typed domain-to-ARB localization extensions
-│   ├── money/               # Fixed-point integer paise Money value object
-│   ├── navigation/          # SafeNav double-open/double-pop lifecycle guards
-│   ├── storage/             # KeyValueStore abstraction & SharedPreferences adapter
-│   └── widgets/             # OdometerText, PriceFlashBadge, FloatingNavBar, PreferencesSheet
-├── domain/                  # Pure models, repositories, and typed OrderValidator
-├── data/                    # MockMarketFeed & local JSON persistence repositories
-├── features/                # Watchlist, Markets, Trade, Holdings, Orders, HomeShell
-└── l10n/                    # ARB sources & generated AppLocalizations
+│   ├── constants/                # 10 NSE stocks and initial prices
+│   ├── l10n/                     # Easy English & Hindi helpers
+│   ├── money/                    # Exact integer paisa Money math & ₹ formatting
+│   ├── navigation/               # SafeNav with animated transitions and crash guards
+│   ├── storage/                  # KeyValueStore interface & SharedPreferences adapter
+│   └── widgets/                  # FloatingNavBar, OdometerText, PriceFlashBadge, HugeIcons wrapper
+├── domain/                       # Pure data models, repository contracts & OrderValidator
+├── data/                         # Single-source MockMarketFeed & JSON repositories
+├── features/                     # Watchlist, Markets, Holdings, Orders, Buy/Sell & Receipt screens
+└── l10n/                         # English (app_en.arb) & Hindi (app_hi.arb) text files
 ```
 
-### Fixed-Point Financial Arithmetic (`Money`)
-- All prices, wallet balances, order values, and holding `totalInvested` values are represented in **exact integer paise** (`int paise`, 100 paise = ₹1.00) with `BigInt` intermediate bounds checks — never `double`.
-- Weighted average cost (`avgCost = totalInvested.divideHalfUp(quantity)`) and percentage returns (`Money.formatPercent`) use half-up `BigInt` rounding and eliminate `-0.00` / `-0.00%` artifacts.
-- Partial sells reduce `totalInvested` proportionally via exact half-up scaling so cash conservation and exact row-sum invariants hold across any sequence of decimal trades.
+---
+
+## Key Features
+
+### Watchlist
+- **Multiple lists**: Create, rename, and delete custom watchlists with clear inline checks (no empty, duplicate, or oversized names).
+- **Search & add stocks**: Clean `+` button opens a searchable picker across all 10 NSE stocks.
+- **Drag & swipe**: Long-press/drag the handle to sort stocks (live prices stay locked to the right stock) or swipe left to remove.
+- **Saved automatically**: Lists and stock order stay saved after closing and reopening the app.
+
+### Live Markets
+- **Live price engine**: Runs continuously in the background for all 10 stocks (`₹0.05` exchange tick size).
+- **Speed control & stress mode**: Switch between `Slow (5/s)`, `Normal (15/s)`, `Fast (30/s)`, `Stress (60/s)`, `Max (100/s)`, or pick a custom rate (`1–120/s`), plus Pause/Resume.
+- **List & Grid views**: Switch layouts smoothly with one tap.
+- **Eye-friendly motion**: Digits roll like a smooth odometer and softly highlight changed digits (`Digits`, `Glow`, or `Off`) without harsh full-row flashing.
+
+### Buy / Sell & Orders
+- **Live order preview**: Current price and total order cost/proceeds update live while typing shares.
+- **Clear error checks**: Blocks decimals (`2.5`), zero/negative numbers, buying above wallet balance (`₹1,00,000.00` start), or selling more shares than owned.
+- **Atomic execution**: Executes at the exact live price on submit, saves order history & updated balance, and opens a clean `Order Done` receipt.
+- **Reset option**: Reset wallet balance and history anytime from Orders.
+
+### Holdings & P&L
+- **Live profit & loss**: Shows shares owned, average buy price, current value, LTP, and live `₹` and `%` P&L.
+- **Live ranking**: Sort by `P&L`, `Value`, or `Name`; rows re-rank automatically if P&L crosses.
+- **Clean closing**: Selling all shares of a stock removes it cleanly from Holdings.
+
+### Minimalist Look, Icons, Animations & Multi-Language
+- **HugeIcons (`hugeicons`)**: Clean stroke-rounded vector icons used consistently across tabs, buttons, menus, and dialogs.
+- **Floating Glass Nav Bar & Animated Transitions**: Smooth directional slide-fade tab switches and vertical/horizontal page transitions.
+- **Theme & Language Switcher**: Instant Light, Dark, or Auto theme plus English / हिन्दी support with zero hardcoded UI text.
+- **Strict Code Quality**: Enforced via strict Dart analyzer rules in `analysis_options.yaml`, consistent formatting (`dart format`), and concise function comments throughout.

@@ -27,87 +27,87 @@ void main() {
       feed.dispose();
     });
 
-    testWidgets('updates projected value live, blocks invalid inputs, and confirms valid Buy', (tester) async {
-      feed.debugEmitTick('RELIANCE', Money.parse('1000.00'));
+    testWidgets(
+      'updates projected value live, blocks invalid inputs, and confirms valid Buy',
+      (tester) async {
+        feed.debugEmitTick('RELIANCE', Money.parse('1000.00'));
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark(),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: BuySellTicketScreen(
-            initialSymbol: 'RELIANCE',
-            marketFeed: feed,
-            portfolioRepository: repo,
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark(),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: BuySellTicketScreen(
+              initialSymbol: 'RELIANCE',
+              marketFeed: feed,
+              portfolioRepository: repo,
+            ),
           ),
-        ),
-      );
+        );
 
-      final qtyField = find.byKey(const ValueKey('order_quantity_field'));
-      final submitButton = find.byKey(const ValueKey('submit_order_button'));
+        final qtyField = find.byKey(const ValueKey('order_quantity_field'));
+        final submitButton = find.byKey(const ValueKey('submit_order_button'));
 
-      // Enter valid quantity 2 -> projected ₹2,000.00
-      await tester.enterText(qtyField, '2');
-      await tester.pump();
-      expect(find.text('₹2,000.00'), findsOneWidget);
+        // Enter valid quantity 2 -> projected ₹2,000.00
+        await tester.enterText(qtyField, '2');
+        await tester.pump();
+        expect(find.text('₹2,000.00'), findsOneWidget);
 
-      // Live tick moves RELIANCE to ₹1,250.00 while form stays open -> projected ₹2,500.00
-      feed.debugEmitTick('RELIANCE', Money.parse('1250.00'));
-      await tester.pump();
-      expect(find.text('₹2,500.00'), findsOneWidget);
+        // Live tick moves RELIANCE to ₹1,250.00 while form stays open -> projected ₹2,500.00
+        feed.debugEmitTick('RELIANCE', Money.parse('1250.00'));
+        await tester.pump();
+        expect(find.text('₹2,500.00'), findsOneWidget);
 
-      // Fractional quantity blocked inline
-      await tester.enterText(qtyField, '2.5');
-      await tester.pump();
-      expect(find.text('Fractional quantities are not allowed.'), findsOneWidget);
-      await tester.tap(submitButton);
-      await tester.pump();
-      expect(find.byType(OrderConfirmationScreen), findsNothing);
+        // Fractional quantity blocked inline
+        await tester.enterText(qtyField, '2.5');
+        await tester.pump();
+        expect(
+          find.text('Please enter a whole number (no decimals).'),
+          findsOneWidget,
+        );
+        await tester.tap(submitButton);
+        await tester.pump();
+        expect(find.byType(OrderConfirmationScreen), findsNothing);
 
-      // Negative quantity blocked inline
-      await tester.enterText(qtyField, '-3');
-      await tester.pump();
-      expect(
-        find.text('Quantity must be a positive whole number.'),
-        findsOneWidget,
-      );
+        // Negative quantity blocked inline
+        await tester.enterText(qtyField, '-3');
+        await tester.pump();
+        expect(find.text('Please enter 1 or more shares.'), findsOneWidget);
 
-      // Zero quantity blocked inline
-      await tester.enterText(qtyField, '0');
-      await tester.pump();
-      expect(
-        find.text('Quantity must be a positive whole number.'),
-        findsOneWidget,
-      );
+        // Zero quantity blocked inline
+        await tester.enterText(qtyField, '0');
+        await tester.pump();
+        expect(find.text('Please enter 1 or more shares.'), findsOneWidget);
 
-      // Exceeding wallet balance (100 * 1250 = 1,25,000 > 1,00,000) blocked inline
-      await tester.enterText(qtyField, '100');
-      await tester.pump();
-      expect(find.textContaining('Insufficient balance'), findsOneWidget);
+        // Exceeding wallet balance (100 * 1250 = 1,25,000 > 1,00,000) blocked inline
+        await tester.enterText(qtyField, '100');
+        await tester.pump();
+        expect(find.textContaining('Not enough balance'), findsOneWidget);
 
-      // Sell without holding blocked inline
-      await tester.tap(find.byKey(const ValueKey('side_sell_button')));
-      await tester.enterText(qtyField, '1');
-      await tester.pump();
-      expect(
-        find.text('You do not hold any RELIANCE shares to sell.'),
-        findsOneWidget,
-      );
+        // Sell without holding blocked inline
+        await tester.tap(find.byKey(const ValueKey('side_sell_button')));
+        await tester.enterText(qtyField, '1');
+        await tester.pump();
+        expect(
+          find.text('You do not own any RELIANCE shares to sell.'),
+          findsOneWidget,
+        );
 
-      // Valid Buy of 4 shares @ ₹1,250.00 -> executes & navigates to confirmation
-      await tester.tap(find.byKey(const ValueKey('side_buy_button')));
-      await tester.enterText(qtyField, '4');
-      await tester.pump();
+        // Valid Buy of 4 shares @ ₹1,250.00 -> executes & navigates to confirmation
+        await tester.tap(find.byKey(const ValueKey('side_buy_button')));
+        await tester.enterText(qtyField, '4');
+        await tester.pump();
 
-      await tester.ensureVisible(submitButton);
-      await tester.tap(submitButton);
-      await tester.pumpAndSettle();
+        await tester.ensureVisible(submitButton);
+        await tester.tap(submitButton);
+        await tester.pumpAndSettle();
 
-      expect(find.byType(OrderConfirmationScreen), findsOneWidget);
-      expect(find.text('BUY Order Confirmed'), findsOneWidget);
-      expect(find.text('₹5,000.00'), findsOneWidget);
-      expect(repo.currentSnapshot.walletBalance, Money.parse('95000.00'));
-      expect(repo.currentSnapshot.heldQuantityFor('RELIANCE'), 4);
-    });
+        expect(find.byType(OrderConfirmationScreen), findsOneWidget);
+        expect(find.text('BUY Order Done'), findsOneWidget);
+        expect(find.text('₹5,000.00'), findsOneWidget);
+        expect(repo.currentSnapshot.walletBalance, Money.parse('95000.00'));
+        expect(repo.currentSnapshot.heldQuantityFor('RELIANCE'), 4);
+      },
+    );
   });
 }

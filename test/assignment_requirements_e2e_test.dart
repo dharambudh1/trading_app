@@ -18,7 +18,10 @@ void main() {
       'Watchlist drag-reorder via gesture, swipe-remove, and restart persistence',
       (tester) async {
         final store = MemoryKeyValueStore();
-        final feed1 = MockMarketFeed(autoStart: false, applyInitialSpread: false);
+        final feed1 = MockMarketFeed(
+          autoStart: false,
+          applyInitialSpread: false,
+        );
 
         await tester.pumpWidget(
           TradingApp(
@@ -99,7 +102,7 @@ void main() {
 
         // Real UI drag gesture on ReorderableDragStartListener (RELIANCE below TCS)
         final relHandle = tester.getCenter(
-          find.byIcon(Icons.drag_indicator_rounded).first,
+          find.byKey(const ValueKey('drag_handle_RELIANCE')),
         );
         final tcsCenter = tester.getCenter(find.text('TCS'));
         await tester.timedDragFrom(
@@ -132,7 +135,10 @@ void main() {
         );
 
         // Swipe left on first row (TCS) to remove it via Dismissible
-        await tester.drag(find.byType(Dismissible).first, const Offset(-500, 0));
+        await tester.drag(
+          find.byType(Dismissible).first,
+          const Offset(-500, 0),
+        );
         await tester.pumpAndSettle();
         expect(find.text('TCS'), findsNothing);
         // Watchlist row unsubscribed its listener immediately (only background Markets remains)
@@ -142,7 +148,10 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
 
-        final feed2 = MockMarketFeed(autoStart: false, applyInitialSpread: false);
+        final feed2 = MockMarketFeed(
+          autoStart: false,
+          applyInitialSpread: false,
+        );
         await tester.pumpWidget(
           TradingApp(
             store: store,
@@ -169,7 +178,10 @@ void main() {
       'Decimal Buy, Partial Sell, Full Sell removal, Orders & Holdings persistence, sorting, and all 10 stocks held cleanly',
       (tester) async {
         final store = MemoryKeyValueStore();
-        final feed1 = MockMarketFeed(autoStart: false, applyInitialSpread: false);
+        final feed1 = MockMarketFeed(
+          autoStart: false,
+          applyInitialSpread: false,
+        );
         final portfolioRepo1 = LocalPortfolioRepository(
           store: store,
           marketFeed: feed1,
@@ -201,7 +213,9 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('submit_order_button')));
         await tester.pumpAndSettle();
         expect(find.byType(OrderConfirmationScreen), findsOneWidget);
-        await tester.tap(find.byKey(const ValueKey('confirmation_done_button')));
+        await tester.tap(
+          find.byKey(const ValueKey('confirmation_done_button')),
+        );
         await tester.pumpAndSettle();
 
         // Buy 2 more RELIANCE @ ₹101.25 (total 4 shares invested ₹402.80 -> avg ₹100.70)
@@ -215,7 +229,9 @@ void main() {
         await tester.pump();
         await tester.tap(find.byKey(const ValueKey('submit_order_button')));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('confirmation_done_button')));
+        await tester.tap(
+          find.byKey(const ValueKey('confirmation_done_button')),
+        );
         await tester.pumpAndSettle();
 
         expect(
@@ -244,7 +260,7 @@ void main() {
         );
         await tester.pump();
         expect(
-          find.text('Insufficient holdings. Held 4 shares, entered 5.'),
+          find.text('Not enough shares. You own 4 shares, entered 5.'),
           findsOneWidget,
         );
 
@@ -256,23 +272,25 @@ void main() {
         await tester.pump();
         await tester.tap(find.byKey(const ValueKey('submit_order_button')));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('confirmation_done_button')));
+        await tester.tap(
+          find.byKey(const ValueKey('confirmation_done_button')),
+        );
         await tester.pumpAndSettle();
 
         expect(
           portfolioRepo1.currentSnapshot.walletBalance,
           Money.parse('99707.90'),
         );
-        expect(
-          portfolioRepo1.currentSnapshot.heldQuantityFor('RELIANCE'),
-          3,
-        );
+        expect(portfolioRepo1.currentSnapshot.heldQuantityFor('RELIANCE'), 3);
 
         // Restart cold -> verify persisted wallet, orders, and holding in Orders & Holdings tabs!
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
 
-        final feed2 = MockMarketFeed(autoStart: false, applyInitialSpread: false);
+        final feed2 = MockMarketFeed(
+          autoStart: false,
+          applyInitialSpread: false,
+        );
         await tester.pumpWidget(
           TradingApp(
             store: store,
@@ -288,12 +306,12 @@ void main() {
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Orders'));
-        await tester.pump();
+        await tester.pumpAndSettle();
         expect(find.text('₹99,707.90'), findsOneWidget);
-        expect(find.text('EXECUTED ORDERS (3)'), findsOneWidget);
+        expect(find.text('PAST ORDERS (3)'), findsOneWidget);
 
         await tester.tap(find.text('Holdings'));
-        await tester.pump();
+        await tester.pumpAndSettle();
         expect(find.text('RELIANCE'), findsOneWidget);
         expect(find.text('3 shares @ ₹100.70'), findsOneWidget);
 
@@ -308,7 +326,9 @@ void main() {
         await tester.pump();
         await tester.tap(find.byKey(const ValueKey('submit_order_button')));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('confirmation_done_button')));
+        await tester.tap(
+          find.byKey(const ValueKey('confirmation_done_button')),
+        );
         await tester.pumpAndSettle();
 
         expect(find.text('No Holdings Yet'), findsOneWidget);
@@ -319,7 +339,10 @@ void main() {
       'Holdings displays all 10 stocks smoothly, sorts by Value/Symbol/P&L, keeps exact summary sum, and avoids full-list rebuilds',
       (tester) async {
         final store = MemoryKeyValueStore();
-        final feed = MockMarketFeed(autoStart: false, applyInitialSpread: false);
+        final feed = MockMarketFeed(
+          autoStart: false,
+          applyInitialSpread: false,
+        );
         final repo = LocalPortfolioRepository(store: store, marketFeed: feed);
 
         await tester.pumpWidget(
@@ -345,10 +368,10 @@ void main() {
         await tester.tap(find.text('Holdings'));
         await tester.pumpAndSettle();
 
-        expect(find.text('TOTAL P&L (10 HELD)'), findsOneWidget);
+        expect(find.text('TOTAL P&L (10 STOCKS)'), findsOneWidget);
 
-        // Sort by Symbol (defaults ascending A->Z -> AXISBANK first, TCS last)
-        await tester.tap(find.text('Symbol'));
+        // Sort by Name (defaults ascending A->Z -> AXISBANK first, TCS last)
+        await tester.tap(find.text('Name'));
         await tester.pumpAndSettle();
         expect(find.text('AXISBANK'), findsOneWidget);
 
@@ -376,8 +399,8 @@ void main() {
 
         // Markets stress mode (60/s & GridView) sanity check across all 10 stocks
         await tester.tap(find.text('Markets'));
-        await tester.pump();
-        await tester.tap(find.byTooltip('Switch to grid view'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Grid view'));
         await tester.pumpAndSettle();
         expect(find.byType(GridView), findsOneWidget);
         await tester.scrollUntilVisible(

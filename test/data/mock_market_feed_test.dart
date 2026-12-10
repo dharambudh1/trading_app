@@ -31,10 +31,7 @@ void main() {
     });
 
     test('tracks tick direction, sequence, and listener cleanup', () {
-      final feed = MockMarketFeed(
-        autoStart: false,
-        applyInitialSpread: false,
-      );
+      final feed = MockMarketFeed(autoStart: false, applyInitialSpread: false);
       addTearDown(feed.dispose);
 
       final notifier = feed.watchSymbol('TCS');
