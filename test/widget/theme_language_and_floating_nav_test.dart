@@ -44,11 +44,31 @@ void main() {
       await tester.tap(find.text('Watchlist'));
       await tester.pumpAndSettle();
 
-      // Open Settings sheet via AppBar icon
-      await tester.tap(find.byKey(const ValueKey('preferences_button')).first);
+      // Watchlist, Markets, Holdings, Orders no longer show top-bar Settings button
+      expect(find.byKey(const ValueKey('preferences_button')), findsNothing);
+
+      // Navigate via FloatingNavBar to the 5th (last) Settings tab
+      final navBar = tester.widget<FloatingNavBar>(find.byType(FloatingNavBar));
+      expect(navBar.items.length, 5);
+      expect(navBar.items.last.label, 'Settings');
+
+      await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('Settings'), findsWidgets);
+      expect(find.text('Paper Trading Account'), findsOneWidget);
+
+      // Scroll cleanly into Preferences section inside SettingsScreen
+      final settingsScrollable = find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('theme_light_option')),
+        200,
+        scrollable: settingsScrollable.last,
+      );
+      await tester.pumpAndSettle();
 
       // Switch Theme to Light
       await tester.tap(find.byKey(const ValueKey('theme_light_option')));
@@ -57,7 +77,15 @@ void main() {
       final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
       expect(app.themeMode, ThemeMode.light);
 
-      // Switch Price Flash mode to Soft Glow and verify palette propagates
+      // Scroll Price Highlight / Odometer / Language options into view
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('lang_hi_option')),
+        250,
+        scrollable: settingsScrollable.last,
+      );
+      await tester.pumpAndSettle();
+
+      // Switch Price Flash mode to Glow
       await tester.tap(find.byKey(const ValueKey('flash_soft_fade_option')));
       await tester.pumpAndSettle();
 
@@ -74,14 +102,15 @@ void main() {
       final updatedApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
       expect(updatedApp.locale, const Locale('hi'));
 
-      // Dismiss sheet and verify localized Hindi UI labels
-      Navigator.of(tester.element(find.byType(FloatingNavBar))).pop();
-      await tester.pumpAndSettle();
-
-      expect(find.text('वॉचलिस्ट'), findsWidgets);
+      // Verify all 5 FloatingNavBar tabs updated to Hindi and navigate back to Watchlist
+      expect(find.text('वॉचलिस्ट'), findsOneWidget);
       expect(find.text('बाज़ार'), findsOneWidget);
       expect(find.text('होल्डिंग्स'), findsOneWidget);
       expect(find.text('ऑर्डर'), findsOneWidget);
+      expect(find.text('सेटिंग्स'), findsWidgets);
+
+      await tester.tap(find.text('वॉचलिस्ट'));
+      await tester.pumpAndSettle();
       expect(find.byTooltip('स्टॉक जोड़ें'), findsOneWidget);
     },
   );

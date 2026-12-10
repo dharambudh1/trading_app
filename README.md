@@ -92,7 +92,8 @@ stateDiagram-v2
     Watchlist --> Markets : Floating Nav Bar
     Markets --> Holdings : Floating Nav Bar
     Holdings --> Orders : Floating Nav Bar
-    Orders --> Watchlist : Floating Nav Bar
+    Orders --> Settings : Floating Nav Bar
+    Settings --> Watchlist : Floating Nav Bar
 
     Watchlist --> BuySell : Tap stock row
     Markets --> BuySell : Tap stock tile or card
@@ -100,7 +101,7 @@ stateDiagram-v2
     Orders --> BuySell : Tap + New Order button
 
     BuySell --> OrderDone : Place valid order
-    OrderDone --> Watchlist : Done (or back to origin tab)
+    OrderDone --> Watchlist : Done or Close or Back
 ```
 
 ---
@@ -118,12 +119,12 @@ lib/
 │   ├── constants/                # 10 NSE stocks and initial prices
 │   ├── l10n/                     # Easy English & Hindi helpers
 │   ├── money/                    # Exact integer paisa Money math & ₹ formatting
-│   ├── navigation/               # SafeNav with animated transitions and crash guards
+│   ├── navigation/               # SafeNav (iOS swipe-back + glide transitions + crash guards)
 │   ├── storage/                  # KeyValueStore interface & SharedPreferences adapter
-│   └── widgets/                  # FloatingNavBar, OdometerText, PriceFlashBadge, HugeIcons wrapper
+│   └── widgets/                  # FloatingNavBar, OdometerText, PriceFlashBadge, AppFeedback, HugeIcons
 ├── domain/                       # Pure data models, repository contracts & OrderValidator
 ├── data/                         # Single-source MockMarketFeed & JSON repositories
-├── features/                     # Watchlist, Markets, Holdings, Orders, Buy/Sell & Receipt screens
+├── features/                     # Watchlist, Markets, Holdings, Orders, Settings & Trade screens
 └── l10n/                         # English (app_en.arb) & Hindi (app_hi.arb) text files
 ```
 
@@ -154,8 +155,8 @@ lib/
 - **Live ranking**: Sort by `P&L`, `Value`, or `Name`; rows re-rank automatically if P&L crosses.
 - **Clean closing**: Selling all shares of a stock removes it cleanly from Holdings.
 
-### Minimalist Look, Icons, Animations & Multi-Language
-- **HugeIcons (`hugeicons`)**: Clean stroke-rounded vector icons used consistently across tabs, buttons, menus, and dialogs.
-- **Floating Glass Nav Bar & Animated Transitions**: Smooth directional slide-fade tab switches and vertical/horizontal page transitions.
-- **Theme & Language Switcher**: Instant Light, Dark, or Auto theme plus English / हिन्दी support with zero hardcoded UI text.
+### Minimalist Look, Dedicated Settings, Apple UX & Multi-Language
+- **5-Tab Floating Glass Nav Bar**: `Watchlist`, `Markets`, `Holdings`, `Orders`, and dedicated `Settings` (showing live Account summary, Theme, Price Highlight, Rolling Numbers, Language, Reset Account, and Storage info).
+- **Cohesive Inner Screens & HugeIcons**: `Buy / Sell` ticket and `Order Done` receipt use matching elevated theme cards and `hugeicons` indicators across every row, alert, toast, and dialog.
+- **Apple & Android Friendly Navigation**: Native iOS edge-swipe back (`CupertinoPageRoute` + bouncing scroll physics), keyboard-dismiss on drag/tap, explicit top back/close actions on all inner screens, and silky `TickerMode`-gated tab transitions.
 - **Strict Code Quality**: Enforced via strict Dart analyzer rules in `analysis_options.yaml`, consistent formatting (`dart format`), and concise function comments throughout.

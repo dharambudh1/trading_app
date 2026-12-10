@@ -48,6 +48,14 @@ void main() {
     expect(find.text('Orders'), findsWidgets);
     expect(find.text('WALLET BALANCE'), findsOneWidget);
 
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsWidgets);
+    expect(find.text('Paper Trading Account'), findsOneWidget);
+
+    await tester.tap(find.text('Orders'));
+    await tester.pumpAndSettle();
+
     // Tapping New Order button navigates via animated AppPageRoute to Buy / Sell
     await tester.tap(find.byTooltip('New Order'));
     await tester.pump();

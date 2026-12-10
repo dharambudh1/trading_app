@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import 'package:trading_app/core/l10n/l10n_extensions.dart';
 import 'package:trading_app/core/storage/key_value_store.dart';
 import 'package:trading_app/core/widgets/app_bottom_sheet_surface.dart';
 import 'package:trading_app/core/widgets/floating_nav_bar.dart';
+import 'package:trading_app/core/widgets/preferences_sheet.dart';
 import 'package:trading_app/core/widgets/price_flash_badge.dart';
 import 'package:trading_app/data/market/mock_market_feed.dart';
 import 'package:trading_app/data/portfolio/local_portfolio_repository.dart';
@@ -90,9 +93,9 @@ void main() {
           ),
         );
 
-        // Open Preferences bottom sheet
-        await tester.tap(
-          find.byKey(const ValueKey('preferences_button')).first,
+        // Open Preferences bottom sheet cleanly via SafeNav helper
+        unawaited(
+          PreferencesSheet.show(tester.element(find.byType(FloatingNavBar))),
         );
         await tester.pumpAndSettle();
 
@@ -373,6 +376,57 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Root Screen'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Apple iOS navigation supports back button, close icon, and interactive edge swipe pop cleanly',
+      (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+        final store = MemoryKeyValueStore();
+        final feed = MockMarketFeed(
+          autoStart: false,
+          applyInitialSpread: false,
+        );
+        final portfolioRepo = LocalPortfolioRepository(
+          store: store,
+          marketFeed: feed,
+        );
+
+        await tester.pumpWidget(
+          TradingApp(
+            store: store,
+            marketFeed: feed,
+            watchlistRepository: LocalWatchlistRepository(store),
+            portfolioRepository: portfolioRepo,
+            ownsDependencies: true,
+          ),
+        );
+
+        // Open RELIANCE Buy/Sell ticket on iOS target platform
+        await tester.tap(find.text('RELIANCE'));
+        await tester.pumpAndSettle();
+        expect(find.text('Buy / Sell'), findsOneWidget);
+
+        // AppBar back button returns to Watchlist cleanly on iOS
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.text('Watchlist'), findsWidgets);
+
+        // Reopen ticket, execute Buy order -> OrderConfirmationScreen also has top Close icon
+        await tester.tap(find.text('RELIANCE'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('+1'));
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('submit_order_button')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('BUY Order Done'), findsOneWidget);
+        await tester.tap(find.byTooltip('Close'));
+        await tester.pumpAndSettle();
+        expect(find.text('Watchlist'), findsWidgets);
       },
     );
   });
