@@ -45,12 +45,12 @@ void main() {
       feed.debugEmitTick('RELIANCE', Money.parse('1305.50'));
       await tester.pump();
 
-      // Confirm RELIANCE updated & shows upward directional indicator ▲
+      // Confirm RELIANCE updated & shows calm upward flash indicator without layout jump
       expect(find.text('₹1,305.50'), findsOneWidget);
-      expect(find.text('▲'), findsOneWidget);
-      expect(find.text('▼'), findsNothing);
+      expect(find.byKey(const ValueKey('tick_flash_up')), findsOneWidget);
+      expect(find.byKey(const ValueKey('tick_flash_down')), findsNothing);
 
-      // Only the single PriceFlashBadge / AnimatedBuilder subtree rebuilt, not MarketsScreen or ListView
+      // Only the single PriceFlashBadge subtree rebuilt, not MarketsScreen or ListView
       expect(rebuiltWidgets.contains('MarketsScreen'), isFalse);
       expect(rebuiltWidgets.contains('MarketStockTile'), isFalse);
       expect(
@@ -58,14 +58,22 @@ void main() {
         1,
       );
 
-      // Let RELIANCE flash finish, then tick TCS downward
-      await tester.pump(const Duration(milliseconds: 450));
+      // Wait partway (< cooldown) and emit another upward tick: price updates cleanly
+      // in place without forcing a second bright strobe peak.
+      await tester.pump(const Duration(milliseconds: 120));
+      feed.debugEmitTick('RELIANCE', Money.parse('1306.10'));
+      await tester.pump();
+      expect(find.text('₹1,306.10'), findsOneWidget);
+
+      // Let RELIANCE flash finish smoothly, then tick TCS downward
+      await tester.pump(const Duration(milliseconds: 700));
       rebuiltWidgets.clear();
 
       feed.debugEmitTick('TCS', Money.parse('4080.00'));
       await tester.pump();
       expect(find.text('₹4,080.00'), findsOneWidget);
-      expect(find.text('▼'), findsOneWidget);
+      expect(find.byKey(const ValueKey('tick_flash_down')), findsOneWidget);
+      expect(find.byKey(const ValueKey('tick_flash_up')), findsNothing);
       expect(
         rebuiltWidgets.where((name) => name == 'PriceFlashBadge').length,
         1,

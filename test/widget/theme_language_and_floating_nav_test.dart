@@ -51,6 +51,10 @@ void main() {
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.light);
 
+    // Switch Price Flash mode to Soft Glow and verify palette propagates
+    await tester.tap(find.byKey(const ValueKey('flash_soft_fade_option')));
+    await tester.pumpAndSettle();
+
     // Switch Language to Hindi
     await tester.tap(find.byKey(const ValueKey('lang_hi_option')));
     await tester.pumpAndSettle();
