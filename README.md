@@ -3,6 +3,8 @@
 **Imagine watching ten live stock tickers update up to 120 times every second—numbers rolling smoothly like a mechanical airport departure board, trades executing to the exact paisa without a single rounding error, and every button, sheet, and system bar adapting instantly from pitch-black dark mode to crisp daylight—all without a single dropped frame or backend server.** That is **021 Trade**: a minimalist, zero-setup Flutter trading experience for 10 flagship Indian NSE stocks, engineered with the calm editorial aesthetic of *021.trade* and the deterministic precision of a financial ledger.
 
 > **Zero setup required:** No API keys, no sign-up walls, no external servers. Clone, run `flutter pub get && flutter run`, and trade immediately with a simulated `₹1,00,000.00` wallet.
+>
+> **Android APK:** Download the universal release build directly from [`docs/apk/021-trade-release.apk`](docs/apk/021-trade-release.apk) (supports both 64-bit `arm64-v8a` and 32-bit `armeabi-v7a` Android phones).
 
 ---
 
