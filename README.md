@@ -5,6 +5,8 @@
 > **Zero setup required:** No API keys, no sign-up walls, no external servers. Clone, run `flutter pub get && flutter run`, and trade immediately with a simulated `₹1,00,000.00` wallet.
 >
 > **Android APK:** Download the universal release build directly from [`docs/apk/021-trade-release.apk`](docs/apk/021-trade-release.apk) (supports both 64-bit `arm64-v8a` and 32-bit `armeabi-v7a` Android phones).
+>
+> **Original Assignment Brief:** Built for the **021 Trading** Flutter Developer Assignment — original brief archived in [`docs/assignment/021_trading_flutter_assignment.pdf`](docs/assignment/021_trading_flutter_assignment.pdf).
 
 ---
 
@@ -327,6 +329,8 @@ flowchart TD
 ---
 
 ## Complete Requirements Coverage Matrix
+
+> Reference specification: [`docs/assignment/021_trading_flutter_assignment.pdf`](docs/assignment/021_trading_flutter_assignment.pdf) (021 Trading Flutter Developer Assignment).
 
 | Area | Requirement | Implemented How |
 | :--- | :--- | :--- |
