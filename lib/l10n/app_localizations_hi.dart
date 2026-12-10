@@ -25,10 +25,87 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tabOrders => 'ऑर्डर';
 
   @override
+  String get tabSettings => 'सेटिंग्स';
+
+  @override
   String get preferencesTitle => 'सेटिंग्स';
 
   @override
   String get preferencesTooltip => 'सेटिंग्स';
+
+  @override
+  String get accountSectionLabel => 'खाता';
+
+  @override
+  String get demoAccountTitle => 'पेपर ट्रेडिंग खाता';
+
+  @override
+  String get demoAccountSubtitle => 'वर्चुअल बैलेंस · डिवाइस पर सुरक्षित';
+
+  @override
+  String get holdingsCountLabel => 'आपके शेयर';
+
+  @override
+  String holdingsCountValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count स्टॉक्स',
+      one: '1 स्टॉक',
+      zero: 'कोई शेयर नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ordersCountLabel => 'कुल ऑर्डर';
+
+  @override
+  String ordersCountValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ऑर्डर',
+      one: '1 ऑर्डर',
+      zero: '0 ऑर्डर',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marketUniverseLabel => 'बाज़ार इंजन';
+
+  @override
+  String get marketUniverseValue => '10 NSE शेयर';
+
+  @override
+  String get appPreferencesLabel => 'ऐप सेटिंग्स';
+
+  @override
+  String get appInfoLabel => 'ऐप जानकारी';
+
+  @override
+  String get storageStatusLabel => 'सहेजा गया डेटा';
+
+  @override
+  String get storageStatusValue => 'डिवाइस पर सुरक्षित';
+
+  @override
+  String get navigationPlatformLabel => 'कंट्रोल';
+
+  @override
+  String get navigationPlatformValue => 'स्वाइप बैक और स्मूथ स्क्रॉल';
+
+  @override
+  String get closeButtonTooltip => 'बंद करें';
+
+  @override
+  String get tapToChangeStockHint => 'स्टॉक बदलने को टैप करें';
+
+  @override
+  String accountResetSuccess(String balance) {
+    return 'खाता $balance पर रीसेट हो गया।';
+  }
 
   @override
   String get themeLabel => 'थीम';

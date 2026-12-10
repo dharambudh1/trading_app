@@ -128,6 +128,12 @@ abstract class AppLocalizations {
   /// **'Orders'**
   String get tabOrders;
 
+  /// No description provided for @tabSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get tabSettings;
+
   /// No description provided for @preferencesTitle.
   ///
   /// In en, this message translates to:
@@ -139,6 +145,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get preferencesTooltip;
+
+  /// No description provided for @accountSectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCOUNT'**
+  String get accountSectionLabel;
+
+  /// No description provided for @demoAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper Trading Account'**
+  String get demoAccountTitle;
+
+  /// No description provided for @demoAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtual money · Saved safely on device'**
+  String get demoAccountSubtitle;
+
+  /// No description provided for @holdingsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stocks You Own'**
+  String get holdingsCountLabel;
+
+  /// No description provided for @holdingsCountValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No stocks} =1{1 stock} other{{count} stocks}}'**
+  String holdingsCountValue(int count);
+
+  /// No description provided for @ordersCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders Placed'**
+  String get ordersCountLabel;
+
+  /// No description provided for @ordersCountValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 orders} =1{1 order} other{{count} orders}}'**
+  String ordersCountValue(int count);
+
+  /// No description provided for @marketUniverseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Markets Engine'**
+  String get marketUniverseLabel;
+
+  /// No description provided for @marketUniverseValue.
+  ///
+  /// In en, this message translates to:
+  /// **'10 Stocks'**
+  String get marketUniverseValue;
+
+  /// No description provided for @appPreferencesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PREFERENCES'**
+  String get appPreferencesLabel;
+
+  /// No description provided for @appInfoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ABOUT'**
+  String get appInfoLabel;
+
+  /// No description provided for @storageStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Data'**
+  String get storageStatusLabel;
+
+  /// No description provided for @storageStatusValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored on device'**
+  String get storageStatusValue;
+
+  /// No description provided for @navigationPlatformLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls'**
+  String get navigationPlatformLabel;
+
+  /// No description provided for @navigationPlatformValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe back & smooth scroll'**
+  String get navigationPlatformValue;
+
+  /// No description provided for @closeButtonTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeButtonTooltip;
+
+  /// No description provided for @tapToChangeStockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch stock'**
+  String get tapToChangeStockHint;
+
+  /// No description provided for @accountResetSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Account reset back to {balance}.'**
+  String accountResetSuccess(String balance);
 
   /// No description provided for @themeLabel.
   ///

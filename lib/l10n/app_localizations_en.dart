@@ -25,10 +25,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabOrders => 'Orders';
 
   @override
+  String get tabSettings => 'Settings';
+
+  @override
   String get preferencesTitle => 'Settings';
 
   @override
   String get preferencesTooltip => 'Settings';
+
+  @override
+  String get accountSectionLabel => 'ACCOUNT';
+
+  @override
+  String get demoAccountTitle => 'Paper Trading Account';
+
+  @override
+  String get demoAccountSubtitle => 'Virtual money · Saved safely on device';
+
+  @override
+  String get holdingsCountLabel => 'Stocks You Own';
+
+  @override
+  String holdingsCountValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stocks',
+      one: '1 stock',
+      zero: 'No stocks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ordersCountLabel => 'Orders Placed';
+
+  @override
+  String ordersCountValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders',
+      one: '1 order',
+      zero: '0 orders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marketUniverseLabel => 'Markets Engine';
+
+  @override
+  String get marketUniverseValue => '10 Stocks';
+
+  @override
+  String get appPreferencesLabel => 'PREFERENCES';
+
+  @override
+  String get appInfoLabel => 'ABOUT';
+
+  @override
+  String get storageStatusLabel => 'Saved Data';
+
+  @override
+  String get storageStatusValue => 'Stored on device';
+
+  @override
+  String get navigationPlatformLabel => 'Controls';
+
+  @override
+  String get navigationPlatformValue => 'Swipe back & smooth scroll';
+
+  @override
+  String get closeButtonTooltip => 'Close';
+
+  @override
+  String get tapToChangeStockHint => 'Switch stock';
+
+  @override
+  String accountResetSuccess(String balance) {
+    return 'Account reset back to $balance.';
+  }
 
   @override
   String get themeLabel => 'Theme';
