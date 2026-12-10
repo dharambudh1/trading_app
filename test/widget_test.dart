@@ -51,7 +51,7 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsWidgets);
-    expect(find.text('Paper Trading Account'), findsOneWidget);
+    expect(find.text('021 Trade Account'), findsOneWidget);
 
     await tester.tap(find.text('Orders'));
     await tester.pumpAndSettle();

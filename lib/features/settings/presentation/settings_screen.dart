@@ -9,12 +9,13 @@ import '../../../core/navigation/safe_navigation.dart';
 import '../../../core/widgets/app_feedback.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/preferences_sheet.dart';
+import '../../../core/widgets/zero21_brand.dart';
 import '../../../domain/market/market_feed.dart';
 import '../../../domain/portfolio/portfolio_repository.dart';
 import '../../../domain/portfolio/portfolio_snapshot.dart';
 
-/// Dedicated fifth-tab Settings screen displaying paper-trading account summary,
-/// visual/language preferences, and platform/storage information.
+/// Dedicated fifth-tab Settings screen styled cleanly with 021.trade identity,
+/// high-contrast readable typography, account overview, and preferences.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
@@ -26,30 +27,41 @@ class SettingsScreen extends StatelessWidget {
   final MarketFeed marketFeed;
 
   @override
-  // Renders the minimalist Settings view matching the terminal aesthetic.
+  // Renders 021 Trade brand banner, live account card, preferences, and info.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.preferencesTitle)),
+      appBar: AppBar(
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Zero21CandleMark(size: 20),
+            const SizedBox(width: 9),
+            Text(l10n.preferencesTitle),
+          ],
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           16,
           8,
           16,
-          AppTheme.floatingNavClearance + 16,
+          AppTheme.floatingNavClearance + 42,
         ),
         children: [
+          _BrandBannerCard(palette: palette),
+          const SizedBox(height: 20),
           _SectionLabel(
             icon: HugeIcons.strokeRoundedUserCircle,
             label: l10n.accountSectionLabel,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           _AccountOverviewCard(
             portfolioRepository: portfolioRepository,
             marketFeed: marketFeed,
-            // Prompts user and resets paper trading account cleanly.
+            // Prompts user and resets account safely.
             onResetTap: () => unawaited(_confirmReset(context)),
           ),
           const SizedBox(height: 22),
@@ -57,13 +69,13 @@ class SettingsScreen extends StatelessWidget {
             icon: HugeIcons.strokeRoundedSettings02,
             label: l10n.appPreferencesLabel,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: palette.surface,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: palette.divider, width: 0.7),
+              border: Border.all(color: palette.divider, width: 0.8),
             ),
             child: const PreferencesControls(),
           ),
@@ -72,13 +84,13 @@ class SettingsScreen extends StatelessWidget {
             icon: HugeIcons.strokeRoundedInformationCircle,
             label: l10n.appInfoLabel,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             decoration: BoxDecoration(
               color: palette.surface,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: palette.divider, width: 0.7),
+              border: Border.all(color: palette.divider, width: 0.8),
             ),
             child: Column(
               children: [
@@ -164,7 +176,84 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-/// Small uppercase section label with leading HugeIcon.
+/// Official 021 Trade brand showcase card featuring bundled logo and philosophy.
+class _BrandBannerCard extends StatelessWidget {
+  const _BrandBannerCard({required this.palette});
+
+  final TradingPalette palette;
+
+  @override
+  // Renders the 021 Trade emblem, tagline, and clarity subtitle cleanly.
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: palette.gold.withValues(alpha: 0.45),
+          width: 0.9,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 68,
+            height: 68,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: palette.canvas,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: palette.divider, width: 0.8),
+            ),
+            child: const Zero21LogoAsset(size: 56),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.brandWordmark,
+                  style: AppTheme.monoStyle(
+                    context,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.4,
+                    color: palette.gold,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  l10n.brandPhilosophyTagline,
+                  style: AppTheme.tickerStyle(
+                    context,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    color: palette.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  l10n.brandPhilosophySubtitle,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: palette.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// High-contrast uppercase section label paired with a gold-tinted HugeIcon.
 class _SectionLabel extends StatelessWidget {
   const _SectionLabel({required this.icon, required this.label});
 
@@ -172,7 +261,7 @@ class _SectionLabel extends StatelessWidget {
   final String label;
 
   @override
-  // Renders icon and monospace eyebrow text cleanly.
+  // Renders legible section icon and crisp label.
   Widget build(BuildContext context) {
     final palette = context.palette;
 
@@ -180,16 +269,25 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(left: 4),
       child: Row(
         children: [
-          AppIcon(icon, size: 14, color: palette.textSecondary),
-          const SizedBox(width: 6),
-          Text(label, style: AppTheme.eyebrowStyle(context, fontSize: 11)),
+          AppIcon(icon, size: 15, color: palette.gold),
+          const SizedBox(width: 7),
+          Text(
+            label,
+            style: AppTheme.eyebrowStyle(
+              context,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.0,
+              color: palette.textSecondary,
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-/// Live card summarizing paper-trading wallet, holdings count, orders, and feed.
+/// Live card summarizing wallet balance, holdings count, orders, and feed speed.
 class _AccountOverviewCard extends StatelessWidget {
   const _AccountOverviewCard({
     required this.portfolioRepository,
@@ -212,7 +310,7 @@ class _AccountOverviewCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: palette.divider, width: 0.7),
+        border: Border.all(color: palette.divider, width: 0.8),
       ),
       child: ValueListenableBuilder<PortfolioSnapshot>(
         valueListenable: portfolioRepository.snapshotListenable,
@@ -224,17 +322,21 @@ class _AccountOverviewCard extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: 42,
-                    height: 42,
+                    width: 44,
+                    height: 44,
                     decoration: BoxDecoration(
-                      color: palette.gain.withValues(alpha: 0.14),
+                      color: palette.gold.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: palette.gold.withValues(alpha: 0.35),
+                        width: 0.8,
+                      ),
                     ),
                     child: Center(
                       child: AppIcon(
                         HugeIcons.strokeRoundedShield01,
                         size: 21,
-                        color: palette.gain,
+                        color: palette.gold,
                       ),
                     ),
                   ),
@@ -247,28 +349,43 @@ class _AccountOverviewCard extends StatelessWidget {
                           l10n.demoAccountTitle,
                           style: AppTheme.tickerStyle(
                             context,
-                            fontSize: 15.5,
+                            fontSize: 16,
                             fontWeight: FontWeight.w700,
+                            color: palette.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           l10n.demoAccountSubtitle,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
                             color: palette.textSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  IconButton(
-                    tooltip: l10n.resetButton,
+                  OutlinedButton.icon(
                     onPressed: onResetTap,
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                    ),
                     icon: AppIcon(
                       HugeIcons.strokeRoundedRefresh,
-                      size: 18,
-                      color: palette.textSecondary,
+                      size: 15,
+                      color: palette.textPrimary,
+                    ),
+                    label: Text(
+                      l10n.resetButton,
+                      style: AppTheme.tickerStyle(
+                        context,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -316,7 +433,7 @@ class _AccountOverviewCard extends StatelessWidget {
   }
 }
 
-/// Hairline-separated key/value metadata row with a leading HugeIcon.
+/// Hairline-separated key/value metadata row with crisp accessible contrast.
 class _InfoRow extends StatelessWidget {
   const _InfoRow({
     required this.icon,
@@ -331,19 +448,23 @@ class _InfoRow extends StatelessWidget {
   final Color? valueColor;
 
   @override
-  // Renders icon, descriptive label, and tabular right-aligned value.
+  // Renders icon, high-contrast label, and tabular right-aligned value.
   Widget build(BuildContext context) {
     final palette = context.palette;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 11),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: [
-          AppIcon(icon, size: 17, color: palette.textSecondary),
+          AppIcon(icon, size: 18, color: palette.textSecondary),
           const SizedBox(width: 10),
           Text(
             label,
-            style: TextStyle(fontSize: 13, color: palette.textSecondary),
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w500,
+              color: palette.textSecondary,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -354,8 +475,8 @@ class _InfoRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTheme.numericStyle(
                 context,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
                 color: valueColor ?? palette.textPrimary,
               ),
             ),

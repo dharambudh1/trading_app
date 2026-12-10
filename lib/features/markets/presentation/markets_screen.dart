@@ -5,6 +5,7 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/stock_universe.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/zero21_brand.dart';
 import '../../../../domain/market/market_feed.dart';
 import 'widgets/feed_controls_bar.dart';
 import 'widgets/market_stock_tile.dart';
@@ -37,7 +38,14 @@ class _MarketsScreenState extends State<MarketsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.marketsTitle),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Zero21CandleMark(size: 20),
+            const SizedBox(width: 9),
+            Text(l10n.marketsTitle),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: _isGridView

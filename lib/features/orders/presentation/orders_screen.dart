@@ -12,6 +12,7 @@ import '../../../core/widgets/app_feedback.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/empty_state_view.dart';
 import '../../../core/widgets/odometer_text.dart';
+import '../../../core/widgets/zero21_brand.dart';
 import '../../../domain/portfolio/order.dart';
 import '../../../domain/portfolio/portfolio_repository.dart';
 import '../../../domain/portfolio/portfolio_snapshot.dart';
@@ -35,7 +36,14 @@ class OrdersScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.ordersTitle),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Zero21CandleMark(size: 20),
+            const SizedBox(width: 9),
+            Text(l10n.ordersTitle),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: l10n.newOrderAction,

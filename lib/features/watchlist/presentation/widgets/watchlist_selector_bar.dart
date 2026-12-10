@@ -421,8 +421,8 @@ class _WatchlistTab extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: isSelected ? palette.textPrimary : Colors.transparent,
-              width: 2,
+              color: isSelected ? palette.gold : Colors.transparent,
+              width: 2.2,
             ),
           ),
         ),

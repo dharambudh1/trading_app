@@ -7,6 +7,7 @@ import '../../../../core/constants/stock_universe.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/empty_state_view.dart';
+import '../../../../core/widgets/zero21_brand.dart';
 import '../../../../domain/market/market_feed.dart';
 import '../cubit/holdings_cubit.dart';
 import '../cubit/holdings_state.dart';
@@ -33,7 +34,16 @@ class HoldingsScreen extends StatelessWidget {
     final cubit = context.read<HoldingsCubit>();
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.holdingsTitle)),
+      appBar: AppBar(
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Zero21CandleMark(size: 20),
+            const SizedBox(width: 9),
+            Text(l10n.holdingsTitle),
+          ],
+        ),
+      ),
       body: BlocBuilder<HoldingsCubit, HoldingsState>(
         // Displays empty state when 0 stocks held or the sorted portfolio view.
         builder: (context, state) {

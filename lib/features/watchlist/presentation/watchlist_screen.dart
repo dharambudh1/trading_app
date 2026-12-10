@@ -9,6 +9,7 @@ import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/navigation/safe_navigation.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/empty_state_view.dart';
+import '../../../../core/widgets/zero21_brand.dart';
 import '../../../../domain/market/market_feed.dart';
 import '../cubit/watchlist_cubit.dart';
 import '../cubit/watchlist_state.dart';
@@ -36,7 +37,14 @@ class WatchlistScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.watchlistTitle),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Zero21CandleMark(size: 20),
+            const SizedBox(width: 9),
+            Text(l10n.watchlistTitle),
+          ],
+        ),
         actions: [
           BlocBuilder<WatchlistCubit, WatchlistState>(
             // Renders a single uncluttered Add Stock action when a list exists.

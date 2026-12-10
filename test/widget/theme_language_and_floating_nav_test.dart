@@ -56,7 +56,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Settings'), findsWidgets);
-      expect(find.text('Paper Trading Account'), findsOneWidget);
+      expect(find.text('021 TRADE'), findsOneWidget);
+      expect(find.text('Out of your way. On your side.'), findsOneWidget);
+      expect(find.text('021 Trade Account'), findsOneWidget);
 
       // Scroll cleanly into Preferences section inside SettingsScreen
       final settingsScrollable = find.descendant(
@@ -77,25 +79,31 @@ void main() {
       final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
       expect(app.themeMode, ThemeMode.light);
 
-      // Scroll Price Highlight / Odometer / Language options into view
+      // Switch Price Flash mode to Glow cleanly
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('flash_soft_fade_option')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('flash_soft_fade_option')));
+      await tester.pumpAndSettle();
+
+      // Toggle Odometer Spinner switch off then back on cleanly
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('odometer_toggle_switch')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('odometer_toggle_switch')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('odometer_toggle_switch')));
+      await tester.pumpAndSettle();
+
+      // Scroll down to Language option and switch to Hindi cleanly
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('lang_hi_option')),
         250,
         scrollable: settingsScrollable.last,
       );
       await tester.pumpAndSettle();
-
-      // Switch Price Flash mode to Glow
-      await tester.tap(find.byKey(const ValueKey('flash_soft_fade_option')));
-      await tester.pumpAndSettle();
-
-      // Toggle Odometer Spinner switch off then back on cleanly
-      await tester.tap(find.byKey(const ValueKey('odometer_toggle_switch')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('odometer_toggle_switch')));
-      await tester.pumpAndSettle();
-
-      // Switch Language to Hindi
       await tester.tap(find.byKey(const ValueKey('lang_hi_option')));
       await tester.pumpAndSettle();
 

@@ -6,6 +6,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/navigation/safe_navigation.dart';
 import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/zero21_brand.dart';
 import '../../../domain/portfolio/holding.dart';
 import '../../../domain/portfolio/order.dart';
 
@@ -102,7 +103,38 @@ class OrderConfirmationScreen extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: palette.gold.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: palette.gold.withValues(alpha: 0.4),
+                                  width: 0.7,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Zero21CandleMark(size: 13),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    l10n.executionEngineNote,
+                                    style: AppTheme.monoStyle(
+                                      context,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: palette.gold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
                             Text(
                               l10n.orderConfirmedTitle(sideLabel),
                               textAlign: TextAlign.center,
