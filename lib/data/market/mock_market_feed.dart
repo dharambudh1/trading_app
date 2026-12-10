@@ -12,14 +12,17 @@ class _TrackedValueNotifier<T> extends ValueNotifier<T> {
   _TrackedValueNotifier(super.value);
 
   int _listenerCount = 0;
+  // Returns active listener count on this tracked ValueNotifier.
   int get listenerCount => _listenerCount;
 
+  // Registers a listener and increments active subscriber count.
   @override
   void addListener(VoidCallback listener) {
     _listenerCount++;
     super.addListener(listener);
   }
 
+  // Unregisters a listener and decrements active subscriber count.
   @override
   void removeListener(VoidCallback listener) {
     if (_listenerCount > 0) {
@@ -39,10 +42,21 @@ class MockMarketFeed implements MarketFeed {
     bool autoStart = true,
     bool applyInitialSpread = true,
     Random? random,
-  })  : _config = initialConfig,
-        _random = random ?? Random() {
+  }) : _config = initialConfig,
+       _random = random ?? Random() {
     final now = DateTime.now();
-    const initialBpsOffsets = <int>[38, -24, 55, -18, 42, -45, 19, -31, 64, -15];
+    const initialBpsOffsets = <int>[
+      38,
+      -24,
+      55,
+      -18,
+      42,
+      -45,
+      19,
+      -31,
+      64,
+      -15,
+    ];
 
     for (var i = 0; i < StockUniverse.all.length; i++) {
       final info = StockUniverse.all[i];
@@ -112,15 +126,19 @@ class MockMarketFeed implements MarketFeed {
   int _totalTicksEmitted = 0;
   bool _disposed = false;
 
+  // Returns the current feed speed and pause configuration.
   @override
   FeedConfig get config => _config;
 
+  // Exposes live throughput and total-tick metrics updates.
   @override
   ValueListenable<FeedMetrics> get metricsListenable => _metricsNotifier;
 
+  // Broadcasts individual StockQuote updates for cross-cutting consumers.
   @override
   Stream<StockQuote> get ticks => _tickController.stream;
 
+  // Returns the isolated ValueListenable for a single stock symbol.
   @override
   ValueListenable<StockQuote> watchSymbol(String symbol) {
     final notifier = _notifiers[symbol];
@@ -130,9 +148,11 @@ class MockMarketFeed implements MarketFeed {
     return notifier;
   }
 
+  // Returns the latest synchronous quote snapshot for a symbol.
   @override
   StockQuote currentQuote(String symbol) => watchSymbol(symbol).value;
 
+  // Returns how many UI widgets or services are watching symbol right now.
   @override
   int activeListenerCount(String symbol) {
     final notifier = _notifiers[symbol];
@@ -140,11 +160,13 @@ class MockMarketFeed implements MarketFeed {
     return notifier.listenerCount;
   }
 
+  // Starts periodic tick and metrics timers if the feed is not disposed.
   void start() {
     if (_disposed) return;
     _rescheduleTimers();
   }
 
+  // Applies updated FeedConfig, resets accumulator, and refreshes timers.
   @override
   void updateConfig(FeedConfig config) {
     if (_disposed || _config == config) return;
@@ -154,22 +176,26 @@ class MockMarketFeed implements MarketFeed {
     _publishMetrics(forceZeroIfPaused: true);
   }
 
+  // Updates configured ticks-per-second rate.
   @override
   void setTickRate(int ticksPerSecond) {
     updateConfig(_config.copyWith(ticksPerSecond: ticksPerSecond));
   }
 
+  // Pauses or resumes synthetic live price emission.
   @override
   void setPaused(bool paused) {
     updateConfig(_config.copyWith(isPaused: paused));
   }
 
+  // Rebuilds tick and metrics timers based on current feed speed and pause state.
   void _rescheduleTimers() {
     _tickTimer?.cancel();
     _tickTimer = null;
 
     _metricsTimer ??= Timer.periodic(
       const Duration(milliseconds: 500),
+      // Publishes rolling throughput telemetry twice per second.
       (_) => _publishMetrics(),
     );
 
@@ -182,10 +208,12 @@ class MockMarketFeed implements MarketFeed {
 
     _tickTimer = Timer.periodic(
       Duration(milliseconds: _timerIntervalMs),
+      // Emits one batch of random stock updates per timer tick.
       (_) => _onTimerTick(),
     );
   }
 
+  // Accumulates fractional ticks and emits random updates across queued stocks.
   void _onTimerTick() {
     if (_disposed || _config.isPaused) return;
 
@@ -203,6 +231,7 @@ class MockMarketFeed implements MarketFeed {
     }
   }
 
+  // Pops the next stock symbol from the shuffled round-robin deck.
   String _nextSymbol() {
     if (_queueCursor >= _shuffledQueue.length) {
       _shuffledQueue.shuffle(_random);
@@ -211,6 +240,7 @@ class MockMarketFeed implements MarketFeed {
     return _shuffledQueue[_queueCursor++];
   }
 
+  // Generates a mean-reverting price step snapped to the INR 0.05 tick grid.
   void _emitRandomTickFor(String symbol) {
     final current = _notifiers[symbol]!.value;
     final prevClosePaise = current.previousClose.paise;
@@ -240,6 +270,7 @@ class MockMarketFeed implements MarketFeed {
     _commitQuote(symbol, Money.fromPaise(nextPaise));
   }
 
+  // Rounds a paise delta down to the nearest INR 0.05 exchange tick increment.
   int _snapToTickSize(int paiseDelta, {required bool allowZero}) {
     final remainder = paiseDelta % _tickGridPaise;
     final snapped = paiseDelta - remainder;
@@ -255,6 +286,7 @@ class MockMarketFeed implements MarketFeed {
     _commitQuote(symbol, nextPrice);
   }
 
+  // Builds the next StockQuote, updates only that symbol's notifier, and logs metrics.
   void _commitQuote(String symbol, Money nextPrice) {
     final notifier = _notifiers[symbol];
     if (notifier == null) return;
@@ -262,7 +294,9 @@ class MockMarketFeed implements MarketFeed {
     final prev = notifier.value;
     final direction = nextPrice > prev.lastPrice
         ? TickDirection.up
-        : (nextPrice < prev.lastPrice ? TickDirection.down : TickDirection.flat);
+        : (nextPrice < prev.lastPrice
+              ? TickDirection.down
+              : TickDirection.flat);
 
     final updated = StockQuote(
       symbol: symbol,
@@ -283,6 +317,7 @@ class MockMarketFeed implements MarketFeed {
     }
   }
 
+  // Publishes measured ticks/sec throughput to feed metric subscribers.
   void _publishMetrics({bool forceZeroIfPaused = false}) {
     if (_disposed) return;
     final actualRate = (forceZeroIfPaused && _config.isPaused)
@@ -297,6 +332,7 @@ class MockMarketFeed implements MarketFeed {
     );
   }
 
+  // Cancels timers and closes broadcast streams and per-symbol ValueNotifiers.
   @override
   void dispose() {
     if (_disposed) return;

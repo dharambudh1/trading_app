@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
@@ -6,6 +7,7 @@ import '../../../../core/constants/stock_universe.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/navigation/safe_navigation.dart';
 import '../../../../core/widgets/app_bottom_sheet_surface.dart';
+import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/price_flash_badge.dart';
 import '../../../../domain/market/market_feed.dart';
 import '../../cubit/watchlist_cubit.dart';
@@ -24,6 +26,7 @@ class StockPickerSheet extends StatefulWidget {
   final MarketFeed marketFeed;
 
   @override
+  // Creates state holding live search filter query text.
   State<StockPickerSheet> createState() => _StockPickerSheetState();
 }
 
@@ -31,6 +34,7 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
   String _query = '';
 
   @override
+  // Renders the searchable stock selector inside AppBottomSheetSurface.
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
@@ -49,6 +53,7 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
         minChildSize: 0.5,
         maxChildSize: 0.94,
         expand: false,
+        // Builds the scrollable picker list and pinned header.
         builder: (context, scrollController) {
           final sheetPalette = context.palette;
           return Column(
@@ -62,14 +67,15 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                         l10n.stockPickerTitle,
                         style: AppTheme.displayStyle(
                           context,
-                          fontSize: 20,
+                          fontSize: 21,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -0.3,
                         ),
                       ),
                     ),
                     TextButton(
-                      onPressed: () => SafeNav.pop(context),
+                      // Dismisses the picker modal sheet cleanly.
+                      onPressed: () => SafeNav.pop<void>(context),
                       child: Text(l10n.doneButton),
                     ),
                   ],
@@ -80,9 +86,17 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                 child: TextField(
                   decoration: InputDecoration(
                     hintText: l10n.searchStocksHint,
-                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: AppIcon(
+                        HugeIcons.strokeRoundedSearch01,
+                        size: 19,
+                        color: sheetPalette.textSecondary,
+                      ),
+                    ),
                     isDense: true,
                   ),
+                  // Filters stocks live on query text change.
                   onChanged: (value) => setState(() => _query = value),
                 ),
               ),
@@ -99,8 +113,10 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                         ),
                       )
                     : BlocBuilder<WatchlistCubit, WatchlistState>(
+                        // Tracks membership checkmarks across live Watchlist state.
                         builder: (context, state) {
                           final target = state.watchlists
+                              // Matches active target watchlist ID.
                               .where((w) => w.id == widget.watchlistId)
                               .toList();
                           final selectedSymbols = target.isEmpty
@@ -110,21 +126,24 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                           return ListView.separated(
                             controller: scrollController,
                             itemCount: filtered.length,
+                            // Draws subtle divider line inset under symbol labels.
                             separatorBuilder: (_, _) =>
                                 const Divider(indent: 16),
+                            // Builds each selectable stock tile with live quote.
                             itemBuilder: (context, index) {
                               final stock = filtered[index];
-                              final isAdded =
-                                  selectedSymbols.contains(stock.symbol);
+                              final isAdded = selectedSymbols.contains(
+                                stock.symbol,
+                              );
 
                               return ListTile(
                                 contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 18,
                                   vertical: 3,
                                 ),
-                                onTap: () => context
-                                    .read<WatchlistCubit>()
-                                    .toggleStock(
+                                // Toggles this symbol inside the target watchlist.
+                                onTap: () =>
+                                    context.read<WatchlistCubit>().toggleStock(
                                       widget.watchlistId,
                                       stock.symbol,
                                     ),
@@ -170,11 +189,12 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                                       showDayChange: false,
                                     ),
                                     const SizedBox(width: 12),
-                                    Icon(
+                                    AppIcon(
                                       isAdded
-                                          ? Icons.check_circle_rounded
-                                          : Icons.add_circle_outline_rounded,
-                                      size: 22,
+                                          ? HugeIcons
+                                                .strokeRoundedCheckmarkCircle02
+                                          : HugeIcons.strokeRoundedAddCircle,
+                                      size: 21,
                                       color: isAdded
                                           ? sheetPalette.gain
                                           : sheetPalette.textSecondary,

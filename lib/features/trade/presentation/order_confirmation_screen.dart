@@ -1,12 +1,15 @@
+import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/navigation/safe_navigation.dart';
+import '../../../core/widgets/app_icon.dart';
 import '../../../domain/portfolio/holding.dart';
 import '../../../domain/portfolio/order.dart';
 
+/// Displays celebratory confirmation and itemized receipt after an order executes.
 class OrderConfirmationScreen extends StatelessWidget {
   const OrderConfirmationScreen({
     super.key,
@@ -18,6 +21,7 @@ class OrderConfirmationScreen extends StatelessWidget {
   final Holding? updatedHolding;
 
   @override
+  // Renders animated confirmation check badge, summary, receipt table, and Done CTA.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = context.l10n;
@@ -49,10 +53,9 @@ class OrderConfirmationScreen extends StatelessWidget {
                           tween: Tween(begin: 0.7, end: 1.0),
                           duration: const Duration(milliseconds: 280),
                           curve: Curves.easeOutBack,
-                          builder: (context, scale, child) => Transform.scale(
-                            scale: scale,
-                            child: child,
-                          ),
+                          // Scales check badge smoothly with gentle spring.
+                          builder: (context, scale, child) =>
+                              Transform.scale(scale: scale, child: child),
                           child: Container(
                             width: 60,
                             height: 60,
@@ -60,10 +63,13 @@ class OrderConfirmationScreen extends StatelessWidget {
                               color: accent.withValues(alpha: 0.14),
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(
-                              Icons.check_rounded,
-                              size: 32,
-                              color: accent,
+                            child: Center(
+                              child: AppIcon(
+                                HugeIcons.strokeRoundedTick02,
+                                size: 30,
+                                color: accent,
+                                strokeWidth: 2.2,
+                              ),
                             ),
                           ),
                         ),
@@ -98,10 +104,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 28),
                       const Divider(),
-                      _ReceiptRow(
-                        label: l10n.receiptOrderId,
-                        value: order.id,
-                      ),
+                      _ReceiptRow(label: l10n.receiptOrderId, value: order.id),
                       const Divider(),
                       _ReceiptRow(
                         label: l10n.receiptSide,
@@ -162,7 +165,8 @@ class OrderConfirmationScreen extends StatelessWidget {
                 height: 50,
                 child: FilledButton(
                   key: const ValueKey('confirmation_done_button'),
-                  onPressed: () => SafeNav.pop(context),
+                  // Safely pops back to previous root screen without double-pop.
+                  onPressed: () => SafeNav.pop<void>(context),
                   child: Text(
                     l10n.doneButton,
                     style: AppTheme.tickerStyle(
@@ -182,6 +186,7 @@ class OrderConfirmationScreen extends StatelessWidget {
   }
 }
 
+/// Single hairline-delimited line item in the execution receipt.
 class _ReceiptRow extends StatelessWidget {
   const _ReceiptRow({
     required this.label,
@@ -196,6 +201,7 @@ class _ReceiptRow extends StatelessWidget {
   final bool emphasize;
 
   @override
+  // Renders receipt field label on the left and tabular monospace value right.
   Widget build(BuildContext context) {
     final palette = context.palette;
 
@@ -206,10 +212,7 @@ class _ReceiptRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(
-              fontSize: 13.5,
-              color: palette.textSecondary,
-            ),
+            style: TextStyle(fontSize: 13.5, color: palette.textSecondary),
           ),
           const SizedBox(width: 12),
           Flexible(

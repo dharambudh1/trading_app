@@ -62,12 +62,14 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
     onAccent: Color(0xFFFFFFFF),
   );
 
+  // Maps a numeric delta to gain, loss, or neutral secondary text color.
   Color pnlColor(int value) {
     if (value > 0) return gain;
     if (value < 0) return loss;
     return textSecondary;
   }
 
+  // Returns a copy of TradingPalette with overridden colors or motion flags.
   @override
   TradingPalette copyWith({
     Color? canvas,
@@ -101,8 +103,12 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
     );
   }
 
+  // Linearly interpolates palette colors during smooth theme transitions.
   @override
-  TradingPalette lerp(covariant ThemeExtension<TradingPalette>? other, double t) {
+  TradingPalette lerp(
+    covariant ThemeExtension<TradingPalette>? other,
+    double t,
+  ) {
     if (other is! TradingPalette) return this;
     return TradingPalette(
       canvas: Color.lerp(canvas, other.canvas, t)!,
@@ -123,6 +129,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
 }
 
 extension TradingThemeX on BuildContext {
+  // Returns the active TradingPalette extension or falls back to dark theme.
   TradingPalette get palette =>
       Theme.of(this).extension<TradingPalette>() ?? TradingPalette.dark;
 }
@@ -145,6 +152,7 @@ abstract final class AppTheme {
     FontFeature.tabularFigures(),
   ];
 
+  // Returns Playfair Display editorial style for screen titles and dialogs.
   static TextStyle displayStyle(
     BuildContext context, {
     double fontSize = 22,
@@ -163,6 +171,7 @@ abstract final class AppTheme {
     );
   }
 
+  // Returns Space Grotesk geometric style for ticker symbols, tabs, and buttons.
   static TextStyle tickerStyle(
     BuildContext context, {
     double fontSize = 15.5,
@@ -181,6 +190,7 @@ abstract final class AppTheme {
     );
   }
 
+  // Returns tracked uppercase JetBrains Mono style for section labels.
   static TextStyle eyebrowStyle(
     BuildContext context, {
     double fontSize = 11,
@@ -198,6 +208,7 @@ abstract final class AppTheme {
     );
   }
 
+  // Returns tabular JetBrains Mono style for timestamps, order IDs, and badges.
   static TextStyle monoStyle(
     BuildContext context, {
     double fontSize = 12,
@@ -216,6 +227,7 @@ abstract final class AppTheme {
     );
   }
 
+  // Returns tabular JetBrains Mono style for live prices and rupee metrics.
   static TextStyle numericStyle(
     BuildContext context, {
     double fontSize = 14,
@@ -232,30 +244,31 @@ abstract final class AppTheme {
     );
   }
 
+  // Builds dark ThemeData configured with the requested ticker preferences.
   static ThemeData dark({
     TickFlashStyle tickFlashStyle = TickFlashStyle.trailing,
     bool odometerEnabled = true,
-  }) =>
-      _build(
-        Brightness.dark,
-        TradingPalette.dark.copyWith(
-          tickFlashStyle: tickFlashStyle,
-          odometerEnabled: odometerEnabled,
-        ),
-      );
+  }) => _build(
+    Brightness.dark,
+    TradingPalette.dark.copyWith(
+      tickFlashStyle: tickFlashStyle,
+      odometerEnabled: odometerEnabled,
+    ),
+  );
 
+  // Builds light ThemeData configured with the requested ticker preferences.
   static ThemeData light({
     TickFlashStyle tickFlashStyle = TickFlashStyle.trailing,
     bool odometerEnabled = true,
-  }) =>
-      _build(
-        Brightness.light,
-        TradingPalette.light.copyWith(
-          tickFlashStyle: tickFlashStyle,
-          odometerEnabled: odometerEnabled,
-        ),
-      );
+  }) => _build(
+    Brightness.light,
+    TradingPalette.light.copyWith(
+      tickFlashStyle: tickFlashStyle,
+      odometerEnabled: odometerEnabled,
+    ),
+  );
 
+  // Assembles shared Material 3 theme rules, component shapes, and typography.
   static ThemeData _build(Brightness brightness, TradingPalette palette) {
     final base = ThemeData(
       useMaterial3: true,

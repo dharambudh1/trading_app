@@ -62,21 +62,37 @@ class Money extends Equatable implements Comparable<Money> {
     return parsed;
   }
 
+  // Returns true when monetary amount equals zero.
   bool get isZero => paise == 0;
+
+  // Returns true when monetary amount is strictly positive.
   bool get isPositive => paise > 0;
+
+  // Returns true when monetary amount is strictly negative.
   bool get isNegative => paise < 0;
 
+  // Returns the non-negative magnitude of this monetary value.
   Money abs() => paise < 0 ? Money.fromPaise(-paise) : this;
 
+  // Negates the monetary amount while preserving canonical zero.
   Money operator -() => paise == 0 ? Money.zero : Money.fromPaise(-paise);
 
+  // Returns the sum of this monetary value and other.
   Money operator +(Money other) => Money.fromPaise(paise + other.paise);
 
+  // Returns the difference between this monetary value and other.
   Money operator -(Money other) => Money.fromPaise(paise - other.paise);
 
+  // Returns true when this monetary value is less than other.
   bool operator <(Money other) => paise < other.paise;
+
+  // Returns true when this monetary value is less than or equal to other.
   bool operator <=(Money other) => paise <= other.paise;
+
+  // Returns true when this monetary value is greater than other.
   bool operator >(Money other) => paise > other.paise;
+
+  // Returns true when this monetary value is greater than or equal to other.
   bool operator >=(Money other) => paise >= other.paise;
 
   /// Multiplies by an integer [quantity], returning `null` if overflow occurs.
@@ -88,6 +104,7 @@ class Money extends Equatable implements Comparable<Money> {
     return Money.fromPaise(product.toInt());
   }
 
+  // Multiplies this monetary value by integer share quantity or throws on overflow.
   Money operator *(int quantity) {
     final result = tryMultiplyByQty(quantity);
     if (result == null) {
@@ -106,7 +123,8 @@ class Money extends Equatable implements Comparable<Money> {
     final negative = paise < 0;
     final absNumerator = BigInt.from(negative ? -paise : paise);
     final divBig = BigInt.from(divisor);
-    final rounded = ((absNumerator * BigInt.two) + divBig) ~/ (BigInt.two * divBig);
+    final rounded =
+        ((absNumerator * BigInt.two) + divBig) ~/ (BigInt.two * divBig);
     final result = negative ? -rounded.toInt() : rounded.toInt();
     return result == 0 ? Money.zero : Money.fromPaise(result);
   }
@@ -135,11 +153,7 @@ class Money extends Equatable implements Comparable<Money> {
 
   /// Formats [change] over [basis] as a 2-decimal percentage string using exact
   /// integer/BigInt arithmetic (never produces `-0.00%`).
-  static String formatPercent(
-    Money change,
-    Money basis, {
-    bool signed = true,
-  }) {
+  static String formatPercent(Money change, Money basis, {bool signed = true}) {
     if (basis.paise <= 0 || change.paise == 0) {
       return '0.00%';
     }
@@ -189,6 +203,7 @@ class Money extends Equatable implements Comparable<Money> {
     return '${negative ? '-' : ''}$whole.$frac';
   }
 
+  // Applies Indian digit grouping (e.g. 12,34,567) to whole rupee integer part.
   static String _formatIndianGrouping(int value) {
     final digits = value.toString();
     if (digits.length <= 3) return digits;
@@ -210,12 +225,15 @@ class Money extends Equatable implements Comparable<Money> {
     return buffer.toString();
   }
 
+  // Compares two Money instances chronologically by paisa value.
   @override
   int compareTo(Money other) => paise.compareTo(other.paise);
 
+  // Returns Equatable properties containing the underlying paisa value.
   @override
   List<Object?> get props => [paise];
 
+  // Formats Money using INR formatting for debugging and logs.
   @override
   String toString() => formatInr();
 }

@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
+import 'app_icon.dart';
 
+/// Descriptor for one option inside SlidingSegmentControl.
 class SegmentOption<T> {
   const SegmentOption({
     required this.value,
@@ -13,7 +15,7 @@ class SegmentOption<T> {
 
   final T value;
   final String label;
-  final IconData? icon;
+  final AppIconData? icon;
   final Color? activeColor;
   final Key? buttonKey;
 }
@@ -34,9 +36,11 @@ class SlidingSegmentControl<T> extends StatelessWidget {
   final double height;
 
   @override
+  // Builds an animated sliding thumb pill beneath evenly spaced option labels.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final selectedIdx = options
+        // Matches selectedValue against available options.
         .indexWhere((o) => o.value == selectedValue)
         .clamp(0, options.length - 1);
     final selectedOption = options[selectedIdx];
@@ -54,6 +58,7 @@ class SlidingSegmentControl<T> extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: LayoutBuilder(
+        // Computes fixed equal segment width from available parent constraints.
         builder: (context, constraints) {
           final itemWidth = constraints.maxWidth / options.length;
           return Stack(
@@ -88,18 +93,20 @@ class SlidingSegmentControl<T> extends StatelessWidget {
                       child: InkWell(
                         key: option.buttonKey,
                         borderRadius: BorderRadius.circular(9),
+                        // Emits the tapped segment value to the caller.
                         onTap: () => onChanged(option.value),
                         child: Center(
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (option.icon != null) ...[
-                                Icon(
-                                  option.icon,
-                                  size: 15,
+                                AppIcon(
+                                  option.icon!,
+                                  size: 14,
                                   color: option.value == selectedValue
                                       ? textActiveColor
                                       : palette.textSecondary,
+                                  strokeWidth: 1.8,
                                 ),
                                 const SizedBox(width: 6),
                               ],

@@ -20,6 +20,7 @@ class PnlText extends StatelessWidget {
   final FontWeight fontWeight;
   final bool showPercent;
 
+  // Builds formatted gain/loss text in INR and optional percentage.
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;

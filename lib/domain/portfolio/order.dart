@@ -29,18 +29,20 @@ class OrderRecord extends Equatable {
   final DateTime executedAt;
   final OrderStatus status;
 
+  // Serializes an executed order record to a JSON map for local persistence.
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'symbol': symbol,
-        'side': side.name,
-        'quantity': quantity,
-        'executionPricePaise': executionPrice.paise,
-        'orderValuePaise': orderValue.paise,
-        'balanceAfterPaise': balanceAfter.paise,
-        'executedAt': executedAt.toIso8601String(),
-        'status': status.name,
-      };
+    'id': id,
+    'symbol': symbol,
+    'side': side.name,
+    'quantity': quantity,
+    'executionPricePaise': executionPrice.paise,
+    'orderValuePaise': orderValue.paise,
+    'balanceAfterPaise': balanceAfter.paise,
+    'executedAt': executedAt.toIso8601String(),
+    'status': status.name,
+  };
 
+  // Parses a stored JSON map back into an OrderRecord object.
   factory OrderRecord.fromJson(Map<String, dynamic> json) {
     final sideName = json['side'] as String;
     return OrderRecord(
@@ -56,16 +58,17 @@ class OrderRecord extends Equatable {
     );
   }
 
+  // Returns Equatable value properties for OrderRecord comparison.
   @override
   List<Object?> get props => [
-        id,
-        symbol,
-        side,
-        quantity,
-        executionPrice,
-        orderValue,
-        balanceAfter,
-        executedAt,
-        status,
-      ];
+    id,
+    symbol,
+    side,
+    quantity,
+    executionPrice,
+    orderValue,
+    balanceAfter,
+    executedAt,
+    status,
+  ];
 }

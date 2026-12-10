@@ -1,9 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/stock_universe.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/empty_state_view.dart';
 import '../../../../core/widgets/preferences_sheet.dart';
 import '../../../../domain/market/market_feed.dart';
@@ -12,6 +14,8 @@ import '../cubit/holdings_state.dart';
 import 'widgets/holding_row.dart';
 import 'widgets/portfolio_summary_card.dart';
 
+/// Displays all held equities with live P&L, exact aggregate header,
+/// rank-diffed sorting, and tap-to-trade navigation.
 class HoldingsScreen extends StatelessWidget {
   const HoldingsScreen({
     super.key,
@@ -23,6 +27,7 @@ class HoldingsScreen extends StatelessWidget {
   final void Function(String symbol) onOpenTicket;
 
   @override
+  // Renders minimalist AppBar, summary header, sort bar, and live holdings list.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = context.l10n;
@@ -31,31 +36,25 @@ class HoldingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.holdingsTitle),
-        actions: [
-          TextButton(
-            onPressed: () => onOpenTicket(StockUniverse.symbols.first),
-            child: Text(l10n.tradeAction),
-          ),
-          const PreferencesButton(),
-        ],
+        actions: const [PreferencesButton()],
       ),
       body: BlocBuilder<HoldingsCubit, HoldingsState>(
+        // Displays empty state when 0 stocks held or the sorted portfolio view.
         builder: (context, state) {
           if (state.isEmpty) {
             return EmptyStateView(
-              icon: Icons.pie_chart_outline_rounded,
+              icon: HugeIcons.strokeRoundedPieChart,
               title: l10n.noHoldingsTitle,
               subtitle: l10n.noHoldingsSubtitle,
               actionLabel: l10n.buyStockCta,
+              // Opens Buy ticket for first stock when portfolio is empty.
               onAction: () => onOpenTicket(StockUniverse.symbols.first),
             );
           }
 
           return Column(
             children: [
-              PortfolioSummaryCard(
-                summaryListenable: cubit.summaryListenable,
-              ),
+              PortfolioSummaryCard(summaryListenable: cubit.summaryListenable),
               Container(
                 padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
                 decoration: BoxDecoration(
@@ -84,6 +83,7 @@ class HoldingsScreen extends StatelessWidget {
                                 label: field.localize(l10n),
                                 selected: state.sortBy == field,
                                 ascending: state.sortAscending,
+                                // Applies or flips sort field order cleanly.
                                 onTap: () => cubit.setSort(field),
                               ),
                               const SizedBox(width: 6),
@@ -101,6 +101,7 @@ class HoldingsScreen extends StatelessWidget {
                     bottom: AppTheme.floatingNavClearance,
                   ),
                   childrenDelegate: SliverChildBuilderDelegate(
+                    // Builds a keyed HoldingRow subscribed strictly to its stock.
                     (context, index) {
                       final symbol = state.orderedSymbols[index];
                       final holding = state.holdings[symbol]!;
@@ -108,10 +109,12 @@ class HoldingsScreen extends StatelessWidget {
                         key: ValueKey('holding_$symbol'),
                         holding: holding,
                         quoteListenable: marketFeed.watchSymbol(symbol),
+                        // Opens Buy/Sell ticket pre-filled for this holding.
                         onTap: () => onOpenTicket(symbol),
                       );
                     },
                     childCount: state.orderedSymbols.length,
+                    // Preserves element state smoothly across dynamic P&L reorders.
                     findChildIndexCallback: (key) {
                       if (key is ValueKey<String>) {
                         const prefix = 'holding_';
@@ -134,6 +137,7 @@ class HoldingsScreen extends StatelessWidget {
   }
 }
 
+/// Interactive sort chip displaying active sort direction cleanly.
 class _SortChip extends StatelessWidget {
   const _SortChip({
     required this.label,
@@ -148,6 +152,7 @@ class _SortChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  // Renders SpaceGrotesk label with HugeIcons directional sort arrow.
   Widget build(BuildContext context) {
     final palette = context.palette;
 
@@ -175,11 +180,11 @@ class _SortChip extends StatelessWidget {
             ),
             if (selected) ...[
               const SizedBox(width: 4),
-              Icon(
+              AppIcon(
                 ascending
-                    ? Icons.arrow_upward_rounded
-                    : Icons.arrow_downward_rounded,
-                size: 13,
+                    ? HugeIcons.strokeRoundedArrowUp01
+                    : HugeIcons.strokeRoundedArrowDown01,
+                size: 14,
                 color: palette.textPrimary,
               ),
             ],

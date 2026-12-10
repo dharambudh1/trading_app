@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
@@ -6,6 +9,7 @@ import '../../../core/constants/stock_universe.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/navigation/safe_navigation.dart';
 import '../../../core/widgets/app_bottom_sheet_surface.dart';
+import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/odometer_text.dart';
 import '../../../core/widgets/price_flash_badge.dart';
 import '../../../core/widgets/sliding_segment_control.dart';
@@ -19,6 +23,7 @@ import '../cubit/order_ticket_cubit.dart';
 import '../cubit/order_ticket_state.dart';
 import 'order_confirmation_screen.dart';
 
+/// Market buy/sell ticket screen wired cleanly to live LTP and portfolio state.
 class BuySellTicketScreen extends StatelessWidget {
   const BuySellTicketScreen({
     super.key,
@@ -34,8 +39,10 @@ class BuySellTicketScreen extends StatelessWidget {
   final PortfolioRepository portfolioRepository;
 
   @override
+  // Wraps the interactive ticket form in a scoped OrderTicketCubit.
   Widget build(BuildContext context) {
     return BlocProvider(
+      // Instantiates the ticket cubit pre-filled with [initialSymbol] and side.
       create: (_) => OrderTicketCubit(
         portfolioRepository: portfolioRepository,
         initialSymbol: initialSymbol,
@@ -49,6 +56,7 @@ class BuySellTicketScreen extends StatelessWidget {
   }
 }
 
+/// Stateful form content owning quantity TextEditingController and stock picker.
 class _BuySellTicketView extends StatefulWidget {
   const _BuySellTicketView({
     required this.marketFeed,
@@ -59,6 +67,7 @@ class _BuySellTicketView extends StatefulWidget {
   final PortfolioRepository portfolioRepository;
 
   @override
+  // Creates mutable state managing quantity text controller and submission.
   State<_BuySellTicketView> createState() => _BuySellTicketViewState();
 }
 
@@ -66,11 +75,13 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
   final TextEditingController _qtyController = TextEditingController();
 
   @override
+  // Disposes quantity controller safely on ticket close.
   void dispose() {
     _qtyController.dispose();
     super.dispose();
   }
 
+  // Syncs quick-qty pills into both text controller cursor and cubit state.
   void _applyQuantityText(String text) {
     _qtyController.value = TextEditingValue(
       text: text,
@@ -79,15 +90,18 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
     context.read<OrderTicketCubit>().setRawQuantity(text);
   }
 
+  // Adds [delta] shares to the current valid quantity input.
   void _incrementQuantity(int delta) {
     final current = int.tryParse(_qtyController.text.trim()) ?? 0;
     final next = (current < 0 ? 0 : current) + delta;
     _applyQuantityText('$next');
   }
 
+  // Opens modal stock selector so user can switch between all 10 NSE stocks.
   Future<void> _pickStock(BuildContext context, String currentSymbol) async {
     final chosen = await SafeNav.showSheet<String>(
       context: context,
+      // Renders themed list of all 10 stocks with live prices.
       builder: (ctx) {
         final sheetPalette = ctx.palette;
         final sheetL10n = ctx.l10n;
@@ -117,7 +131,9 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: StockUniverse.all.length,
+                    // Renders divider inset beneath stock names.
                     separatorBuilder: (_, _) => const Divider(indent: 18),
+                    // Builds a selectable stock row inside the picker sheet.
                     itemBuilder: (ctx, index) {
                       final stock = StockUniverse.all[index];
                       final selected = stock.symbol == currentSymbol;
@@ -126,14 +142,16 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                           horizontal: 18,
                           vertical: 2,
                         ),
+                        // Selects [stock.symbol] and closes picker cleanly.
                         onTap: () => SafeNav.pop(ctx, stock.symbol),
                         title: Text(
                           stock.symbol,
                           style: AppTheme.tickerStyle(
                             ctx,
                             fontSize: 15,
-                            fontWeight:
-                                selected ? FontWeight.w700 : FontWeight.w600,
+                            fontWeight: selected
+                                ? FontWeight.w700
+                                : FontWeight.w600,
                           ),
                         ),
                         subtitle: Text(
@@ -144,8 +162,9 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                           ),
                         ),
                         trailing: PriceFlashBadge(
-                          quoteListenable:
-                              widget.marketFeed.watchSymbol(stock.symbol),
+                          quoteListenable: widget.marketFeed.watchSymbol(
+                            stock.symbol,
+                          ),
                           priceFontSize: 14,
                           showDayChange: false,
                         ),
@@ -165,9 +184,9 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
     }
   }
 
+  // Executes atomic order submission or marks invalid submit attempted cleanly.
   Future<void> _submitOrder(
     BuildContext context,
-    OrderTicketState state,
     OrderValidationResult validation,
   ) async {
     final cubit = context.read<OrderTicketCubit>();
@@ -182,24 +201,26 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
     if (result.isSuccess && result.order != null && result.snapshot != null) {
       final snapshot = result.snapshot!;
       final order = result.order!;
-      await SafeNav.pushReplacement(
+      await SafeNav.pushReplacement<void, void>(
         context,
-        MaterialPageRoute<void>(
-          builder: (_) => OrderConfirmationScreen(
-            order: order,
-            updatedHolding: snapshot.holdingFor(order.symbol),
-          ),
+        // Constructs celebratory confirmation receipt screen.
+        (_) => OrderConfirmationScreen(
+          order: order,
+          updatedHolding: snapshot.holdingFor(order.symbol),
         ),
+        verticalReveal: true,
       );
     }
   }
 
   @override
+  // Renders live stock header, Buy/Sell switch, qty input, and live breakdown.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = context.l10n;
 
     return BlocBuilder<OrderTicketCubit, OrderTicketState>(
+      // Rebuilds ticket UI whenever symbol, side, qty, or submission changes.
       builder: (context, state) {
         final stock = StockUniverse.require(state.symbol);
         final isBuy = state.side == OrderSide.buy;
@@ -208,20 +229,22 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
 
         return Scaffold(
           appBar: AppBar(
+            leading: const AppBackButton(),
             title: Text(l10n.marketOrderTicketTitle),
           ),
           body: SafeArea(
             child: ValueListenableBuilder<PortfolioSnapshot>(
               valueListenable: widget.portfolioRepository.snapshotListenable,
+              // Reflects latest wallet balance and shares owned cleanly.
               builder: (context, portfolio, _) {
                 final holding = portfolio.holdingFor(state.symbol);
                 final heldQty = holding?.quantity ?? 0;
 
                 return Column(
                   children: [
-                    // Flat stock header with live price
                     InkWell(
-                      onTap: () => _pickStock(context, state.symbol),
+                      // Launches 10-stock switcher modal bottom sheet.
+                      onTap: () => unawaited(_pickStock(context, state.symbol)),
                       child: Container(
                         padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
                         decoration: BoxDecoration(
@@ -248,10 +271,10 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                           letterSpacing: -0.5,
                                         ),
                                       ),
-                                      const SizedBox(width: 4),
-                                      Icon(
-                                        Icons.keyboard_arrow_down_rounded,
-                                        size: 21,
+                                      const SizedBox(width: 6),
+                                      AppIcon(
+                                        HugeIcons.strokeRoundedArrowDown01,
+                                        size: 18,
                                         color: palette.textSecondary,
                                       ),
                                     ],
@@ -271,15 +294,15 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                             ),
                             const SizedBox(width: 12),
                             PriceFlashBadge(
-                              quoteListenable:
-                                  widget.marketFeed.watchSymbol(state.symbol),
+                              quoteListenable: widget.marketFeed.watchSymbol(
+                                state.symbol,
+                              ),
                               priceFontSize: 19,
                             ),
                           ],
                         ),
                       ),
                     ),
-
                     Expanded(
                       child: ListView(
                         padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
@@ -287,6 +310,7 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                           SlidingSegmentControl<OrderSide>(
                             selectedValue: state.side,
                             height: 44,
+                            // Toggles Buy vs Sell order side in OrderTicketCubit.
                             onChanged: (side) =>
                                 context.read<OrderTicketCubit>().setSide(side),
                             options: [
@@ -305,7 +329,6 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                             ],
                           ),
                           const SizedBox(height: 22),
-
                           Text(
                             l10n.quantityMarketOrderLabel,
                             style: AppTheme.eyebrowStyle(context, fontSize: 11),
@@ -339,19 +362,22 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                 fontSize: 10.5,
                               ),
                             ),
+                            // Synchronizes live typed shares with ticket state.
                             onChanged: (value) => context
                                 .read<OrderTicketCubit>()
                                 .setRawQuantity(value),
                           ),
                           const SizedBox(height: 12),
-
                           ValueListenableBuilder<StockQuote>(
-                            valueListenable:
-                                widget.marketFeed.watchSymbol(state.symbol),
+                            valueListenable: widget.marketFeed.watchSymbol(
+                              state.symbol,
+                            ),
+                            // Computes max affordable/held quick-select quantity.
                             builder: (context, quote, _) {
                               final maxQty = isBuy
-                                  ? portfolio.walletBalance
-                                      .maxWholeUnitsAt(quote.lastPrice)
+                                  ? portfolio.walletBalance.maxWholeUnitsAt(
+                                      quote.lastPrice,
+                                    )
                                   : heldQty;
 
                               return Wrap(
@@ -360,18 +386,22 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                 children: [
                                   _QuickQtyPill(
                                     label: '+1',
+                                    // Increments quantity by 1 share.
                                     onTap: () => _incrementQuantity(1),
                                   ),
                                   _QuickQtyPill(
                                     label: '+5',
+                                    // Increments quantity by 5 shares.
                                     onTap: () => _incrementQuantity(5),
                                   ),
                                   _QuickQtyPill(
                                     label: '+10',
+                                    // Increments quantity by 10 shares.
                                     onTap: () => _incrementQuantity(10),
                                   ),
                                   _QuickQtyPill(
                                     label: l10n.maxQtyChip(maxQty),
+                                    // Fills the maximum affordable/held quantity.
                                     onTap: maxQty > 0
                                         ? () => _applyQuantityText('$maxQty')
                                         : null,
@@ -379,6 +409,7 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                   if (state.rawQuantity.isNotEmpty)
                                     _QuickQtyPill(
                                       label: l10n.clearButton,
+                                      // Clears the quantity input box.
                                       onTap: () => _applyQuantityText(''),
                                     ),
                                 ],
@@ -386,11 +417,11 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                             },
                           ),
                           const SizedBox(height: 24),
-
-                          // Clean editorial key-value breakdown without nested cards
                           ValueListenableBuilder<StockQuote>(
-                            valueListenable:
-                                widget.marketFeed.watchSymbol(state.symbol),
+                            valueListenable: widget.marketFeed.watchSymbol(
+                              state.symbol,
+                            ),
+                            // Computes live order total & inline validation per tick.
                             builder: (context, quote, _) {
                               final validation = OrderValidator.validate(
                                 symbol: state.symbol,
@@ -401,7 +432,8 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                 heldQuantity: heldQty,
                               );
 
-                              final displayFailure = state.submitFailure ??
+                              final displayFailure =
+                                  state.submitFailure ??
                                   ((state.rawQuantity.isNotEmpty ||
                                           state.hasAttemptedSubmit)
                                       ? validation.failure
@@ -451,9 +483,11 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Padding(
-                                          padding: const EdgeInsets.only(top: 1),
-                                          child: Icon(
-                                            Icons.error_outline_rounded,
+                                          padding: const EdgeInsets.only(
+                                            top: 1,
+                                          ),
+                                          child: AppIcon(
+                                            HugeIcons.strokeRoundedAlertCircle,
                                             size: 16,
                                             color: palette.loss,
                                           ),
@@ -479,10 +513,11 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                         ],
                       ),
                     ),
-
                     ValueListenableBuilder<StockQuote>(
-                      valueListenable:
-                          widget.marketFeed.watchSymbol(state.symbol),
+                      valueListenable: widget.marketFeed.watchSymbol(
+                        state.symbol,
+                      ),
+                      // Keeps submit CTA & projected label aligned with live LTP.
                       builder: (context, quote, _) {
                         final validation = OrderValidator.validate(
                           symbol: state.symbol,
@@ -492,7 +527,8 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                           walletBalance: portfolio.walletBalance,
                           heldQuantity: heldQty,
                         );
-                        final allowPress = !state.isSubmitting &&
+                        final allowPress =
+                            !state.isSubmitting &&
                             (validation.isValid ||
                                 state.rawQuantity.trim().isEmpty);
 
@@ -518,9 +554,11 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                 disabledForegroundColor: palette.textSecondary,
                                 shape: const StadiumBorder(),
                               ),
+                              // Validates and submits order atomically at LTP.
                               onPressed: allowPress
-                                  ? () =>
-                                      _submitOrder(context, state, validation)
+                                  ? () => unawaited(
+                                      _submitOrder(context, validation),
+                                    )
                                   : null,
                               child: state.isSubmitting
                                   ? const SizedBox(
@@ -571,16 +609,15 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
   }
 }
 
+/// Interactive pill chip offering quick share quantity increments.
 class _QuickQtyPill extends StatelessWidget {
-  const _QuickQtyPill({
-    required this.label,
-    required this.onTap,
-  });
+  const _QuickQtyPill({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback? onTap;
 
   @override
+  // Renders rounded fill pill using JetBrainsMono numerical labels.
   Widget build(BuildContext context) {
     final palette = context.palette;
 
@@ -607,6 +644,7 @@ class _QuickQtyPill extends StatelessWidget {
   }
 }
 
+/// Two-column breakdown row displaying label and rolling numeric value.
 class _KeyValueLine extends StatelessWidget {
   const _KeyValueLine({
     required this.label,
@@ -619,6 +657,7 @@ class _KeyValueLine extends StatelessWidget {
   final bool emphasize;
 
   @override
+  // Builds balanced row pairing descriptive label and rolling Odometer value.
   Widget build(BuildContext context) {
     final palette = context.palette;
 

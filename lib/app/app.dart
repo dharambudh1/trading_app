@@ -30,11 +30,13 @@ class TradingApp extends StatefulWidget {
   final PortfolioRepository portfolioRepository;
   final bool ownsDependencies;
 
+  // Creates the mutable state object for TradingApp.
   @override
   State<TradingApp> createState() => _TradingAppState();
 }
 
 class _TradingAppState extends State<TradingApp> {
+  // Disposes owned repositories and market feed when leaving the tree.
   @override
   void dispose() {
     if (widget.ownsDependencies) {
@@ -44,19 +46,21 @@ class _TradingAppState extends State<TradingApp> {
     super.dispose();
   }
 
+  // Builds root BLoC providers and theme/locale-aware MaterialApp.
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
+          // Creates the user preferences cubit backed by key-value storage.
           create: (_) => PreferencesCubit(store: widget.store),
         ),
         BlocProvider(
-          create: (_) => WatchlistCubit(
-            repository: widget.watchlistRepository,
-          ),
+          // Creates the watchlist cubit backed by local watchlist storage.
+          create: (_) => WatchlistCubit(repository: widget.watchlistRepository),
         ),
         BlocProvider(
+          // Creates the holdings cubit combining portfolio store and live feed.
           create: (_) => HoldingsCubit(
             portfolioRepository: widget.portfolioRepository,
             marketFeed: widget.marketFeed,
@@ -64,8 +68,10 @@ class _TradingAppState extends State<TradingApp> {
         ),
       ],
       child: BlocBuilder<PreferencesCubit, PreferencesState>(
+        // Rebuilds MaterialApp whenever theme, locale, or ticker settings change.
         builder: (context, prefs) {
           return MaterialApp(
+            // Resolves the localized app title at runtime.
             onGenerateTitle: (ctx) => ctx.l10n.appTitle,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(

@@ -26,6 +26,7 @@ class OdometerText extends StatefulWidget {
   final bool enabled;
   final Duration duration;
 
+  // Creates the rolling reel state for OdometerText.
   @override
   State<OdometerText> createState() => _OdometerTextState();
 }
@@ -39,15 +40,20 @@ class _OdometerTextState extends State<OdometerText>
   late String _toText;
   late bool _rollUp;
 
+  // Initializes the single shared AnimationController and starting text snapshots.
   @override
   void initState() {
     super.initState();
-    _rollController = AnimationController(vsync: this, duration: widget.duration);
+    _rollController = AnimationController(
+      vsync: this,
+      duration: widget.duration,
+    );
     _fromText = widget.text;
     _toText = widget.text;
     _rollUp = widget.rollUp;
   }
 
+  // Re-targets active rolls mid-flight or resets immediately when rolling is disabled.
   @override
   void didUpdateWidget(covariant OdometerText oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -78,18 +84,21 @@ class _OdometerTextState extends State<OdometerText>
     }
   }
 
+  // Releases the roll AnimationController.
   @override
   void dispose() {
     _rollController.dispose();
     super.dispose();
   }
 
+  // Returns true when a single character string is an ASCII decimal digit.
   bool _isDigit(String ch) {
     if (ch.length != 1) return false;
     final code = ch.codeUnitAt(0);
     return code >= 48 && code <= 57;
   }
 
+  // Selects base or trailing highlight style for the character at the given index.
   TextStyle _styleForIndex(int index) {
     final hl = widget.highlightedStyle;
     final start = widget.highlightStartIndex;
@@ -99,6 +108,7 @@ class _OdometerTextState extends State<OdometerText>
     return widget.style;
   }
 
+  // Renders static single or trailing-highlighted rich text without reel translation.
   Widget _buildPlainRichText(String value) {
     final hl = widget.highlightedStyle;
     final start = widget.highlightStartIndex;
@@ -121,6 +131,7 @@ class _OdometerTextState extends State<OdometerText>
     );
   }
 
+  // Renders either static text or synchronized vertical digit-reel slots.
   @override
   Widget build(BuildContext context) {
     if (!widget.enabled) {
@@ -129,6 +140,7 @@ class _OdometerTextState extends State<OdometerText>
 
     return AnimatedBuilder(
       animation: _rollController,
+      // Updates rolling digit offsets frame-by-frame while preserving full-string semantics.
       builder: (context, _) {
         final isRolling = _rollController.isAnimating && _fromText != _toText;
         if (!isRolling) {
@@ -148,7 +160,8 @@ class _OdometerTextState extends State<OdometerText>
                   for (var i = 0; i < _toText.length; i++)
                     _buildCharSlot(
                       char: _toText[i],
-                      fromChar: (i + lengthOffset >= 0 &&
+                      fromChar:
+                          (i + lengthOffset >= 0 &&
                               i + lengthOffset < _fromText.length)
                           ? _fromText[i + lengthOffset]
                           : null,
@@ -181,6 +194,7 @@ class _OdometerTextState extends State<OdometerText>
     );
   }
 
+  // Renders one clipped character slot sliding vertically between old and new digits.
   Widget _buildCharSlot({
     required String char,
     required String? fromChar,
@@ -218,12 +232,7 @@ class _OdometerTextState extends State<OdometerText>
             translation: incomingOffset,
             child: Opacity(
               opacity: incomingOpacity,
-              child: Text(
-                char,
-                style: style,
-                maxLines: 1,
-                softWrap: false,
-              ),
+              child: Text(char, style: style, maxLines: 1, softWrap: false),
             ),
           ),
         ],

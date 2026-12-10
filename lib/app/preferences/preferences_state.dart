@@ -8,8 +8,10 @@ enum AppLanguage {
   const AppLanguage(this.code);
   final String code;
 
+  // Returns the Flutter Locale corresponding to this language option.
   Locale get locale => Locale(code);
 
+  // Resolves an AppLanguage from its persisted string code.
   static AppLanguage fromCode(String? code) {
     for (final lang in AppLanguage.values) {
       if (lang.code == code) return lang;
@@ -28,6 +30,7 @@ enum TickFlashStyle {
   const TickFlashStyle(this.code);
   final String code;
 
+  // Resolves a TickFlashStyle from its persisted string code.
   static TickFlashStyle fromCode(String? code) {
     for (final style in TickFlashStyle.values) {
       if (style.code == code) return style;
@@ -49,8 +52,10 @@ class PreferencesState extends Equatable {
   final TickFlashStyle tickFlashStyle;
   final bool odometerEnabled;
 
+  // Convenience getter exposing the active Locale.
   Locale get locale => language.locale;
 
+  // Returns a copy of PreferencesState with the provided fields updated.
   PreferencesState copyWith({
     ThemeMode? themeMode,
     AppLanguage? language,
@@ -65,11 +70,12 @@ class PreferencesState extends Equatable {
     );
   }
 
+  // Returns Equatable value properties for state comparison.
   @override
   List<Object?> get props => [
-        themeMode,
-        language,
-        tickFlashStyle,
-        odometerEnabled,
-      ];
+    themeMode,
+    language,
+    tickFlashStyle,
+    odometerEnabled,
+  ];
 }

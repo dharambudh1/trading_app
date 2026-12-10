@@ -16,25 +16,25 @@ class HoldingsCubit extends Cubit<HoldingsState> {
   HoldingsCubit({
     required PortfolioRepository portfolioRepository,
     required MarketFeed marketFeed,
-  })  : _portfolioRepository = portfolioRepository,
-        _marketFeed = marketFeed,
-        _summaryNotifier = ValueNotifier<PortfolioSummary>(
-          _computeSummary(
-            portfolioRepository.currentSnapshot.holdings,
-            marketFeed,
-          ),
-        ),
-        super(
-          HoldingsState(
-            holdings: portfolioRepository.currentSnapshot.holdings,
-            orderedSymbols: _sortSymbols(
-              portfolioRepository.currentSnapshot.holdings,
-              marketFeed,
-              HoldingSortField.pnl,
-              false,
-            ),
-          ),
-        ) {
+  }) : _portfolioRepository = portfolioRepository,
+       _marketFeed = marketFeed,
+       _summaryNotifier = ValueNotifier<PortfolioSummary>(
+         _computeSummary(
+           portfolioRepository.currentSnapshot.holdings,
+           marketFeed,
+         ),
+       ),
+       super(
+         HoldingsState(
+           holdings: portfolioRepository.currentSnapshot.holdings,
+           orderedSymbols: _sortSymbols(
+             portfolioRepository.currentSnapshot.holdings,
+             marketFeed,
+             HoldingSortField.pnl,
+             false,
+           ),
+         ),
+       ) {
     _portfolioRepository.snapshotListenable.addListener(_onPortfolioChanged);
     _tickSub = _marketFeed.ticks.listen(_onMarketTick);
   }
@@ -44,8 +44,10 @@ class HoldingsCubit extends Cubit<HoldingsState> {
   final ValueNotifier<PortfolioSummary> _summaryNotifier;
   late final StreamSubscription<StockQuote> _tickSub;
 
+  // Exposes live aggregate portfolio totals without rebuilding individual rows.
   ValueListenable<PortfolioSummary> get summaryListenable => _summaryNotifier;
 
+  // Updates active sort field or toggles ascending direction when re-tapped.
   void setSort(HoldingSortField field) {
     if (isClosed) return;
     final bool nextAscending;
@@ -72,6 +74,7 @@ class HoldingsCubit extends Cubit<HoldingsState> {
     );
   }
 
+  // Recomputes portfolio summary and re-sorts holdings after trades or resets.
   void _onPortfolioChanged() {
     if (isClosed) return;
     final holdings = _portfolioRepository.currentSnapshot.holdings;
@@ -84,14 +87,10 @@ class HoldingsCubit extends Cubit<HoldingsState> {
       state.sortAscending,
     );
 
-    emit(
-      state.copyWith(
-        holdings: holdings,
-        orderedSymbols: sorted,
-      ),
-    );
+    emit(state.copyWith(holdings: holdings, orderedSymbols: sorted));
   }
 
+  // Updates top summary on held-stock ticks and re-sorts only when rank changes.
   void _onMarketTick(StockQuote tick) {
     if (isClosed) return;
     final holdings = _portfolioRepository.currentSnapshot.holdings;
@@ -118,6 +117,7 @@ class HoldingsCubit extends Cubit<HoldingsState> {
     }
   }
 
+  // Aggregates total invested cost, current market value, and net P&L across holdings.
   static PortfolioSummary _computeSummary(
     Map<String, Holding> holdings,
     MarketFeed feed,
@@ -141,6 +141,7 @@ class HoldingsCubit extends Cubit<HoldingsState> {
     );
   }
 
+  // Sorts holding symbols by P&L, current value, or name with deterministic tie-breaking.
   static List<String> _sortSymbols(
     Map<String, Holding> holdings,
     MarketFeed feed,
@@ -148,6 +149,7 @@ class HoldingsCubit extends Cubit<HoldingsState> {
     bool ascending,
   ) {
     final list = holdings.values.toList();
+    // Compares two holdings using the selected metric and symbol tie-breaker.
     list.sort((a, b) {
       int cmp;
       switch (sortBy) {
@@ -175,6 +177,7 @@ class HoldingsCubit extends Cubit<HoldingsState> {
     return [for (final h in list) h.symbol];
   }
 
+  // Unregisters listeners, cancels feed subscription, and closes summary notifier.
   @override
   Future<void> close() async {
     _portfolioRepository.snapshotListenable.removeListener(_onPortfolioChanged);

@@ -21,6 +21,7 @@ class HoldingRow extends StatelessWidget {
   final ValueListenable<StockQuote> quoteListenable;
   final VoidCallback onTap;
 
+  // Builds a hairline-separated holding row whose live quote subtree updates alone.
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -69,6 +70,7 @@ class HoldingRow extends StatelessWidget {
                 const SizedBox(width: 12),
                 ValueListenableBuilder<StockQuote>(
                   valueListenable: quoteListenable,
+                  // Updates only value, LTP, and P&L metrics on this symbol's price ticks.
                   builder: (context, quote, _) {
                     final ltp = quote.lastPrice;
                     final currentValue = holding.currentValue(ltp);

@@ -11,13 +11,11 @@ import '../../cubit/holdings_state.dart';
 /// Editorial portfolio summary displaying live current value with odometer roll,
 /// total P&L, and invested capital without boxed gradient clutter.
 class PortfolioSummaryCard extends StatefulWidget {
-  const PortfolioSummaryCard({
-    super.key,
-    required this.summaryListenable,
-  });
+  const PortfolioSummaryCard({super.key, required this.summaryListenable});
 
   final ValueListenable<PortfolioSummary> summaryListenable;
 
+  // Creates stateful odometer-direction tracking state for PortfolioSummaryCard.
   @override
   State<PortfolioSummaryCard> createState() => _PortfolioSummaryCardState();
 }
@@ -26,12 +24,14 @@ class _PortfolioSummaryCardState extends State<PortfolioSummaryCard> {
   late Money _lastValue;
   bool _rollingUp = true;
 
+  // Initializes the baseline value used to determine odometer roll direction.
   @override
   void initState() {
     super.initState();
     _lastValue = widget.summaryListenable.value.totalCurrentValue;
   }
 
+  // Builds the summary card reacting exclusively to summaryListenable ticks.
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -40,6 +40,7 @@ class _PortfolioSummaryCardState extends State<PortfolioSummaryCard> {
     return RepaintBoundary(
       child: ValueListenableBuilder<PortfolioSummary>(
         valueListenable: widget.summaryListenable,
+        // Recomputes roll direction and updates aggregate portfolio KPIs.
         builder: (context, summary, _) {
           if (summary.totalCurrentValue != _lastValue) {
             _rollingUp = summary.totalCurrentValue >= _lastValue;

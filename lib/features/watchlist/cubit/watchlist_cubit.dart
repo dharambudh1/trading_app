@@ -10,33 +10,29 @@ import 'watchlist_state.dart';
 enum WatchlistNameCode { empty, tooLong, duplicate, saveFailed }
 
 class WatchlistNameFailure extends Equatable {
-  const WatchlistNameFailure(
-    this.code, {
-    this.name,
-    this.maxLength,
-  });
+  const WatchlistNameFailure(this.code, {this.name, this.maxLength});
 
   final WatchlistNameCode code;
   final String? name;
   final int? maxLength;
 
+  // Returns Equatable properties for name failure comparison.
   @override
   List<Object?> get props => [code, name, maxLength];
 }
 
 class WatchlistCubit extends Cubit<WatchlistState> {
-  WatchlistCubit({
-    required WatchlistRepository repository,
-    Uuid? uuid,
-  })  : _repository = repository,
-        _uuid = uuid ?? const Uuid(),
-        super(_loadInitial(repository));
+  WatchlistCubit({required WatchlistRepository repository, Uuid? uuid})
+    : _repository = repository,
+      _uuid = uuid ?? const Uuid(),
+      super(_loadInitial(repository));
 
   static const int maxNameLength = 28;
 
   final WatchlistRepository _repository;
   final Uuid _uuid;
 
+  // Loads saved watchlists synchronously when WatchlistCubit initializes.
   static WatchlistState _loadInitial(WatchlistRepository repository) {
     final loaded = repository.load();
     return WatchlistState(
@@ -45,12 +41,14 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     );
   }
 
+  // Switches active watchlist tab, exits edit mode, and persists selection.
   void selectWatchlist(String id) {
     if (isClosed) return;
     if (state.activeWatchlistId == id) return;
     if (!state.watchlists.any((w) => w.id == id)) return;
 
     final next = state.copyWith(
+      // Captures the new active watchlist identifier cleanly.
       activeWatchlistId: () => id,
       isEditMode: false,
     );
@@ -58,11 +56,13 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     _persist(next);
   }
 
+  // Toggles reorder/remove edit mode for the active watchlist.
   void toggleEditMode() {
     if (isClosed) return;
     emit(state.copyWith(isEditMode: !state.isEditMode));
   }
 
+  // Validates a watchlist name for emptiness, max length, and duplicate names.
   WatchlistNameFailure? validateName(String rawName, {String? excludingId}) {
     final trimmed = rawName.trim();
     if (trimmed.isEmpty) {
@@ -75,14 +75,12 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       );
     }
     final normalized = trimmed.toLowerCase();
+    // Checks case-insensitively whether another watchlist already uses this name.
     final duplicate = state.watchlists.any(
       (w) => w.id != excludingId && w.name.trim().toLowerCase() == normalized,
     );
     if (duplicate) {
-      return WatchlistNameFailure(
-        WatchlistNameCode.duplicate,
-        name: trimmed,
-      );
+      return WatchlistNameFailure(WatchlistNameCode.duplicate, name: trimmed);
     }
     return null;
   }
@@ -144,6 +142,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     return null;
   }
 
+  // Deletes a watchlist by ID and selects the nearest remaining list if active.
   Future<void> deleteWatchlist(String id) async {
     if (isClosed) return;
     final index = state.watchlists.indexWhere((w) => w.id == id);
@@ -155,8 +154,9 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       if (updated.isEmpty) {
         nextActive = null;
       } else {
-        final fallbackIndex =
-            index < updated.length ? index : updated.length - 1;
+        final fallbackIndex = index < updated.length
+            ? index
+            : updated.length - 1;
         nextActive = updated[fallbackIndex].id;
       }
     }
@@ -170,6 +170,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     await _persist(next);
   }
 
+  // Appends a stock symbol to the target watchlist if not already present.
   Future<void> addStock(String watchlistId, String symbol) async {
     if (isClosed || !StockUniverse.contains(symbol)) return;
     final updated = [
@@ -184,12 +185,14 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     await _persist(next);
   }
 
+  // Removes a stock symbol from the target watchlist and persists the change.
   Future<void> removeStock(String watchlistId, String symbol) async {
     if (isClosed) return;
     final updated = [
       for (final w in state.watchlists)
         if (w.id == watchlistId)
           w.copyWith(
+            // Keeps every symbol except the one being removed.
             symbols: w.symbols.where((s) => s != symbol).toList(),
           )
         else
@@ -200,6 +203,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     await _persist(next);
   }
 
+  // Finds a watchlist by ID in current state, or returns null when absent.
   Watchlist? _findWatchlist(String id) {
     for (final w in state.watchlists) {
       if (w.id == id) return w;
@@ -207,6 +211,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     return null;
   }
 
+  // Adds or removes symbol depending on whether it already belongs to the list.
   Future<void> toggleStock(String watchlistId, String symbol) async {
     final target = _findWatchlist(watchlistId);
     if (target == null) return;
@@ -217,6 +222,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     }
   }
 
+  // Reorders a stock within the given watchlist and saves the updated order.
   Future<void> reorderStock(
     String watchlistId,
     int oldIndex,
@@ -243,6 +249,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     await _persist(next);
   }
 
+  // Persists the given state snapshot to storage, returning false on failure.
   Future<bool> _persist(WatchlistState target) async {
     try {
       await _repository.save(

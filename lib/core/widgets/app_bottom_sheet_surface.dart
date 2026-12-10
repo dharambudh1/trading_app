@@ -14,6 +14,7 @@ class AppBottomSheetSurface extends StatelessWidget {
   final Widget child;
   final bool showDragHandle;
 
+  // Builds a themed bottom sheet container with optional drag handle.
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;

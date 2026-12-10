@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/stock_universe.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/price_flash_badge.dart';
 import '../../../../domain/market/stock_quote.dart';
 
@@ -28,6 +30,7 @@ class WatchlistStockRow extends StatelessWidget {
   final VoidCallback onRemove;
 
   @override
+  // Renders drag grip, stock identity, live Odometer/Flash price, and edit button.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = context.l10n;
@@ -49,14 +52,15 @@ class WatchlistStockRow extends StatelessWidget {
               ReorderableDragStartListener(
                 index: reorderIndex,
                 child: Padding(
+                  key: ValueKey('drag_handle_$symbol'),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
                     vertical: 6,
                   ),
-                  child: Icon(
-                    Icons.drag_indicator_rounded,
+                  child: AppIcon(
+                    HugeIcons.strokeRoundedDragDropVertical,
                     size: 18,
-                    color: palette.textSecondary.withValues(alpha: 0.45),
+                    color: palette.textSecondary.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -108,8 +112,8 @@ class WatchlistStockRow extends StatelessWidget {
                 const SizedBox(width: 4),
                 IconButton(
                   tooltip: l10n.removeStockTooltip(symbol),
-                  icon: Icon(
-                    Icons.remove_circle_outline_rounded,
+                  icon: AppIcon(
+                    HugeIcons.strokeRoundedRemoveCircle,
                     color: palette.loss,
                     size: 20,
                   ),

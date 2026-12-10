@@ -35,6 +35,7 @@ class OrderValidationFailure extends Equatable {
   final int? held;
   final int? entered;
 
+  // Returns Equatable properties for OrderValidationFailure equality.
   @override
   List<Object?> get props => [code, symbol, needed, available, held, entered];
 }
@@ -50,10 +51,9 @@ class OrderValidationResult {
   final Money? projectedOrderValue;
   final OrderValidationFailure? failure;
 
+  // Returns true when validation passed with parsed quantity and value.
   bool get isValid =>
-      failure == null &&
-      parsedQuantity != null &&
-      projectedOrderValue != null;
+      failure == null && parsedQuantity != null && projectedOrderValue != null;
 }
 
 abstract final class OrderValidator {

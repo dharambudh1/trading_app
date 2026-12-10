@@ -23,6 +23,7 @@ class MarketStockTile extends StatelessWidget {
   final VoidCallback onTap;
   final bool isGrid;
 
+  // Renders either a square grid card or compact list row with isolated quote ticks.
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;

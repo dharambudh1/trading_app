@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/preferences/preferences_cubit.dart';
@@ -12,39 +13,42 @@ import '../l10n/l10n_extensions.dart';
 import '../money/money.dart';
 import '../navigation/safe_navigation.dart';
 import 'app_bottom_sheet_surface.dart';
+import 'app_icon.dart';
 import 'price_flash_badge.dart';
 import 'sliding_segment_control.dart';
 
-/// Quiet AppBar button opening Theme & Language preferences.
+/// Quiet AppBar button opening the Settings modal bottom sheet.
 class PreferencesButton extends StatelessWidget {
   const PreferencesButton({super.key});
 
   @override
+  // Renders the HugeIcons settings trigger cleanly in the AppBar.
   Widget build(BuildContext context) {
     final palette = context.palette;
 
     return IconButton(
       key: const ValueKey('preferences_button'),
       tooltip: context.l10n.preferencesTooltip,
+      // Opens the reactive Settings bottom sheet on tap.
       onPressed: () => PreferencesSheet.show(context),
-      icon: Icon(
-        Icons.settings_outlined,
-        size: 21,
+      icon: AppIcon(
+        HugeIcons.strokeRoundedSettings02,
+        size: 20,
         color: palette.textSecondary,
       ),
     );
   }
 }
 
-/// Modal sheet exposing Theme Mode, Price Flash style (with live preview),
-/// and Language switchers. Uses [AppBottomSheetSurface] so theme changes repaint
-/// the entire modal seamlessly with zero color mismatch.
+/// Modal sheet exposing Theme, Price Highlight (with live demo), Odometer, and Language.
 class PreferencesSheet extends StatelessWidget {
   const PreferencesSheet({super.key});
 
+  /// Presents PreferencesSheet safely with shared PreferencesCubit access.
   static Future<void> show(BuildContext context) {
     return SafeNav.showSheet<void>(
       context: context,
+      // Provides the active PreferencesCubit into the detached sheet tree.
       builder: (_) => BlocProvider.value(
         value: context.read<PreferencesCubit>(),
         child: const PreferencesSheet(),
@@ -53,6 +57,7 @@ class PreferencesSheet extends StatelessWidget {
   }
 
   @override
+  // Builds the scrollable settings content inside a theme-reactive sheet surface.
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
@@ -60,6 +65,7 @@ class PreferencesSheet extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         child: BlocBuilder<PreferencesCubit, PreferencesState>(
+          // Rebuilds controls cleanly whenever any user preference updates.
           builder: (context, state) {
             final cubit = context.read<PreferencesCubit>();
             return Column(
@@ -70,7 +76,7 @@ class PreferencesSheet extends StatelessWidget {
                   l10n.preferencesTitle,
                   style: AppTheme.displayStyle(
                     context,
-                    fontSize: 21,
+                    fontSize: 22,
                     fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
                   ),
@@ -88,19 +94,19 @@ class PreferencesSheet extends StatelessWidget {
                     SegmentOption(
                       value: ThemeMode.system,
                       label: l10n.themeSystem,
-                      icon: Icons.brightness_auto_outlined,
+                      icon: HugeIcons.strokeRoundedComputer,
                       buttonKey: const ValueKey('theme_system_option'),
                     ),
                     SegmentOption(
                       value: ThemeMode.dark,
                       label: l10n.themeDark,
-                      icon: Icons.dark_mode_outlined,
+                      icon: HugeIcons.strokeRoundedMoon02,
                       buttonKey: const ValueKey('theme_dark_option'),
                     ),
                     SegmentOption(
                       value: ThemeMode.light,
                       label: l10n.themeLight,
-                      icon: Icons.light_mode_outlined,
+                      icon: HugeIcons.strokeRoundedSun03,
                       buttonKey: const ValueKey('theme_light_option'),
                     ),
                   ],
@@ -173,22 +179,22 @@ class PreferencesSheet extends StatelessWidget {
   }
 }
 
+/// Compact toggle row enabling or disabling smooth vertical digit rolling.
 class _OdometerToggleRow extends StatelessWidget {
-  const _OdometerToggleRow({
-    required this.enabled,
-    required this.onChanged,
-  });
+  const _OdometerToggleRow({required this.enabled, required this.onChanged});
 
   final bool enabled;
   final ValueChanged<bool> onChanged;
 
   @override
+  // Renders the clickable label block alongside an adaptive monochrome switch.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = context.l10n;
 
     return InkWell(
       borderRadius: BorderRadius.circular(12),
+      // Toggles rolling digits when user taps anywhere on the row.
       onTap: () => onChanged(!enabled),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -237,9 +243,7 @@ class _OdometerToggleRow extends StatelessWidget {
   }
 }
 
-/// Self-contained preview card inside [PreferencesSheet] that pulses sample
-/// up/down ticks whenever [style] or [odometerEnabled] changes and periodically
-/// so users immediately inspect Digits, Glow, Off, and Odometer spinning live.
+/// Self-contained preview card inside PreferencesSheet showing live highlight styles.
 class _PriceFlashPreview extends StatefulWidget {
   const _PriceFlashPreview({
     required this.style,
@@ -250,18 +254,20 @@ class _PriceFlashPreview extends StatefulWidget {
   final bool odometerEnabled;
 
   @override
+  // Creates mutable state managing the sample preview timer and quote notifier.
   State<_PriceFlashPreview> createState() => _PriceFlashPreviewState();
 }
 
 class _PriceFlashPreviewState extends State<_PriceFlashPreview> {
   static final _sampleStock = StockUniverse.all.first;
-  static const _sequencePrices = [129440, 129515, 129470, 129610];
+  static const List<int> _sequencePrices = [129440, 129515, 129470, 129610];
 
   late final ValueNotifier<StockQuote> _previewQuote;
   Timer? _timer;
   int _step = 0;
 
   @override
+  // Initializes the sample quote stream and starts a gentle periodic tick timer.
   void initState() {
     super.initState();
     _previewQuote = ValueNotifier<StockQuote>(
@@ -277,15 +283,18 @@ class _PriceFlashPreviewState extends State<_PriceFlashPreview> {
     );
     _timer = Timer.periodic(
       const Duration(milliseconds: 1800),
+      // Advances the preview quote on each periodic tick.
       (_) => _emitNextTick(),
     );
   }
 
   @override
+  // Plays one sample tick immediately whenever the user toggles preview settings.
   void didUpdateWidget(covariant _PriceFlashPreview oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.style != widget.style ||
         oldWidget.odometerEnabled != widget.odometerEnabled) {
+      // Triggers post-frame so theme updates have propagated before flashing.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           _emitNextTick();
@@ -294,6 +303,7 @@ class _PriceFlashPreviewState extends State<_PriceFlashPreview> {
     }
   }
 
+  // Advances the demo quote to the next price step in the alternating sequence.
   void _emitNextTick() {
     if (!mounted) return;
     final prev = _previewQuote.value;
@@ -315,6 +325,7 @@ class _PriceFlashPreviewState extends State<_PriceFlashPreview> {
   }
 
   @override
+  // Cancels the timer and disposes the preview notifier cleanly on exit.
   void dispose() {
     _timer?.cancel();
     _previewQuote.dispose();
@@ -322,6 +333,7 @@ class _PriceFlashPreviewState extends State<_PriceFlashPreview> {
   }
 
   @override
+  // Builds the preview tile displaying a sample ticker and PriceFlashBadge.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = context.l10n;
@@ -346,10 +358,7 @@ class _PriceFlashPreviewState extends State<_PriceFlashPreview> {
                 ),
                 Text(
                   l10n.tickFlashPreviewLabel,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: palette.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 11, color: palette.textSecondary),
                 ),
               ],
             ),

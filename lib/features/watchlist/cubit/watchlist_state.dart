@@ -13,6 +13,7 @@ class WatchlistState extends Equatable {
   final String? activeWatchlistId;
   final bool isEditMode;
 
+  // Returns the selected Watchlist or falls back to the first available list.
   Watchlist? get activeWatchlist {
     if (watchlists.isEmpty) return null;
     if (activeWatchlistId != null) {
@@ -23,6 +24,7 @@ class WatchlistState extends Equatable {
     return watchlists.first;
   }
 
+  // Returns an updated copy of WatchlistState with overridden fields.
   WatchlistState copyWith({
     List<Watchlist>? watchlists,
     String? Function()? activeWatchlistId,
@@ -37,6 +39,7 @@ class WatchlistState extends Equatable {
     );
   }
 
+  // Returns Equatable properties for WatchlistState comparison.
   @override
   List<Object?> get props => [watchlists, activeWatchlistId, isEditMode];
 }

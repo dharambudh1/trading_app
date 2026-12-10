@@ -52,6 +52,7 @@ class PriceFlashBadge extends StatefulWidget {
   final bool showDayChange;
   final CrossAxisAlignment crossAxisAlignment;
 
+  // Creates the animation controller state for PriceFlashBadge.
   @override
   State<PriceFlashBadge> createState() => _PriceFlashBadgeState();
 }
@@ -73,6 +74,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
   TickDirection _flashDirection = TickDirection.flat;
   int _diffStartIndex = 0;
 
+  // Sets up the directional fade AnimationController and attaches to quote updates.
   @override
   void initState() {
     super.initState();
@@ -83,6 +85,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
     _attachListenable(widget.quoteListenable);
   }
 
+  // Rebinds listener cleanly when the caller swaps the ValueListenable instance.
   @override
   void didUpdateWidget(covariant PriceFlashBadge oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -95,6 +98,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
     }
   }
 
+  // Stores the initial quote and subscribes to live quote notifications.
   void _attachListenable(ValueListenable<StockQuote> listenable) {
     _quote = listenable.value;
     _lastSequence = _quote.tickSequence;
@@ -102,6 +106,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
     listenable.addListener(_onQuoteChanged);
   }
 
+  // Applies an anti-strobe cooldown before restarting the highlight fade.
   bool _canStartFlash(TickDirection nextDirection) {
     if (!_flashController.isAnimating) return true;
     if (nextDirection != _flashDirection) {
@@ -110,6 +115,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
     return _flashController.value >= _sameDirectionCooldown;
   }
 
+  // Handles incoming ticks, computes changed trailing digits, and triggers highlight fades.
   void _onQuoteChanged() {
     if (!mounted) return;
     final prevFormatted = _quote.lastPrice.formatInr();
@@ -119,7 +125,8 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
     _lastSequence = next.tickSequence;
 
     final nextDiffStart = computeChangedTailStart(prevFormatted, nextFormatted);
-    final triggerFlash = hasNewTick &&
+    final triggerFlash =
+        hasNewTick &&
         next.direction != TickDirection.flat &&
         _canStartFlash(next.direction);
 
@@ -128,7 +135,8 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
       if (triggerFlash) {
         _flashDirection = next.direction;
         _diffStartIndex = nextDiffStart;
-      } else if (_flashController.isAnimating && nextDiffStart < _diffStartIndex) {
+      } else if (_flashController.isAnimating &&
+          nextDiffStart < _diffStartIndex) {
         _diffStartIndex = nextDiffStart;
       }
     });
@@ -138,6 +146,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
     }
   }
 
+  // Removes the quote listener and disposes the flash animation controller.
   @override
   void dispose() {
     widget.quoteListenable.removeListener(_onQuoteChanged);
@@ -145,6 +154,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
     super.dispose();
   }
 
+  // Renders the live price odometer row, side indicator bar, and day change caption.
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -155,8 +165,8 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
     final tickColor = _flashDirection == TickDirection.up
         ? palette.gain
         : (_flashDirection == TickDirection.down
-            ? palette.loss
-            : palette.textPrimary);
+              ? palette.loss
+              : palette.textPrimary);
     final reserveEndSlot = widget.crossAxisAlignment == CrossAxisAlignment.end;
 
     return RepaintBoundary(
@@ -166,12 +176,15 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
         children: [
           AnimatedBuilder(
             animation: _flashController,
+            // Repaints only the badge highlight and trailing indicator during fade animation.
             builder: (context, _) {
-              final active = flashStyle != TickFlashStyle.off &&
+              final active =
+                  flashStyle != TickFlashStyle.off &&
                   _flashController.isAnimating &&
                   _flashDirection != TickDirection.flat;
               final intensity = active
-                  ? (1.0 - Curves.easeOutCubic.transform(_flashController.value))
+                  ? (1.0 -
+                        Curves.easeOutCubic.transform(_flashController.value))
                   : 0.0;
 
               final baseStyle = AppTheme.numericStyle(
@@ -183,8 +196,8 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
 
               final softWashColor =
                   active && flashStyle == TickFlashStyle.softFade
-                      ? tickColor.withValues(alpha: 0.14 * intensity)
-                      : Colors.transparent;
+                  ? tickColor.withValues(alpha: 0.14 * intensity)
+                  : Colors.transparent;
 
               final TextStyle? highlightStyle;
               final int? highlightStart;
@@ -229,10 +242,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
                       color: softWashColor,
                       borderRadius: BorderRadius.circular(5),
                     ),
-                    child: Padding(
-                      padding: _badgePadding,
-                      child: priceWidget,
-                    ),
+                    child: Padding(padding: _badgePadding, child: priceWidget),
                   ),
                   SizedBox(
                     width: _indicatorSlotWidth,

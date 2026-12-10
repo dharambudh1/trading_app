@@ -10,51 +10,54 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
     required this._portfolioRepository,
     required String initialSymbol,
     OrderSide initialSide = OrderSide.buy,
-  }) : super(
-          OrderTicketState(
-            symbol: initialSymbol,
-            side: initialSide,
-          ),
-        );
+  }) : super(OrderTicketState(symbol: initialSymbol, side: initialSide));
 
   final PortfolioRepository _portfolioRepository;
 
+  // Selects a different stock symbol and clears stale submit error feedback.
   void setSymbol(String symbol) {
     if (state.symbol == symbol) return;
     emit(
       state.copyWith(
         symbol: symbol,
+        // Clears prior server/validation failure when changing stock.
         submitFailure: () => null,
       ),
     );
   }
 
+  // Switches between buy and sell sides and clears stale submit error feedback.
   void setSide(OrderSide side) {
     if (state.side == side) return;
     emit(
       state.copyWith(
         side: side,
+        // Clears prior validation error when switching order side.
         submitFailure: () => null,
       ),
     );
   }
 
+  // Updates entered raw share quantity and clears prior submit error feedback.
   void setRawQuantity(String rawQuantity) {
     if (state.rawQuantity == rawQuantity) return;
     emit(
       state.copyWith(
         rawQuantity: rawQuantity,
+        // Clears stale error message while the user edits share quantity.
         submitFailure: () => null,
       ),
     );
   }
 
+  // Flags that the user attempted submission so inline validation errors surface.
   void markSubmitAttempted() {
     if (!state.hasAttemptedSubmit) {
       emit(state.copyWith(hasAttemptedSubmit: true));
     }
   }
 
+  // Executes the market order through PortfolioRepository and guards duplicate taps.
   Future<OrderExecutionResult> submitOrder() async {
     if (state.isSubmitting) {
       return OrderExecutionResult.failure(
@@ -96,12 +99,7 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
     } catch (_) {
       const failure = OrderValidationFailure(OrderValidationCode.generic);
       if (!isClosed) {
-        emit(
-          state.copyWith(
-            isSubmitting: false,
-            submitFailure: () => failure,
-          ),
-        );
+        emit(state.copyWith(isSubmitting: false, submitFailure: () => failure));
       }
       return OrderExecutionResult.failure(failure);
     }

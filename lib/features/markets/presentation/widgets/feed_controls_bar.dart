@@ -1,19 +1,19 @@
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/widgets/app_icon.dart';
 import '../../../../domain/market/market_feed.dart';
 
 /// Compact flat feed speed and pause toolbar for Markets.
 class FeedControlsBar extends StatefulWidget {
-  const FeedControlsBar({
-    super.key,
-    required this.marketFeed,
-  });
+  const FeedControlsBar({super.key, required this.marketFeed});
 
   final MarketFeed marketFeed;
 
   @override
+  // Creates mutable state toggling custom slider visibility.
   State<FeedControlsBar> createState() => _FeedControlsBarState();
 }
 
@@ -21,12 +21,14 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
   bool _showSlider = false;
 
   @override
+  // Renders live rate status, slider/pause controls, and preset speed chips.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = context.l10n;
 
     return ValueListenableBuilder<FeedMetrics>(
       valueListenable: widget.marketFeed.metricsListenable,
+      // Rebuilds feed toolbar cleanly when tick rate or pause state changes.
       builder: (context, metrics, _) {
         final cfg = metrics.config;
         final statusColor = cfg.isPaused ? palette.textSecondary : palette.gain;
@@ -43,7 +45,8 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
             children: [
               Row(
                 children: [
-                  Container(
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
                     width: 7,
                     height: 7,
                     decoration: BoxDecoration(
@@ -56,10 +59,7 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                     child: Text(
                       cfg.isPaused
                           ? l10n.feedPaused
-                          : l10n.feedLiveStatus(
-                              metrics.actualTicksPerSecond,
-                              cfg.ticksPerSecond,
-                            ),
+                          : l10n.feedLiveStatus(metrics.actualTicksPerSecond),
                       style: AppTheme.numericStyle(
                         context,
                         fontSize: 12,
@@ -73,30 +73,30 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                     tooltip: _showSlider
                         ? l10n.hideCustomSliderTooltip
                         : l10n.customRateTooltip,
-                    icon: Icon(
-                      Icons.tune_rounded,
-                      size: 18,
+                    icon: AppIcon(
+                      HugeIcons.strokeRoundedSlidersHorizontal,
+                      size: 17,
                       color: _showSlider
                           ? palette.textPrimary
                           : palette.textSecondary,
                     ),
-                    onPressed: () =>
-                        setState(() => _showSlider = !_showSlider),
+                    // Shows or hides the fine-grained tick speed slider.
+                    onPressed: () => setState(() => _showSlider = !_showSlider),
                   ),
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     tooltip: cfg.isPaused
                         ? l10n.resumeFeedTooltip
                         : l10n.pauseFeedTooltip,
-                    icon: Icon(
+                    icon: AppIcon(
                       cfg.isPaused
-                          ? Icons.play_arrow_rounded
-                          : Icons.pause_rounded,
-                      size: 20,
+                          ? HugeIcons.strokeRoundedPlay
+                          : HugeIcons.strokeRoundedPause,
+                      size: 18,
                       color: palette.textPrimary,
                     ),
-                    onPressed: () =>
-                        widget.marketFeed.setPaused(!cfg.isPaused),
+                    // Toggles paused vs streaming state on MockMarketFeed.
+                    onPressed: () => widget.marketFeed.setPaused(!cfg.isPaused),
                   ),
                 ],
               ),
@@ -110,8 +110,10 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                         label:
                             '${preset.localize(l10n)} (${l10n.ticksPerSecondShort(preset.ticksPerSecond)})',
                         selected: cfg.ticksPerSecond == preset.ticksPerSecond,
-                        onTap: () => widget.marketFeed
-                            .setTickRate(preset.ticksPerSecond),
+                        // Applies this preset tick rate immediately.
+                        onTap: () => widget.marketFeed.setTickRate(
+                          preset.ticksPerSecond,
+                        ),
                       ),
                       const SizedBox(width: 6),
                     ],
@@ -133,10 +135,12 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                       child: Slider(
                         min: FeedConfig.minTicksPerSecond.toDouble(),
                         max: FeedConfig.maxTicksPerSecond.toDouble(),
-                        divisions: FeedConfig.maxTicksPerSecond -
+                        divisions:
+                            FeedConfig.maxTicksPerSecond -
                             FeedConfig.minTicksPerSecond,
                         value: cfg.ticksPerSecond.toDouble(),
                         label: l10n.ticksPerSecondShort(cfg.ticksPerSecond),
+                        // Updates target ticks/sec continuously while sliding.
                         onChanged: (value) =>
                             widget.marketFeed.setTickRate(value.round()),
                       ),
@@ -164,6 +168,7 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
   }
 }
 
+/// Borderless rounded pill representing a preset tick rate option.
 class _SpeedPill extends StatelessWidget {
   const _SpeedPill({
     required this.label,
@@ -176,13 +181,15 @@ class _SpeedPill extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  // Renders interactive monospace speed preset pill.
   Widget build(BuildContext context) {
     final palette = context.palette;
 
     return InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         decoration: BoxDecoration(
           color: selected ? palette.subtleFill : Colors.transparent,

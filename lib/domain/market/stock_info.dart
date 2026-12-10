@@ -25,6 +25,7 @@ class StockInfo extends Equatable {
   final StockSector sector;
   final Money startingPrice;
 
+  // Returns Equatable value properties for StockInfo equality.
   @override
   List<Object?> get props => [symbol, companyName, sector, startingPrice];
 }

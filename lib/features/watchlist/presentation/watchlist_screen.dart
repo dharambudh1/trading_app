@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/navigation/safe_navigation.dart';
+import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/empty_state_view.dart';
 import '../../../../core/widgets/preferences_sheet.dart';
 import '../../../../domain/market/market_feed.dart';
@@ -13,6 +17,8 @@ import 'widgets/stock_picker_sheet.dart';
 import 'widgets/watchlist_selector_bar.dart';
 import 'widgets/watchlist_stock_row.dart';
 
+/// Minimalist multi-watchlist screen supporting drag sorting, swipe removal,
+/// live ticking quotes, and one-tap navigation into Buy/Sell tickets.
 class WatchlistScreen extends StatelessWidget {
   const WatchlistScreen({
     super.key,
@@ -24,6 +30,7 @@ class WatchlistScreen extends StatelessWidget {
   final void Function(String symbol) onOpenTicket;
 
   @override
+  // Builds the clean AppBar, horizontal list strip, and reorderable ticker list.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = context.l10n;
@@ -33,76 +40,20 @@ class WatchlistScreen extends StatelessWidget {
         title: Text(l10n.watchlistTitle),
         actions: [
           BlocBuilder<WatchlistCubit, WatchlistState>(
+            // Renders a single uncluttered Add Stock action when a list exists.
             builder: (context, state) {
               final active = state.activeWatchlist;
-              if (active == null) return const PreferencesButton();
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextButton.icon(
-                    onPressed: () => _openStockPicker(context, active.id),
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: Text(l10n.addStocks),
-                  ),
-                  if (active.symbols.isNotEmpty)
-                    IconButton(
-                      tooltip: state.isEditMode
-                          ? l10n.doneEditingTooltip
-                          : l10n.editItemsTooltip,
-                      icon: Icon(
-                        state.isEditMode
-                            ? Icons.check_rounded
-                            : Icons.tune_rounded,
-                        size: 20,
-                        color: state.isEditMode
-                            ? palette.gain
-                            : palette.textSecondary,
-                      ),
-                      onPressed: () =>
-                          context.read<WatchlistCubit>().toggleEditMode(),
-                    ),
-                  PopupMenuButton<String>(
-                    tooltip: l10n.watchlistActionsTooltip,
-                    icon: Icon(
-                      Icons.more_horiz_rounded,
-                      size: 21,
-                      color: palette.textSecondary,
-                    ),
-                    onSelected: (action) {
-                      if (action == 'rename') {
-                        WatchlistSelectorBar.showRenameDialog(context, active);
-                      } else if (action == 'delete') {
-                        WatchlistSelectorBar.showDeleteDialog(context, active);
-                      }
-                    },
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                        value: 'rename',
-                        child: Row(
-                          children: [
-                            const Icon(Icons.edit_outlined, size: 18),
-                            const SizedBox(width: 10),
-                            Text(l10n.renameWatchlist),
-                          ],
-                        ),
-                      ),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Row(
-                          children: [
-                            const Icon(Icons.delete_outline, size: 18),
-                            const SizedBox(width: 10),
-                            Text(l10n.deleteWatchlist),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const PreferencesButton(),
-                ],
+              if (active == null) return const SizedBox.shrink();
+              return IconButton(
+                key: const ValueKey('watchlist_add_stocks_button'),
+                tooltip: l10n.addStocks,
+                // Opens the 10-stock modal picker for the active watchlist.
+                onPressed: () => _openStockPicker(context, active.id),
+                icon: const AppIcon(HugeIcons.strokeRoundedAdd01, size: 21),
               );
             },
           ),
+          const PreferencesButton(),
         ],
       ),
       body: Column(
@@ -110,14 +61,16 @@ class WatchlistScreen extends StatelessWidget {
           const WatchlistSelectorBar(),
           Expanded(
             child: BlocBuilder<WatchlistCubit, WatchlistState>(
+              // Switches cleanly between no-watchlists, empty list, or live rows.
               builder: (context, state) {
                 final active = state.activeWatchlist;
                 if (active == null) {
                   return EmptyStateView(
-                    icon: Icons.bookmark_add_outlined,
+                    icon: HugeIcons.strokeRoundedBookmarkAdd02,
                     title: l10n.noWatchlistsTitle,
                     subtitle: l10n.noWatchlistsSubtitle,
                     actionLabel: l10n.createWatchlistCta,
+                    // Opens dialog to create the first watchlist.
                     onAction: () =>
                         WatchlistSelectorBar.showCreateWatchlistDialog(context),
                   );
@@ -125,10 +78,11 @@ class WatchlistScreen extends StatelessWidget {
 
                 if (active.symbols.isEmpty) {
                   return EmptyStateView(
-                    icon: Icons.playlist_add_rounded,
+                    icon: HugeIcons.strokeRoundedPlaylist01,
                     title: l10n.emptyWatchlistTitle(active.name),
                     subtitle: l10n.emptyWatchlistSubtitle,
                     actionLabel: l10n.addStocks,
+                    // Opens modal picker pre-bound to this empty watchlist.
                     onAction: () => _openStockPicker(context, active.id),
                   );
                 }
@@ -138,15 +92,18 @@ class WatchlistScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(
                     bottom: AppTheme.floatingNavClearance,
                   ),
+                  // Elevates the actively dragged stock row gently.
                   proxyDecorator: (child, index, animation) => Material(
                     color: palette.surface,
                     elevation: 6,
                     child: child,
                   ),
                   itemCount: active.symbols.length,
+                  // Persists the reordered index via WatchlistCubit.
                   onReorderItem: (oldIndex, targetIndex) => context
                       .read<WatchlistCubit>()
                       .reorderStock(active.id, oldIndex, targetIndex),
+                  // Builds a keyed Dismissible wrapping each WatchlistStockRow.
                   itemBuilder: (context, index) {
                     final symbol = active.symbols[index];
                     final itemKey = ValueKey('${active.id}::$symbol');
@@ -163,20 +120,23 @@ class WatchlistScreen extends StatelessWidget {
                           children: [
                             Text(
                               l10n.removeAction,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: AppTheme.tickerStyle(
+                                context,
+                                fontSize: 13.5,
                                 fontWeight: FontWeight.w600,
+                                color: Colors.white,
                               ),
                             ),
                             const SizedBox(width: 8),
-                            const Icon(
-                              Icons.delete_outline_rounded,
+                            const AppIcon(
+                              HugeIcons.strokeRoundedDelete02,
                               color: Colors.white,
-                              size: 20,
+                              size: 19,
                             ),
                           ],
                         ),
                       ),
+                      // Deletes the swiped stock from the active watchlist.
                       onDismissed: (_) => context
                           .read<WatchlistCubit>()
                           .removeStock(active.id, symbol),
@@ -185,7 +145,9 @@ class WatchlistScreen extends StatelessWidget {
                         quoteListenable: marketFeed.watchSymbol(symbol),
                         reorderIndex: index,
                         isEditMode: state.isEditMode,
+                        // Opens Buy/Sell ticket pre-filled for this tapped stock.
                         onTap: () => onOpenTicket(symbol),
+                        // Removes stock when delete button is tapped in edit mode.
                         onRemove: () => context
                             .read<WatchlistCubit>()
                             .removeStock(active.id, symbol),
@@ -201,14 +163,18 @@ class WatchlistScreen extends StatelessWidget {
     );
   }
 
+  // Launches the 10-stock modal bottom sheet picker cleanly.
   void _openStockPicker(BuildContext context, String watchlistId) {
-    SafeNav.showSheet<void>(
-      context: context,
-      builder: (_) => BlocProvider.value(
-        value: context.read<WatchlistCubit>(),
-        child: StockPickerSheet(
-          watchlistId: watchlistId,
-          marketFeed: marketFeed,
+    unawaited(
+      SafeNav.showSheet<void>(
+        context: context,
+        // Injects WatchlistCubit into the modal bottom sheet subtree.
+        builder: (_) => BlocProvider.value(
+          value: context.read<WatchlistCubit>(),
+          child: StockPickerSheet(
+            watchlistId: watchlistId,
+            marketFeed: marketFeed,
+          ),
         ),
       ),
     );

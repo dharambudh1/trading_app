@@ -11,12 +11,14 @@ class LocalWatchlistRepository implements WatchlistRepository {
 
   final KeyValueStore _store;
 
+  // Loads persisted watchlists and falls back to seeded lists if corrupt or missing.
   @override
   WatchlistCollection load() {
     final raw = _store.getString(StorageKeys.watchlists);
     if (raw == null || raw.trim().isEmpty) {
       final seeded = _defaultSeed();
       // Persist seed asynchronously so restarts preserve exact initial IDs.
+      // Swallows background seed write failures so initial sync load still succeeds.
       save(seeded).catchError((_) {});
       return seeded;
     }
@@ -27,6 +29,7 @@ class LocalWatchlistRepository implements WatchlistRepository {
         return _defaultSeed();
       }
       final parsed = WatchlistCollection.fromJson(decoded);
+      // Filters out unknown or duplicate symbols while preserving user order.
       final sanitized = parsed.watchlists.map((w) {
         final seen = <String>{};
         final validSymbols = <String>[];
@@ -41,6 +44,7 @@ class LocalWatchlistRepository implements WatchlistRepository {
       String? activeId = parsed.activeWatchlistId;
       if (sanitized.isEmpty) {
         activeId = null;
+        // Checks whether the stored active ID still exists in the list.
       } else if (activeId == null || !sanitized.any((w) => w.id == activeId)) {
         activeId = sanitized.first.id;
       }
@@ -54,6 +58,7 @@ class LocalWatchlistRepository implements WatchlistRepository {
     }
   }
 
+  // Serializes and writes the given WatchlistCollection to KeyValueStore.
   @override
   Future<void> save(WatchlistCollection collection) {
     return _store.setString(
@@ -62,6 +67,7 @@ class LocalWatchlistRepository implements WatchlistRepository {
     );
   }
 
+  // Returns default starter Favourites and Banking watchlists.
   static WatchlistCollection _defaultSeed() {
     const favouritesId = 'wl_favourites';
     const bankingId = 'wl_banking';

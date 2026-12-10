@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n_extensions.dart';
@@ -11,6 +14,8 @@ import '../orders/presentation/orders_screen.dart';
 import '../trade/presentation/buy_sell_ticket_screen.dart';
 import '../watchlist/presentation/watchlist_screen.dart';
 
+/// Root shell hosting the 4 main tabs with animated tab transitions and
+/// a floating frosted-glass bottom navigation bar.
 class HomeShell extends StatefulWidget {
   const HomeShell({
     super.key,
@@ -22,17 +27,21 @@ class HomeShell extends StatefulWidget {
   final PortfolioRepository portfolioRepository;
 
   @override
+  // Creates mutable state holding the active bottom navigation tab index.
   State<HomeShell> createState() => _HomeShellState();
 }
 
 class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
+  int _previousIndex = 0;
 
+  // Navigates smoothly to the Buy/Sell order ticket pre-filled for [symbol].
   void _openBuySellTicket(String symbol) {
-    SafeNav.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => BuySellTicketScreen(
+    unawaited(
+      SafeNav.push<void>(
+        context,
+        // Constructs the BuySellTicketScreen destination route.
+        (_) => BuySellTicketScreen(
           initialSymbol: symbol,
           marketFeed: widget.marketFeed,
           portfolioRepository: widget.portfolioRepository,
@@ -41,60 +50,71 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
+  // Switches active bottom-navigation tab and records direction for animation.
+  void _selectTab(int nextIndex) {
+    if (nextIndex == _selectedIndex) return;
+    setState(() {
+      _previousIndex = _selectedIndex;
+      _selectedIndex = nextIndex;
+    });
+  }
+
   @override
+  // Builds the animated stacked tabs floating behind FloatingNavBar.
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final forwardSlide = _selectedIndex >= _previousIndex;
+
+    final tabs = [
+      WatchlistScreen(
+        marketFeed: widget.marketFeed,
+        onOpenTicket: _openBuySellTicket,
+      ),
+      MarketsScreen(
+        marketFeed: widget.marketFeed,
+        onOpenTicket: _openBuySellTicket,
+      ),
+      HoldingsScreen(
+        marketFeed: widget.marketFeed,
+        onOpenTicket: _openBuySellTicket,
+      ),
+      OrdersScreen(
+        portfolioRepository: widget.portfolioRepository,
+        onOpenTicket: _openBuySellTicket,
+      ),
+    ];
 
     return Scaffold(
       body: Stack(
         children: [
-          IndexedStack(
-            index: _selectedIndex,
-            children: [
-              WatchlistScreen(
-                marketFeed: widget.marketFeed,
-                onOpenTicket: _openBuySellTicket,
-              ),
-              MarketsScreen(
-                marketFeed: widget.marketFeed,
-                onOpenTicket: _openBuySellTicket,
-              ),
-              HoldingsScreen(
-                marketFeed: widget.marketFeed,
-                onOpenTicket: _openBuySellTicket,
-              ),
-              OrdersScreen(
-                portfolioRepository: widget.portfolioRepository,
-                onOpenTicket: _openBuySellTicket,
-              ),
-            ],
-          ),
+          for (var i = 0; i < tabs.length; i++)
+            _AnimatedTabPane(
+              isActive: i == _selectedIndex,
+              forwardDirection: forwardSlide,
+              child: tabs[i],
+            ),
           Positioned(
             left: 0,
             right: 0,
             bottom: 0,
             child: FloatingNavBar(
               selectedIndex: _selectedIndex,
-              onTap: (index) => setState(() => _selectedIndex = index),
+              onTap: _selectTab,
               items: [
                 FloatingNavItem(
-                  icon: Icons.bookmark_border_rounded,
-                  activeIcon: Icons.bookmark_rounded,
+                  icon: HugeIcons.strokeRoundedBookmark02,
                   label: l10n.tabWatchlist,
                 ),
                 FloatingNavItem(
-                  icon: Icons.show_chart_rounded,
-                  activeIcon: Icons.candlestick_chart_rounded,
+                  icon: HugeIcons.strokeRoundedChartIncrease,
                   label: l10n.tabMarkets,
                 ),
                 FloatingNavItem(
-                  icon: Icons.pie_chart_outline_rounded,
-                  activeIcon: Icons.pie_chart_rounded,
+                  icon: HugeIcons.strokeRoundedPieChart,
                   label: l10n.tabHoldings,
                 ),
                 FloatingNavItem(
-                  icon: Icons.receipt_long_outlined,
-                  activeIcon: Icons.receipt_long_rounded,
+                  icon: HugeIcons.strokeRoundedInvoice01,
                   label: l10n.tabOrders,
                 ),
               ],
@@ -102,6 +122,92 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Keeps inactive tabs mounted to preserve scroll position and live streams
+/// while animating fade and directional glide when entering or leaving.
+class _AnimatedTabPane extends StatefulWidget {
+  const _AnimatedTabPane({
+    required this.isActive,
+    required this.forwardDirection,
+    required this.child,
+  });
+
+  final bool isActive;
+  final bool forwardDirection;
+  final Widget child;
+
+  @override
+  // Creates animation state for a single kept-alive tab pane.
+  State<_AnimatedTabPane> createState() => _AnimatedTabPaneState();
+}
+
+class _AnimatedTabPaneState extends State<_AnimatedTabPane>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  // Initializes visibility to fully visible for active start tab or hidden.
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+      value: widget.isActive ? 1.0 : 0.0,
+    );
+  }
+
+  @override
+  // Drives enter or exit animation cleanly when active tab changes.
+  void didUpdateWidget(covariant _AnimatedTabPane oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive != oldWidget.isActive) {
+      if (widget.isActive) {
+        unawaited(_controller.forward());
+      } else {
+        unawaited(_controller.reverse());
+      }
+    }
+  }
+
+  @override
+  // Disposes the tab transition controller cleanly.
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  // Renders fading+sliding view while active, or keeps child offstage when idle.
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      child: widget.child,
+      // Updates transition opacity, slide offset, and offstage state per frame.
+      builder: (context, child) {
+        if (!widget.isActive && _controller.isDismissed) {
+          return Offstage(offstage: true, child: child);
+        }
+
+        final curved = Curves.easeOutCubic.transform(_controller.value);
+        final sign = widget.forwardDirection ? 1.0 : -1.0;
+        final dx = widget.isActive
+            ? sign * 0.035 * (1.0 - curved)
+            : -sign * 0.02 * (1.0 - curved);
+
+        return IgnorePointer(
+          ignoring: !widget.isActive,
+          child: Opacity(
+            opacity: curved.clamp(0.0, 1.0),
+            child: FractionalTranslation(
+              translation: Offset(dx, 0),
+              child: child,
+            ),
+          ),
+        );
+      },
     );
   }
 }

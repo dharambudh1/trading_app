@@ -7,6 +7,7 @@ import 'data/market/mock_market_feed.dart';
 import 'data/portfolio/local_portfolio_repository.dart';
 import 'data/watchlist/local_watchlist_repository.dart';
 
+// App entry point that wires local stores, repositories, and market feed.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 

@@ -25,16 +25,18 @@ class PortfolioSummary extends Equatable {
   final Money totalPnl;
   final int holdingCount;
 
+  // Formats total portfolio P&L as a signed percentage of total invested capital.
   String get totalPnlPercentFormatted =>
       Money.formatPercent(totalPnl, totalInvested);
 
+  // Returns Equatable properties for PortfolioSummary equality.
   @override
   List<Object?> get props => [
-        totalInvested,
-        totalCurrentValue,
-        totalPnl,
-        holdingCount,
-      ];
+    totalInvested,
+    totalCurrentValue,
+    totalPnl,
+    holdingCount,
+  ];
 }
 
 class HoldingsState extends Equatable {
@@ -43,16 +45,18 @@ class HoldingsState extends Equatable {
     required List<String> orderedSymbols,
     this.sortBy = HoldingSortField.pnl,
     this.sortAscending = false,
-  })  : holdings = Map<String, Holding>.unmodifiable(holdings),
-        orderedSymbols = List<String>.unmodifiable(orderedSymbols);
+  }) : holdings = Map<String, Holding>.unmodifiable(holdings),
+       orderedSymbols = List<String>.unmodifiable(orderedSymbols);
 
   final Map<String, Holding> holdings;
   final List<String> orderedSymbols;
   final HoldingSortField sortBy;
   final bool sortAscending;
 
+  // Returns true when no holdings are currently open.
   bool get isEmpty => orderedSymbols.isEmpty;
 
+  // Returns an updated copy of HoldingsState with overridden fields.
   HoldingsState copyWith({
     Map<String, Holding>? holdings,
     List<String>? orderedSymbols,
@@ -67,6 +71,7 @@ class HoldingsState extends Equatable {
     );
   }
 
+  // Returns Equatable properties for HoldingsState comparison.
   @override
   List<Object?> get props => [holdings, orderedSymbols, sortBy, sortAscending];
 }

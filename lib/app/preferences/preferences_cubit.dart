@@ -11,6 +11,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
 
   final KeyValueStore _store;
 
+  // Loads saved user preferences synchronously from local storage on startup.
   static PreferencesState _loadInitial(KeyValueStore store) {
     final rawTheme = store.getString(StorageKeys.themeMode);
     final themeMode = switch (rawTheme) {
@@ -36,6 +37,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     );
   }
 
+  // Updates the app theme mode and persists the selection.
   Future<void> setThemeMode(ThemeMode mode) async {
     if (isClosed || state.themeMode == mode) return;
     emit(state.copyWith(themeMode: mode));
@@ -44,6 +46,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     } catch (_) {}
   }
 
+  // Updates the app language and persists the selection.
   Future<void> setLanguage(AppLanguage language) async {
     if (isClosed || state.language == language) return;
     emit(state.copyWith(language: language));
@@ -52,6 +55,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     } catch (_) {}
   }
 
+  // Updates the live price highlight effect and persists the selection.
   Future<void> setTickFlashStyle(TickFlashStyle style) async {
     if (isClosed || state.tickFlashStyle == style) return;
     emit(state.copyWith(tickFlashStyle: style));
@@ -60,6 +64,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     } catch (_) {}
   }
 
+  // Enables or disables the rolling odometer number animation and saves it.
   Future<void> setOdometerEnabled(bool enabled) async {
     if (isClosed || state.odometerEnabled == enabled) return;
     emit(state.copyWith(odometerEnabled: enabled));

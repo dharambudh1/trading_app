@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
+import 'app_icon.dart';
 
 /// Restrained centered empty state across Watchlist, Holdings, and Orders.
 class EmptyStateView extends StatelessWidget {
@@ -13,13 +14,14 @@ class EmptyStateView extends StatelessWidget {
     this.onAction,
   });
 
-  final IconData icon;
+  final AppIconData icon;
   final String title;
   final String subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
 
   @override
+  // Lays out a calm centered icon badge, headline, helper note, and CTA button.
   Widget build(BuildContext context) {
     final palette = context.palette;
 
@@ -36,7 +38,9 @@ class EmptyStateView extends StatelessWidget {
                 color: palette.subtleFill,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 26, color: palette.textSecondary),
+              child: Center(
+                child: AppIcon(icon, size: 24, color: palette.textSecondary),
+              ),
             ),
             const SizedBox(height: 16),
             Text(

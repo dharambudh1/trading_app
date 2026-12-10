@@ -20,6 +20,7 @@ class OrderTicketState extends Equatable {
   final bool hasAttemptedSubmit;
   final OrderValidationFailure? submitFailure;
 
+  // Returns a copy of OrderTicketState with the specified overrides.
   OrderTicketState copyWith({
     String? symbol,
     OrderSide? side,
@@ -34,18 +35,20 @@ class OrderTicketState extends Equatable {
       rawQuantity: rawQuantity ?? this.rawQuantity,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       hasAttemptedSubmit: hasAttemptedSubmit ?? this.hasAttemptedSubmit,
-      submitFailure:
-          submitFailure != null ? submitFailure() : this.submitFailure,
+      submitFailure: submitFailure != null
+          ? submitFailure()
+          : this.submitFailure,
     );
   }
 
+  // Returns Equatable properties for OrderTicketState comparison.
   @override
   List<Object?> get props => [
-        symbol,
-        side,
-        rawQuantity,
-        isSubmitting,
-        hasAttemptedSubmit,
-        submitFailure,
-      ];
+    symbol,
+    side,
+    rawQuantity,
+    isSubmitting,
+    hasAttemptedSubmit,
+    submitFailure,
+  ];
 }

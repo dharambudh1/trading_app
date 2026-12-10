@@ -24,19 +24,22 @@ class StockQuote extends Equatable {
   final TickDirection direction;
   final DateTime updatedAt;
 
+  // Computes absolute rupee price change from previous market close.
   Money get dayChange => lastPrice - previousClose;
 
+  // Formats signed day change percentage relative to previous close.
   String get dayChangePercentFormatted =>
       Money.formatPercent(dayChange, previousClose);
 
+  // Returns Equatable properties for StockQuote snapshot comparison.
   @override
   List<Object?> get props => [
-        symbol,
-        lastPrice,
-        previousClose,
-        previousTickPrice,
-        tickSequence,
-        direction,
-        updatedAt,
-      ];
+    symbol,
+    lastPrice,
+    previousClose,
+    previousTickPrice,
+    tickSequence,
+    direction,
+    updatedAt,
+  ];
 }

@@ -3,16 +3,13 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
+import 'app_icon.dart';
 
+/// Descriptor for one destination in the floating bottom navigation capsule.
 class FloatingNavItem {
-  const FloatingNavItem({
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
-  });
+  const FloatingNavItem({required this.icon, required this.label});
 
-  final IconData icon;
-  final IconData activeIcon;
+  final AppIconData icon;
   final String label;
 }
 
@@ -30,6 +27,7 @@ class FloatingNavBar extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   @override
+  // Renders the blurred capsule bar containing animated navigation tabs.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -68,6 +66,7 @@ class FloatingNavBar extends StatelessWidget {
                         child: _NavTab(
                           item: items[i],
                           selected: i == selectedIndex,
+                          // Notifies parent HomeShell when user taps this tab.
                           onTap: () => onTap(i),
                         ),
                       ),
@@ -82,6 +81,7 @@ class FloatingNavBar extends StatelessWidget {
   }
 }
 
+/// Individual animated pill inside FloatingNavBar.
 class _NavTab extends StatelessWidget {
   const _NavTab({
     required this.item,
@@ -94,6 +94,7 @@ class _NavTab extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  // Builds an animated pill that highlights active tabs cleanly.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final color = selected ? palette.textPrimary : palette.textSecondary;
@@ -104,7 +105,7 @@ class _NavTab extends StatelessWidget {
         borderRadius: BorderRadius.circular(25),
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+          duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
           height: double.infinity,
           decoration: BoxDecoration(
@@ -114,10 +115,16 @@ class _NavTab extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                selected ? item.activeIcon : item.icon,
-                size: 20,
-                color: color,
+              AnimatedScale(
+                scale: selected ? 1.08 : 1.0,
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                child: AppIcon(
+                  item.icon,
+                  size: 19,
+                  color: color,
+                  strokeWidth: selected ? 2.0 : 1.6,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
