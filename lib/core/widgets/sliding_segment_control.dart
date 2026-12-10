@@ -20,14 +20,14 @@ class SegmentOption<T> {
   final Key? buttonKey;
 }
 
-/// Clean sliding segmented control with subtle elevation and zero heavy outlines.
+/// High-contrast sliding segmented control styled with subtle 021.trade gold borders.
 class SlidingSegmentControl<T> extends StatelessWidget {
   const SlidingSegmentControl({
     super.key,
     required this.options,
     required this.selectedValue,
     required this.onChanged,
-    this.height = 42,
+    this.height = 44,
   });
 
   final List<SegmentOption<T>> options;
@@ -36,7 +36,7 @@ class SlidingSegmentControl<T> extends StatelessWidget {
   final double height;
 
   @override
-  // Builds an animated sliding thumb pill beneath evenly spaced option labels.
+  // Builds a legible sliding pill beneath crisp evenly distributed option buttons.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final selectedIdx = options
@@ -48,14 +48,19 @@ class SlidingSegmentControl<T> extends StatelessWidget {
     final thumbColor = hasCustomColor
         ? selectedOption.activeColor!.withValues(alpha: 0.16)
         : palette.canvas;
+    final thumbBorderColor = hasCustomColor
+        ? selectedOption.activeColor!.withValues(alpha: 0.45)
+        : palette.gold.withValues(alpha: 0.55);
     final textActiveColor = selectedOption.activeColor ?? palette.textPrimary;
+    final textInactiveColor = palette.textPrimary.withValues(alpha: 0.8);
 
     return Container(
       height: height,
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: palette.subtleFill,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: palette.divider, width: 0.7),
       ),
       child: LayoutBuilder(
         // Computes fixed equal segment width from available parent constraints.
@@ -73,7 +78,8 @@ class SlidingSegmentControl<T> extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: thumbColor,
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: thumbBorderColor, width: 0.9),
                     boxShadow: hasCustomColor
                         ? null
                         : [
@@ -92,7 +98,7 @@ class SlidingSegmentControl<T> extends StatelessWidget {
                     Expanded(
                       child: InkWell(
                         key: option.buttonKey,
-                        borderRadius: BorderRadius.circular(9),
+                        borderRadius: BorderRadius.circular(10),
                         // Emits the tapped segment value to the caller.
                         onTap: () => onChanged(option.value),
                         child: Center(
@@ -102,11 +108,13 @@ class SlidingSegmentControl<T> extends StatelessWidget {
                               if (option.icon != null) ...[
                                 AppIcon(
                                   option.icon!,
-                                  size: 14,
+                                  size: 14.5,
                                   color: option.value == selectedValue
-                                      ? textActiveColor
-                                      : palette.textSecondary,
-                                  strokeWidth: 1.8,
+                                      ? (hasCustomColor
+                                            ? textActiveColor
+                                            : palette.gold)
+                                      : textInactiveColor,
+                                  strokeWidth: 1.9,
                                 ),
                                 const SizedBox(width: 6),
                               ],
@@ -117,14 +125,14 @@ class SlidingSegmentControl<T> extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTheme.tickerStyle(
                                     context,
-                                    fontSize: 13,
+                                    fontSize: 13.5,
                                     fontWeight: option.value == selectedValue
                                         ? FontWeight.w700
-                                        : FontWeight.w500,
+                                        : FontWeight.w600,
                                     letterSpacing: -0.1,
                                     color: option.value == selectedValue
                                         ? textActiveColor
-                                        : palette.textSecondary,
+                                        : textInactiveColor,
                                   ),
                                 ),
                               ),

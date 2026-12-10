@@ -17,16 +17,16 @@ import 'app_icon.dart';
 import 'price_flash_badge.dart';
 import 'sliding_segment_control.dart';
 
-/// Shared settings controls (Theme, Price Highlight with live sample, Rolling
-/// Numbers, and Language) reused cleanly across [SettingsScreen] and modals.
+/// Shared high-contrast settings controls (Theme, Price Highlight with live
+/// preview, Rolling Numbers, and Language) reused cleanly across [SettingsScreen]
+/// and modal bottom sheets.
 class PreferencesControls extends StatelessWidget {
   const PreferencesControls({super.key});
 
   @override
-  // Renders themed preference selectors with crisp HugeIcons indicators.
+  // Renders legible preference selectors with crisp HugeIcons and gold accents.
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final palette = context.palette;
 
     return BlocBuilder<PreferencesCubit, PreferencesState>(
       // Rebuilds preference controls cleanly whenever any user setting updates.
@@ -40,7 +40,7 @@ class PreferencesControls extends StatelessWidget {
               icon: HugeIcons.strokeRoundedMoon02,
               label: l10n.themeLabel,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             SlidingSegmentControl<ThemeMode>(
               selectedValue: state.themeMode,
               onChanged: cubit.setThemeMode,
@@ -65,12 +65,12 @@ class PreferencesControls extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             _SectionHeading(
               icon: HugeIcons.strokeRoundedSparkles,
               label: l10n.tickFlashLabel,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             SlidingSegmentControl<TickFlashStyle>(
               selectedValue: state.tickFlashStyle,
               onChanged: cubit.setTickFlashStyle,
@@ -92,7 +92,7 @@ class PreferencesControls extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             _PriceFlashPreview(
               style: state.tickFlashStyle,
               odometerEnabled: state.odometerEnabled,
@@ -102,12 +102,12 @@ class PreferencesControls extends StatelessWidget {
               enabled: state.odometerEnabled,
               onChanged: cubit.setOdometerEnabled,
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             _SectionHeading(
               icon: HugeIcons.strokeRoundedTranslate,
               label: l10n.languageLabel,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             SlidingSegmentControl<AppLanguage>(
               selectedValue: state.language,
               onChanged: cubit.setLanguage,
@@ -124,8 +124,6 @@ class PreferencesControls extends StatelessWidget {
                 ),
               ],
             ),
-            if (palette.tickFlashStyle == TickFlashStyle.off)
-              const SizedBox(height: 2),
           ],
         );
       },
@@ -157,7 +155,7 @@ class PreferencesSheet extends StatelessWidget {
 
     return AppBottomSheetSurface(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,8 +168,8 @@ class PreferencesSheet extends StatelessWidget {
                     style: AppTheme.displayStyle(
                       context,
                       fontSize: 22,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.3,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
                     ),
                   ),
                 ),
@@ -181,8 +179,8 @@ class PreferencesSheet extends StatelessWidget {
                   onPressed: () => SafeNav.pop<void>(context),
                   icon: AppIcon(
                     HugeIcons.strokeRoundedCancel01,
-                    size: 19,
-                    color: palette.textSecondary,
+                    size: 20,
+                    color: palette.textPrimary,
                   ),
                 ),
               ],
@@ -196,7 +194,7 @@ class PreferencesSheet extends StatelessWidget {
   }
 }
 
-/// Small uppercase section label paired with a subtle leading icon.
+/// Crisp high-contrast setting heading paired with a gold-tinted HugeIcon.
 class _SectionHeading extends StatelessWidget {
   const _SectionHeading({required this.icon, required this.label});
 
@@ -204,21 +202,29 @@ class _SectionHeading extends StatelessWidget {
   final String label;
 
   @override
-  // Renders icon and eyebrow label cleanly for each setting block.
+  // Renders legible icon and setting title with strong contrast.
   Widget build(BuildContext context) {
     final palette = context.palette;
 
     return Row(
       children: [
-        AppIcon(icon, size: 14, color: palette.textSecondary),
-        const SizedBox(width: 6),
-        Text(label, style: AppTheme.eyebrowStyle(context, fontSize: 11)),
+        AppIcon(icon, size: 16, color: palette.gold),
+        const SizedBox(width: 7),
+        Text(
+          label,
+          style: AppTheme.tickerStyle(
+            context,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w700,
+            color: palette.textPrimary,
+          ),
+        ),
       ],
     );
   }
 }
 
-/// Compact toggle row enabling or disabling smooth vertical digit rolling.
+/// High-contrast toggle row enabling or disabling smooth vertical digit rolling.
 class _OdometerToggleRow extends StatelessWidget {
   const _OdometerToggleRow({required this.enabled, required this.onChanged});
 
@@ -226,7 +232,7 @@ class _OdometerToggleRow extends StatelessWidget {
   final ValueChanged<bool> onChanged;
 
   @override
-  // Renders the clickable label block alongside an adaptive monochrome switch.
+  // Renders readable title/subtitle alongside an adaptive switch.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = context.l10n;
@@ -236,25 +242,26 @@ class _OdometerToggleRow extends StatelessWidget {
       // Toggles rolling digits when user taps anywhere on the row.
       onTap: () => onChanged(!enabled),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: palette.subtleFill,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: palette.divider, width: 0.7),
+          border: Border.all(color: palette.divider, width: 0.8),
         ),
         child: Row(
           children: [
             Container(
-              width: 34,
-              height: 34,
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
                 color: palette.surface,
                 borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: palette.divider, width: 0.7),
               ),
               child: Center(
                 child: AppIcon(
                   HugeIcons.strokeRoundedSorting01,
-                  size: 17,
+                  size: 18,
                   color: enabled ? palette.gain : palette.textSecondary,
                 ),
               ),
@@ -269,16 +276,17 @@ class _OdometerToggleRow extends StatelessWidget {
                     l10n.odometerLabel,
                     style: AppTheme.tickerStyle(
                       context,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: -0.1,
+                      color: palette.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 1),
+                  const SizedBox(height: 2),
                   Text(
                     l10n.odometerSubtitle,
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 12.5,
                       color: palette.textSecondary,
                     ),
                   ),
@@ -395,11 +403,11 @@ class _PriceFlashPreviewState extends State<_PriceFlashPreview> {
     final l10n = context.l10n;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
         color: palette.canvas,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.divider, width: 0.7),
+        border: Border.all(color: palette.divider, width: 0.8),
       ),
       child: Row(
         children: [
@@ -410,11 +418,12 @@ class _PriceFlashPreviewState extends State<_PriceFlashPreview> {
               children: [
                 Text(
                   _sampleStock.symbol,
-                  style: AppTheme.tickerStyle(context, fontSize: 13.5),
+                  style: AppTheme.tickerStyle(context, fontSize: 14),
                 ),
+                const SizedBox(height: 1),
                 Text(
                   l10n.tickFlashPreviewLabel,
-                  style: TextStyle(fontSize: 11, color: palette.textSecondary),
+                  style: TextStyle(fontSize: 12, color: palette.textSecondary),
                 ),
               ],
             ),

@@ -32,49 +32,66 @@ class FloatingNavBar extends StatelessWidget {
     final palette = context.palette;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        child: RepaintBoundary(
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(30),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.08),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(30),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                child: Container(
-                  height: 60,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 5,
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            palette.canvas.withValues(alpha: 0),
+            palette.canvas.withValues(alpha: 0.92),
+            palette.canvas,
+          ],
+          stops: const [0.0, 0.45, 0.88],
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+          child: RepaintBoundary(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(30),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.08),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
                   ),
-                  decoration: BoxDecoration(
-                    color: palette.navBackground,
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: palette.divider, width: 0.7),
-                  ),
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < items.length; i++)
-                        Expanded(
-                          child: _NavTab(
-                            item: items[i],
-                            selected: i == selectedIndex,
-                            // Notifies parent HomeShell when user taps this tab.
-                            onTap: () => onTap(i),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(30),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                  child: Container(
+                    height: 60,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: palette.navBackground,
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(
+                        color: palette.gold.withValues(alpha: 0.25),
+                        width: 0.8,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < items.length; i++)
+                          Expanded(
+                            child: _NavTab(
+                              item: items[i],
+                              selected: i == selectedIndex,
+                              // Notifies parent HomeShell when user taps this tab.
+                              onTap: () => onTap(i),
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -99,10 +116,15 @@ class _NavTab extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  // Builds an animated pill that highlights active tabs cleanly.
+  // Builds an animated pill with warm 021.trade gold accent and sharp contrast.
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final color = selected ? palette.textPrimary : palette.textSecondary;
+    final iconColor = selected
+        ? palette.gold
+        : palette.textPrimary.withValues(alpha: 0.72);
+    final labelColor = selected
+        ? palette.textPrimary
+        : palette.textPrimary.withValues(alpha: 0.75);
 
     return Material(
       color: Colors.transparent,
@@ -116,6 +138,12 @@ class _NavTab extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? palette.subtleFill : Colors.transparent,
             borderRadius: BorderRadius.circular(25),
+            border: selected
+                ? Border.all(
+                    color: palette.gold.withValues(alpha: 0.35),
+                    width: 0.7,
+                  )
+                : null,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -127,8 +155,8 @@ class _NavTab extends StatelessWidget {
                 child: AppIcon(
                   item.icon,
                   size: 18,
-                  color: color,
-                  strokeWidth: selected ? 2.0 : 1.6,
+                  color: iconColor,
+                  strokeWidth: selected ? 2.1 : 1.65,
                 ),
               ),
               const SizedBox(height: 2),
@@ -139,10 +167,10 @@ class _NavTab extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppTheme.tickerStyle(
                   context,
-                  fontSize: 9.5,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  fontSize: 10,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                   letterSpacing: -0.1,
-                  color: color,
+                  color: labelColor,
                 ),
               ),
             ],

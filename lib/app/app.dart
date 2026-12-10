@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -87,6 +88,14 @@ class _TradingAppState extends State<TradingApp> {
             locale: prefs.locale,
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
+            // Keeps Android/iOS status and bottom navigation bars synchronized.
+            builder: (ctx, child) {
+              final brightness = Theme.of(ctx).brightness;
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                value: AppTheme.overlayStyleFor(brightness, ctx.palette),
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
             home: HomeShell(
               marketFeed: widget.marketFeed,
               portfolioRepository: widget.portfolioRepository,

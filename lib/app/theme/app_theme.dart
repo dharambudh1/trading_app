@@ -20,7 +20,8 @@ class AppScrollBehavior extends MaterialScrollBehavior {
   }
 }
 
-/// Restrained monochrome financial palette with eye-comfortable gain/loss tones.
+/// Palette tailored to 021.trade's obsidian-and-porcelain clarity system with
+/// warm bronze-gold brand accents and accessible gain/loss tones.
 class TradingPalette extends ThemeExtension<TradingPalette> {
   const TradingPalette({
     required this.canvas,
@@ -29,6 +30,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
     required this.divider,
     required this.textPrimary,
     required this.textSecondary,
+    required this.gold,
     required this.gain,
     required this.loss,
     required this.accent,
@@ -44,6 +46,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
   final Color divider;
   final Color textPrimary;
   final Color textSecondary;
+  final Color gold;
   final Color gain;
   final Color loss;
   final Color accent;
@@ -53,30 +56,32 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
   final bool odometerEnabled;
 
   static const dark = TradingPalette(
-    canvas: Color(0xFF0A0B0E),
-    surface: Color(0xFF13151A),
-    subtleFill: Color(0xFF1C1F27),
-    divider: Color(0x14FFFFFF), // 8% white hairline
-    textPrimary: Color(0xFFF3F4F6),
-    textSecondary: Color(0xFF8B909E),
-    gain: Color(0xFF22AB94), // TradingView-inspired calm teal-emerald
-    loss: Color(0xFFEF5350), // TradingView-inspired warm coral-red
-    accent: Color(0xFFF3F4F6),
-    navBackground: Color(0xE615171E),
-    onAccent: Color(0xFF0A0B0E),
+    canvas: Color(0xFF09090B),
+    surface: Color(0xFF141417),
+    subtleFill: Color(0xFF222227),
+    divider: Color(0x22FFFFFF),
+    textPrimary: Color(0xFFFAFAFA),
+    textSecondary: Color(0xFFD4D4D8),
+    gold: Color(0xFFD8BE86),
+    gain: Color(0xFF00BB7F),
+    loss: Color(0xFFEF5350),
+    accent: Color(0xFFFAFAFA),
+    navBackground: Color(0xEB141417),
+    onAccent: Color(0xFF09090B),
   );
 
   static const light = TradingPalette(
     canvas: Color(0xFFFFFFFF),
-    surface: Color(0xFFF7F8FA),
-    subtleFill: Color(0xFFECEEF2),
-    divider: Color(0x12000000), // 7% black hairline
-    textPrimary: Color(0xFF0F1115),
-    textSecondary: Color(0xFF6B7280),
-    gain: Color(0xFF088770),
-    loss: Color(0xFFD93842),
-    accent: Color(0xFF0F1115),
-    navBackground: Color(0xEEFFFFFF),
+    surface: Color(0xFFF6F6F8),
+    subtleFill: Color(0xFFE7E7EC),
+    divider: Color(0x1F09090B),
+    textPrimary: Color(0xFF09090B),
+    textSecondary: Color(0xFF3F3F46),
+    gold: Color(0xFF8C6414),
+    gain: Color(0xFF007956),
+    loss: Color(0xFFC92A37),
+    accent: Color(0xFF09090B),
+    navBackground: Color(0xF2FFFFFF),
     onAccent: Color(0xFFFFFFFF),
   );
 
@@ -96,6 +101,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
     Color? divider,
     Color? textPrimary,
     Color? textSecondary,
+    Color? gold,
     Color? gain,
     Color? loss,
     Color? accent,
@@ -111,6 +117,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
       divider: divider ?? this.divider,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
+      gold: gold ?? this.gold,
       gain: gain ?? this.gain,
       loss: loss ?? this.loss,
       accent: accent ?? this.accent,
@@ -135,6 +142,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
       divider: Color.lerp(divider, other.divider, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
+      gold: Color.lerp(gold, other.gold, t)!,
       gain: Color.lerp(gain, other.gain, t)!,
       loss: Color.lerp(loss, other.loss, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
@@ -153,15 +161,14 @@ extension TradingThemeX on BuildContext {
 }
 
 abstract final class AppTheme {
-  static const double floatingNavClearance = 96;
+  static const double floatingNavClearance = 118;
 
-  /// Multi-font editorial stack inspired by ionio.ai:
-  /// - PlayfairDisplay: Editorial screen titles, dialog headers & display moments
-  /// - SpaceGrotesk: Tickers, navigation tabs, hero currency figures & CTAs
-  /// - JetBrainsMono: Technical eyebrows, live counters, IDs & tabular market prices
-  /// - Inter: Clean UI body, company names & form labels
+  /// Clean geometric typography inspired by 021.trade:
+  /// - SpaceGrotesk: Crisp modern brand titles, screen headers & stock tickers
+  /// - Inter: High-contrast readable UI labels, subtitles & forms
+  /// - JetBrainsMono: Tabular prices, live ticks, P&L & uppercase eyebrows
   static const String uiFont = 'Inter';
-  static const String displayFont = 'PlayfairDisplay';
+  static const String displayFont = 'SpaceGrotesk';
   static const String tickerFont = 'SpaceGrotesk';
   static const String monoFont = 'JetBrainsMono';
   static const List<String> monoFallback = [uiFont];
@@ -170,13 +177,13 @@ abstract final class AppTheme {
     FontFeature.tabularFigures(),
   ];
 
-  // Returns Playfair Display editorial style for screen titles and dialogs.
+  // Returns clean 021.trade geometric display style for titles and dialogs.
   static TextStyle displayStyle(
     BuildContext context, {
     double fontSize = 22,
-    FontWeight fontWeight = FontWeight.w600,
+    FontWeight fontWeight = FontWeight.w700,
     FontStyle fontStyle = FontStyle.normal,
-    double letterSpacing = -0.4,
+    double letterSpacing = -0.5,
     Color? color,
   }) {
     return TextStyle(
@@ -286,6 +293,24 @@ abstract final class AppTheme {
     ),
   );
 
+  // Computes system status & navigation bar overlay styling matching active theme.
+  static SystemUiOverlayStyle overlayStyleFor(
+    Brightness brightness,
+    TradingPalette palette,
+  ) {
+    final isDark = brightness == Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+      statusBarBrightness: brightness,
+      systemNavigationBarColor: palette.canvas,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness: isDark
+          ? Brightness.light
+          : Brightness.dark,
+    );
+  }
+
   // Assembles shared Material 3 theme rules, component shapes, and typography.
   static ThemeData _build(Brightness brightness, TradingPalette palette) {
     final base = ThemeData(
@@ -312,15 +337,13 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleSpacing: 18,
-        systemOverlayStyle: brightness == Brightness.dark
-            ? SystemUiOverlayStyle.light
-            : SystemUiOverlayStyle.dark,
+        systemOverlayStyle: overlayStyleFor(brightness, palette),
         titleTextStyle: TextStyle(
           fontFamily: displayFont,
           color: palette.textPrimary,
-          fontSize: 25,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.5,
+          fontSize: 23,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.6,
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -334,8 +357,8 @@ abstract final class AppTheme {
           fontFamily: displayFont,
           color: palette.textPrimary,
           fontSize: 20,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.3,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.4,
         ),
       ),
       snackBarTheme: SnackBarThemeData(
