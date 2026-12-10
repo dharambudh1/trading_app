@@ -34,20 +34,26 @@ class PreferencesCubit extends Cubit<PreferencesState> {
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
-    if (state.themeMode == mode) return;
+    if (isClosed || state.themeMode == mode) return;
     emit(state.copyWith(themeMode: mode));
-    await _store.setString(StorageKeys.themeMode, mode.name);
+    try {
+      await _store.setString(StorageKeys.themeMode, mode.name);
+    } catch (_) {}
   }
 
   Future<void> setLanguage(AppLanguage language) async {
-    if (state.language == language) return;
+    if (isClosed || state.language == language) return;
     emit(state.copyWith(language: language));
-    await _store.setString(StorageKeys.localeCode, language.code);
+    try {
+      await _store.setString(StorageKeys.localeCode, language.code);
+    } catch (_) {}
   }
 
   Future<void> setTickFlashStyle(TickFlashStyle style) async {
-    if (state.tickFlashStyle == style) return;
+    if (isClosed || state.tickFlashStyle == style) return;
     emit(state.copyWith(tickFlashStyle: style));
-    await _store.setString(StorageKeys.tickFlashStyle, style.code);
+    try {
+      await _store.setString(StorageKeys.tickFlashStyle, style.code);
+    } catch (_) {}
   }
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/navigation/safe_navigation.dart';
 import '../../../../domain/watchlist/watchlist.dart';
 import '../../cubit/watchlist_cubit.dart';
 import '../../cubit/watchlist_state.dart';
@@ -80,7 +81,7 @@ class WatchlistSelectorBar extends StatelessWidget {
   static Future<void> showCreateWatchlistDialog(BuildContext context) async {
     final cubit = context.read<WatchlistCubit>();
     final l10n = context.l10n;
-    await showDialog<void>(
+    await SafeNav.showAppDialog<void>(
       context: context,
       builder: (_) => _WatchlistNameDialog(
         title: l10n.createWatchlistDialogTitle,
@@ -97,7 +98,7 @@ class WatchlistSelectorBar extends StatelessWidget {
   ) async {
     final cubit = context.read<WatchlistCubit>();
     final l10n = context.l10n;
-    await showDialog<void>(
+    await SafeNav.showAppDialog<void>(
       context: context,
       builder: (_) => _WatchlistNameDialog(
         title: l10n.renameWatchlistDialogTitle,
@@ -112,11 +113,10 @@ class WatchlistSelectorBar extends StatelessWidget {
     BuildContext context,
     Watchlist watchlist,
   ) async {
-    final palette = context.palette;
     final cubit = context.read<WatchlistCubit>();
     final l10n = context.l10n;
 
-    final confirmed = await showDialog<bool>(
+    final confirmed = await SafeNav.showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.deleteWatchlistDialogTitle),
@@ -128,15 +128,15 @@ class WatchlistSelectorBar extends StatelessWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
+            onPressed: () => SafeNav.pop(ctx, false),
             child: Text(l10n.cancelButton),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: palette.loss,
+              backgroundColor: ctx.palette.loss,
               foregroundColor: Colors.white,
             ),
-            onPressed: () => Navigator.of(ctx).pop(true),
+            onPressed: () => SafeNav.pop(ctx, true),
             child: Text(l10n.deleteButton),
           ),
         ],
@@ -144,7 +144,15 @@ class WatchlistSelectorBar extends StatelessWidget {
     );
 
     if (confirmed == true) {
-      await cubit.deleteWatchlist(watchlist.id);
+      try {
+        await cubit.deleteWatchlist(watchlist.id);
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.actionFailedGeneric)),
+          );
+        }
+      }
     }
   }
 }
@@ -187,9 +195,18 @@ class _WatchlistNameDialogState extends State<_WatchlistNameDialog> {
 
   Future<void> _submit() async {
     if (_submitting) return;
-    setState(() => _submitting = true);
+    setState(() {
+      _submitting = true;
+      _failure = null;
+    });
 
-    final failure = await widget.onSubmit(_controller.text);
+    WatchlistNameFailure? failure;
+    try {
+      failure = await widget.onSubmit(_controller.text);
+    } catch (_) {
+      failure = const WatchlistNameFailure(WatchlistNameCode.saveFailed);
+    }
+
     if (!mounted) return;
 
     if (failure != null) {
@@ -198,7 +215,7 @@ class _WatchlistNameDialogState extends State<_WatchlistNameDialog> {
         _submitting = false;
       });
     } else {
-      Navigator.of(context).pop();
+      await SafeNav.pop(context);
     }
   }
 
@@ -228,7 +245,7 @@ class _WatchlistNameDialogState extends State<_WatchlistNameDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: _submitting ? null : () => Navigator.of(context).pop(),
+          onPressed: _submitting ? null : () => SafeNav.pop(context),
           child: Text(l10n.cancelButton),
         ),
         FilledButton(

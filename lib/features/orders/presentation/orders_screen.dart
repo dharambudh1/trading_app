@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/stock_universe.dart';
 import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/navigation/safe_navigation.dart';
 import '../../../core/widgets/empty_state_view.dart';
 import '../../../core/widgets/preferences_sheet.dart';
 import '../../../domain/portfolio/order.dart';
@@ -125,9 +126,8 @@ class OrdersScreen extends StatelessWidget {
   }
 
   Future<void> _confirmReset(BuildContext context) async {
-    final palette = context.palette;
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await SafeNav.showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.resetAccountDialogTitle),
@@ -138,15 +138,15 @@ class OrdersScreen extends StatelessWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
+            onPressed: () => SafeNav.pop(ctx, false),
             child: Text(l10n.cancelButton),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: palette.loss,
+              backgroundColor: ctx.palette.loss,
               foregroundColor: Colors.white,
             ),
-            onPressed: () => Navigator.of(ctx).pop(true),
+            onPressed: () => SafeNav.pop(ctx, true),
             child: Text(l10n.resetButton),
           ),
         ],
@@ -154,7 +154,15 @@ class OrdersScreen extends StatelessWidget {
     );
 
     if (confirmed == true) {
-      await portfolioRepository.resetDemoAccount();
+      try {
+        await portfolioRepository.resetDemoAccount();
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.actionFailedGeneric)),
+          );
+        }
+      }
     }
   }
 }

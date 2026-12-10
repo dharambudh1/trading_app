@@ -55,6 +55,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tickFlashOff => 'बंद';
 
   @override
+  String get tickFlashPreviewLabel => 'पूर्वावलोकन';
+
+  @override
   String get languageLabel => 'भाषा';
 
   @override
@@ -177,6 +180,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchStocksHint => 'सिंबल, कंपनी या सेक्टर खोजें...';
+
+  @override
+  String get noMatchingStocks => 'कोई मिलता-जुलता स्टॉक नहीं';
+
+  @override
+  String get actionFailedGeneric => 'कुछ गलत हो गया। कृपया पुनः प्रयास करें।';
 
   @override
   String get exchangeNse => 'NSE';

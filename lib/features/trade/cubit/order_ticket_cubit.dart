@@ -62,6 +62,12 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
       );
     }
 
+    if (isClosed) {
+      return OrderExecutionResult.failure(
+        const OrderValidationFailure(OrderValidationCode.generic),
+      );
+    }
+
     emit(
       state.copyWith(
         isSubmitting: true,
@@ -70,21 +76,34 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
       ),
     );
 
-    final result = await _portfolioRepository.placeMarketOrder(
-      symbol: state.symbol,
-      side: state.side,
-      rawQuantity: state.rawQuantity,
-    );
-
-    if (!isClosed) {
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          submitFailure: () => result.isSuccess ? null : result.failure,
-        ),
+    try {
+      final result = await _portfolioRepository.placeMarketOrder(
+        symbol: state.symbol,
+        side: state.side,
+        rawQuantity: state.rawQuantity,
       );
-    }
 
-    return result;
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            submitFailure: () => result.isSuccess ? null : result.failure,
+          ),
+        );
+      }
+
+      return result;
+    } catch (_) {
+      const failure = OrderValidationFailure(OrderValidationCode.generic);
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            submitFailure: () => failure,
+          ),
+        );
+      }
+      return OrderExecutionResult.failure(failure);
+    }
   }
 }

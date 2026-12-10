@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/navigation/safe_navigation.dart';
 import '../../../domain/portfolio/holding.dart';
 import '../../../domain/portfolio/order.dart';
 
@@ -161,7 +162,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                 height: 50,
                 child: FilledButton(
                   key: const ValueKey('confirmation_done_button'),
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: () => SafeNav.pop(context),
                   child: Text(
                     l10n.doneButton,
                     style: AppTheme.tickerStyle(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n_extensions.dart';
+import '../../core/navigation/safe_navigation.dart';
 import '../../core/widgets/floating_nav_bar.dart';
 import '../../domain/market/market_feed.dart';
 import '../../domain/portfolio/portfolio_repository.dart';
@@ -28,7 +29,8 @@ class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
 
   void _openBuySellTicket(String symbol) {
-    Navigator.of(context).push(
+    SafeNav.push(
+      context,
       MaterialPageRoute<void>(
         builder: (_) => BuySellTicketScreen(
           initialSymbol: symbol,

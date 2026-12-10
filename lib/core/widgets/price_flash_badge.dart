@@ -35,9 +35,8 @@ int computeChangedTailStart(String previous, String next) {
 /// Displays live LTP, day change, and change % with a calm, eye-comfortable
 /// TradingView-inspired directional fade isolated inside a [RepaintBoundary].
 ///
-/// Prices always update instantaneously on every tick while visual flash cues
-/// are rate-limited with a refractory cooldown so rapid feeds never strobe,
-/// and digits stay horizontally stationary with zero layout shift.
+/// All three [TickFlashStyle] modes keep identical geometry so toggling the
+/// preference never resizes or shifts numbers across live lists.
 class PriceFlashBadge extends StatefulWidget {
   const PriceFlashBadge({
     super.key,
@@ -58,11 +57,14 @@ class PriceFlashBadge extends StatefulWidget {
 
 class _PriceFlashBadgeState extends State<PriceFlashBadge>
     with SingleTickerProviderStateMixin {
-  // Refreshes faster than these animation progress thresholds update the text
-  // value immediately without re-peaking brightness into a rapid strobe.
   static const double _sameDirectionCooldown = 0.65;
   static const double _reverseDirectionCooldown = 0.35;
   static const double _indicatorSlotWidth = 7.5;
+  static const double _badgeHorizontalPadding = 6;
+  static const EdgeInsets _badgePadding = EdgeInsets.symmetric(
+    horizontal: _badgeHorizontalPadding,
+    vertical: 2,
+  );
 
   late final AnimationController _flashController;
   late StockQuote _quote;
@@ -108,6 +110,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
   }
 
   void _onQuoteChanged() {
+    if (!mounted) return;
     final prevFormatted = _quote.lastPrice.formatInr();
     final next = widget.quoteListenable.value;
     final nextFormatted = next.lastPrice.formatInr();
@@ -153,8 +156,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
         : (_flashDirection == TickDirection.down
             ? palette.loss
             : palette.textPrimary);
-    final showSideBar = flashStyle != TickFlashStyle.off &&
-        widget.crossAxisAlignment == CrossAxisAlignment.end;
+    final reserveEndSlot = widget.crossAxisAlignment == CrossAxisAlignment.end;
 
     return RepaintBoundary(
       child: Column(
@@ -180,11 +182,11 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
 
               final softWashColor =
                   active && flashStyle == TickFlashStyle.softFade
-                      ? tickColor.withValues(alpha: 0.07 * intensity)
+                      ? tickColor.withValues(alpha: 0.14 * intensity)
                       : Colors.transparent;
 
               final Widget priceWidget;
-              if (!active) {
+              if (!active || flashStyle == TickFlashStyle.off) {
                 priceWidget = Text(priceText, style: baseStyle);
               } else if (flashStyle == TickFlashStyle.softFade) {
                 priceWidget = Text(
@@ -193,7 +195,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
                     color: Color.lerp(
                       palette.textPrimary,
                       tickColor,
-                      0.85 * intensity,
+                      0.9 * intensity,
                     ),
                   ),
                 );
@@ -205,7 +207,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
                 final tailColor = Color.lerp(
                   palette.textPrimary,
                   tickColor,
-                  0.9 * intensity,
+                  0.92 * intensity,
                 );
                 priceWidget = Text.rich(
                   TextSpan(
@@ -223,10 +225,6 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
                 );
               }
 
-              if (flashStyle == TickFlashStyle.off) {
-                return priceWidget;
-              }
-
               return Row(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -237,12 +235,7 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
                       borderRadius: BorderRadius.circular(5),
                     ),
                     child: Padding(
-                      padding: flashStyle == TickFlashStyle.softFade
-                          ? const EdgeInsets.symmetric(
-                              horizontal: 5,
-                              vertical: 1,
-                            )
-                          : EdgeInsets.zero,
+                      padding: _badgePadding,
                       child: priceWidget,
                     ),
                   ),
@@ -277,14 +270,11 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
             const SizedBox(height: 2),
             Padding(
               padding: EdgeInsets.only(
-                left: flashStyle == TickFlashStyle.softFade &&
-                        widget.crossAxisAlignment == CrossAxisAlignment.start
-                    ? 5
+                left: widget.crossAxisAlignment == CrossAxisAlignment.start
+                    ? _badgeHorizontalPadding
                     : 0,
-                right: showSideBar
-                    ? (flashStyle == TickFlashStyle.softFade
-                        ? _indicatorSlotWidth + 5
-                        : _indicatorSlotWidth)
+                right: reserveEndSlot
+                    ? _indicatorSlotWidth + _badgeHorizontalPadding
                     : 0,
               ),
               child: Text(

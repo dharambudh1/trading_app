@@ -85,5 +85,6 @@ extension WatchlistNameFailureL10nX on WatchlistNameFailure {
           l10n.watchlistErrTooLong(maxLength ?? WatchlistCubit.maxNameLength),
         WatchlistNameCode.duplicate =>
           l10n.watchlistErrDuplicate(name ?? ''),
+        WatchlistNameCode.saveFailed => l10n.actionFailedGeneric,
       };
 }

@@ -47,6 +47,7 @@ class HoldingsCubit extends Cubit<HoldingsState> {
   ValueListenable<PortfolioSummary> get summaryListenable => _summaryNotifier;
 
   void setSort(HoldingSortField field) {
+    if (isClosed) return;
     final bool nextAscending;
     if (state.sortBy == field) {
       nextAscending = !state.sortAscending;
@@ -72,6 +73,7 @@ class HoldingsCubit extends Cubit<HoldingsState> {
   }
 
   void _onPortfolioChanged() {
+    if (isClosed) return;
     final holdings = _portfolioRepository.currentSnapshot.holdings;
     _summaryNotifier.value = _computeSummary(holdings, _marketFeed);
 
@@ -91,6 +93,7 @@ class HoldingsCubit extends Cubit<HoldingsState> {
   }
 
   void _onMarketTick(StockQuote tick) {
+    if (isClosed) return;
     final holdings = _portfolioRepository.currentSnapshot.holdings;
     if (!holdings.containsKey(tick.symbol)) return;
 

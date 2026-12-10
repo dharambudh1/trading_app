@@ -1,10 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/preferences/preferences_cubit.dart';
 import '../../app/preferences/preferences_state.dart';
 import '../../app/theme/app_theme.dart';
+import '../../domain/market/stock_quote.dart';
+import '../constants/stock_universe.dart';
 import '../l10n/l10n_extensions.dart';
+import '../money/money.dart';
+import '../navigation/safe_navigation.dart';
+import 'app_bottom_sheet_surface.dart';
+import 'price_flash_badge.dart';
 import 'sliding_segment_control.dart';
 
 /// Quiet AppBar button opening Theme & Language preferences.
@@ -28,18 +36,15 @@ class PreferencesButton extends StatelessWidget {
   }
 }
 
-/// Modal sheet exposing Theme Mode (System / Dark / Light) and Language switchers.
+/// Modal sheet exposing Theme Mode, Price Flash style (with live preview),
+/// and Language switchers. Uses [AppBottomSheetSurface] so theme changes repaint
+/// the entire modal seamlessly with zero color mismatch.
 class PreferencesSheet extends StatelessWidget {
   const PreferencesSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
+    return SafeNav.showSheet<void>(
       context: context,
-      showDragHandle: true,
-      backgroundColor: context.palette.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => BlocProvider.value(
         value: context.read<PreferencesCubit>(),
         child: const PreferencesSheet(),
@@ -51,9 +56,9 @@ class PreferencesSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return SafeArea(
+    return AppBottomSheetSurface(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         child: BlocBuilder<PreferencesCubit, PreferencesState>(
           builder: (context, state) {
             final cubit = context.read<PreferencesCubit>();
@@ -127,6 +132,8 @@ class PreferencesSheet extends StatelessWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: 10),
+                _PriceFlashPreview(style: state.tickFlashStyle),
                 const SizedBox(height: 18),
                 Text(
                   l10n.languageLabel,
@@ -153,6 +160,129 @@ class PreferencesSheet extends StatelessWidget {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+/// Self-contained preview card inside [PreferencesSheet] that pulses sample
+/// up/down ticks whenever [style] changes and periodically so users immediately
+/// see how Digits, Glow, and Off differ without squinting through the sheet scrim.
+class _PriceFlashPreview extends StatefulWidget {
+  const _PriceFlashPreview({required this.style});
+
+  final TickFlashStyle style;
+
+  @override
+  State<_PriceFlashPreview> createState() => _PriceFlashPreviewState();
+}
+
+class _PriceFlashPreviewState extends State<_PriceFlashPreview> {
+  static final _sampleStock = StockUniverse.all.first;
+  static const _sequencePrices = [129440, 129515, 129470, 129610];
+
+  late final ValueNotifier<StockQuote> _previewQuote;
+  Timer? _timer;
+  int _step = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _previewQuote = ValueNotifier<StockQuote>(
+      StockQuote(
+        symbol: _sampleStock.symbol,
+        lastPrice: Money.fromPaise(_sequencePrices.first),
+        previousClose: _sampleStock.startingPrice,
+        previousTickPrice: _sampleStock.startingPrice,
+        tickSequence: 0,
+        direction: TickDirection.up,
+        updatedAt: DateTime.now(),
+      ),
+    );
+    _timer = Timer.periodic(
+      const Duration(milliseconds: 1800),
+      (_) => _emitNextTick(),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _PriceFlashPreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.style != widget.style) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _emitNextTick();
+        }
+      });
+    }
+  }
+
+  void _emitNextTick() {
+    if (!mounted) return;
+    final prev = _previewQuote.value;
+    _step = (_step + 1) % _sequencePrices.length;
+    final nextPrice = Money.fromPaise(_sequencePrices[_step]);
+    final dir = nextPrice >= prev.lastPrice
+        ? TickDirection.up
+        : TickDirection.down;
+
+    _previewQuote.value = StockQuote(
+      symbol: prev.symbol,
+      lastPrice: nextPrice,
+      previousClose: prev.previousClose,
+      previousTickPrice: prev.lastPrice,
+      tickSequence: prev.tickSequence + 1,
+      direction: dir,
+      updatedAt: DateTime.now(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _previewQuote.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final l10n = context.l10n;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: palette.canvas,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: palette.divider, width: 0.7),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _sampleStock.symbol,
+                  style: AppTheme.tickerStyle(context, fontSize: 13.5),
+                ),
+                Text(
+                  l10n.tickFlashPreviewLabel,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: palette.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          PriceFlashBadge(
+            key: const ValueKey('flash_preview_badge'),
+            quoteListenable: _previewQuote,
+            priceFontSize: 14.5,
+          ),
+        ],
       ),
     );
   }

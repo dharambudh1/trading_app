@@ -16,6 +16,7 @@
   "tickFlashTrailing": "Digits",
   "tickFlashSoftFade": "Glow",
   "tickFlashOff": "Off",
+  "tickFlashPreviewLabel": "Preview",
   "languageLabel": "Language",
   "languageEnglish": "English",
   "languageHindi": "हिन्दी",
@@ -78,6 +79,8 @@
   "stockPickerTitle": "Add Stocks to Watchlist",
   "doneButton": "Done",
   "searchStocksHint": "Search symbol, company, or sector...",
+  "noMatchingStocks": "No matching stocks",
+  "actionFailedGeneric": "Something went wrong. Please try again.",
   "exchangeNse": "NSE",
 
   "sectorEnergyRetail": "Energy & Retail",

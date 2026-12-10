@@ -112,7 +112,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
       accent: Color.lerp(accent, other.accent, t)!,
       navBackground: Color.lerp(navBackground, other.navBackground, t)!,
       onAccent: Color.lerp(onAccent, other.onAccent, t)!,
-      tickFlashStyle: t < 0.5 ? tickFlashStyle : other.tickFlashStyle,
+      tickFlashStyle: t == 0 ? tickFlashStyle : other.tickFlashStyle,
     );
   }
 }
@@ -284,6 +284,22 @@ abstract final class AppTheme {
           fontSize: 20,
           fontWeight: FontWeight.w600,
           letterSpacing: -0.3,
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: palette.surface,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: palette.textSecondary.withValues(alpha: 0.35),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: palette.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: palette.divider, width: 0.7),
         ),
       ),
       dividerTheme: DividerThemeData(

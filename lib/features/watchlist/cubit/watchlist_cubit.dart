@@ -7,7 +7,7 @@ import '../../../domain/watchlist/watchlist.dart';
 import '../../../domain/watchlist/watchlist_repository.dart';
 import 'watchlist_state.dart';
 
-enum WatchlistNameCode { empty, tooLong, duplicate }
+enum WatchlistNameCode { empty, tooLong, duplicate, saveFailed }
 
 class WatchlistNameFailure extends Equatable {
   const WatchlistNameFailure(
@@ -46,6 +46,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
   }
 
   void selectWatchlist(String id) {
+    if (isClosed) return;
     if (state.activeWatchlistId == id) return;
     if (!state.watchlists.any((w) => w.id == id)) return;
 
@@ -58,6 +59,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
   }
 
   void toggleEditMode() {
+    if (isClosed) return;
     emit(state.copyWith(isEditMode: !state.isEditMode));
   }
 
@@ -86,11 +88,15 @@ class WatchlistCubit extends Cubit<WatchlistState> {
   }
 
   /// Creates a new empty watchlist and switches to it.
-  /// Returns a typed [WatchlistNameFailure] if invalid, otherwise `null`.
+  /// Returns a typed [WatchlistNameFailure] if invalid or save fails, else `null`.
   Future<WatchlistNameFailure?> createWatchlist(String rawName) async {
+    if (isClosed) {
+      return const WatchlistNameFailure(WatchlistNameCode.saveFailed);
+    }
     final failure = validateName(rawName);
     if (failure != null) return failure;
 
+    final previous = state;
     final created = Watchlist(
       id: 'wl_${_uuid.v4()}',
       name: rawName.trim(),
@@ -103,7 +109,11 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       isEditMode: false,
     );
     emit(next);
-    await _persist(next);
+    final saved = await _persist(next);
+    if (!saved) {
+      if (!isClosed) emit(previous);
+      return const WatchlistNameFailure(WatchlistNameCode.saveFailed);
+    }
     return null;
   }
 
@@ -112,9 +122,13 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     String id,
     String rawName,
   ) async {
+    if (isClosed) {
+      return const WatchlistNameFailure(WatchlistNameCode.saveFailed);
+    }
     final failure = validateName(rawName, excludingId: id);
     if (failure != null) return failure;
 
+    final previous = state;
     final trimmed = rawName.trim();
     final updated = [
       for (final w in state.watchlists)
@@ -122,11 +136,16 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     ];
     final next = state.copyWith(watchlists: updated);
     emit(next);
-    await _persist(next);
+    final saved = await _persist(next);
+    if (!saved) {
+      if (!isClosed) emit(previous);
+      return const WatchlistNameFailure(WatchlistNameCode.saveFailed);
+    }
     return null;
   }
 
   Future<void> deleteWatchlist(String id) async {
+    if (isClosed) return;
     final index = state.watchlists.indexWhere((w) => w.id == id);
     if (index == -1) return;
 
@@ -152,7 +171,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
   }
 
   Future<void> addStock(String watchlistId, String symbol) async {
-    if (!StockUniverse.contains(symbol)) return;
+    if (isClosed || !StockUniverse.contains(symbol)) return;
     final updated = [
       for (final w in state.watchlists)
         if (w.id == watchlistId && !w.symbols.contains(symbol))
@@ -166,6 +185,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
   }
 
   Future<void> removeStock(String watchlistId, String symbol) async {
+    if (isClosed) return;
     final updated = [
       for (final w in state.watchlists)
         if (w.id == watchlistId)
@@ -202,6 +222,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     int oldIndex,
     int targetIndex,
   ) async {
+    if (isClosed) return;
     final target = _findWatchlist(watchlistId);
     if (target == null || target.symbols.length < 2) return;
     if (oldIndex < 0 || oldIndex >= target.symbols.length) return;
@@ -222,12 +243,17 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     await _persist(next);
   }
 
-  Future<void> _persist(WatchlistState target) {
-    return _repository.save(
-      WatchlistCollection(
-        watchlists: target.watchlists,
-        activeWatchlistId: target.activeWatchlistId,
-      ),
-    );
+  Future<bool> _persist(WatchlistState target) async {
+    try {
+      await _repository.save(
+        WatchlistCollection(
+          watchlists: target.watchlists,
+          activeWatchlistId: target.activeWatchlistId,
+        ),
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 }

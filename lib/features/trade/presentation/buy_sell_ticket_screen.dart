@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/stock_universe.dart';
 import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/navigation/safe_navigation.dart';
+import '../../../core/widgets/app_bottom_sheet_surface.dart';
 import '../../../core/widgets/price_flash_badge.dart';
 import '../../../core/widgets/sliding_segment_control.dart';
 import '../../../domain/market/market_feed.dart';
@@ -83,82 +85,78 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
   }
 
   Future<void> _pickStock(BuildContext context, String currentSymbol) async {
-    final palette = context.palette;
-    final l10n = context.l10n;
-
-    final chosen = await showModalBottomSheet<String>(
+    final chosen = await SafeNav.showSheet<String>(
       context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      backgroundColor: palette.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(ctx).height * 0.72,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-                child: Text(
-                  l10n.selectStockTitle,
-                  style: AppTheme.displayStyle(
-                    context,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.3,
+      builder: (ctx) {
+        final sheetPalette = ctx.palette;
+        final sheetL10n = ctx.l10n;
+        return AppBottomSheetSurface(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(ctx).height * 0.72,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                  child: Text(
+                    sheetL10n.selectStockTitle,
+                    style: AppTheme.displayStyle(
+                      ctx,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                 ),
-              ),
-              const Divider(),
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: StockUniverse.all.length,
-                  separatorBuilder: (_, _) => const Divider(indent: 18),
-                  itemBuilder: (ctx, index) {
-                    final stock = StockUniverse.all[index];
-                    final selected = stock.symbol == currentSymbol;
-                    return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 2,
-                      ),
-                      onTap: () => Navigator.of(ctx).pop(stock.symbol),
-                      title: Text(
-                        stock.symbol,
-                        style: AppTheme.tickerStyle(
-                          context,
-                          fontSize: 15,
-                          fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                const Divider(),
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: StockUniverse.all.length,
+                    separatorBuilder: (_, _) => const Divider(indent: 18),
+                    itemBuilder: (ctx, index) {
+                      final stock = StockUniverse.all[index];
+                      final selected = stock.symbol == currentSymbol;
+                      return ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 2,
                         ),
-                      ),
-                      subtitle: Text(
-                        stock.companyName,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: palette.textSecondary,
+                        onTap: () => SafeNav.pop(ctx, stock.symbol),
+                        title: Text(
+                          stock.symbol,
+                          style: AppTheme.tickerStyle(
+                            ctx,
+                            fontSize: 15,
+                            fontWeight:
+                                selected ? FontWeight.w700 : FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      trailing: PriceFlashBadge(
-                        quoteListenable:
-                            widget.marketFeed.watchSymbol(stock.symbol),
-                        priceFontSize: 14,
-                        showDayChange: false,
-                      ),
-                    );
-                  },
+                        subtitle: Text(
+                          stock.companyName,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: sheetPalette.textSecondary,
+                          ),
+                        ),
+                        trailing: PriceFlashBadge(
+                          quoteListenable:
+                              widget.marketFeed.watchSymbol(stock.symbol),
+                          priceFontSize: 14,
+                          showDayChange: false,
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
 
     if (chosen != null && context.mounted) {
@@ -180,10 +178,11 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
     final result = await cubit.submitOrder();
     if (!context.mounted) return;
 
-    if (result.isSuccess) {
+    if (result.isSuccess && result.order != null && result.snapshot != null) {
       final snapshot = result.snapshot!;
       final order = result.order!;
-      await Navigator.of(context).pushReplacement(
+      await SafeNav.pushReplacement(
+        context,
         MaterialPageRoute<void>(
           builder: (_) => OrderConfirmationScreen(
             order: order,

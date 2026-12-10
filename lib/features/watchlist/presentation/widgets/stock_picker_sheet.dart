@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/stock_universe.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/navigation/safe_navigation.dart';
+import '../../../../core/widgets/app_bottom_sheet_surface.dart';
 import '../../../../core/widgets/price_flash_badge.dart';
 import '../../../../domain/market/market_feed.dart';
 import '../../cubit/watchlist_cubit.dart';
@@ -30,7 +32,6 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     final l10n = context.l10n;
 
     final filtered = StockUniverse.all.where((stock) {
@@ -42,13 +43,14 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
           localizedSector.contains(q);
     }).toList();
 
-    return SafeArea(
+    return AppBottomSheetSurface(
       child: DraggableScrollableSheet(
         initialChildSize: 0.82,
         minChildSize: 0.5,
         maxChildSize: 0.94,
         expand: false,
         builder: (context, scrollController) {
+          final sheetPalette = context.palette;
           return Column(
             children: [
               Padding(
@@ -67,7 +69,7 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                       ),
                     ),
                     TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: () => SafeNav.pop(context),
                       child: Text(l10n.doneButton),
                     ),
                   ],
@@ -86,89 +88,104 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
               ),
               const Divider(),
               Expanded(
-                child: BlocBuilder<WatchlistCubit, WatchlistState>(
-                  builder: (context, state) {
-                    final target = state.watchlists
-                        .where((w) => w.id == widget.watchlistId)
-                        .toList();
-                    final selectedSymbols = target.isEmpty
-                        ? const <String>{}
-                        : target.first.symbols.toSet();
-
-                    return ListView.separated(
-                      controller: scrollController,
-                      itemCount: filtered.length,
-                      separatorBuilder: (_, _) => const Divider(indent: 16),
-                      itemBuilder: (context, index) {
-                        final stock = filtered[index];
-                        final isAdded = selectedSymbols.contains(stock.symbol);
-
-                        return ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 3,
+                child: filtered.isEmpty
+                    ? Center(
+                        child: Text(
+                          l10n.noMatchingStocks,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: sheetPalette.textSecondary,
                           ),
-                          onTap: () => context
-                              .read<WatchlistCubit>()
-                              .toggleStock(widget.watchlistId, stock.symbol),
-                          title: Text(
-                            stock.symbol,
-                            style: AppTheme.tickerStyle(
-                              context,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          subtitle: Text.rich(
-                            TextSpan(
-                              text: stock.companyName,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: palette.textSecondary,
-                              ),
-                              children: [
-                                TextSpan(
-                                  text: ' · ${stock.sector.localize(l10n)}',
-                                  style: AppTheme.monoStyle(
-                                    context,
-                                    fontSize: 10.5,
-                                    letterSpacing: 0.3,
-                                    color: palette.textSecondary.withValues(
-                                      alpha: 0.85,
+                        ),
+                      )
+                    : BlocBuilder<WatchlistCubit, WatchlistState>(
+                        builder: (context, state) {
+                          final target = state.watchlists
+                              .where((w) => w.id == widget.watchlistId)
+                              .toList();
+                          final selectedSymbols = target.isEmpty
+                              ? const <String>{}
+                              : target.first.symbols.toSet();
+
+                          return ListView.separated(
+                            controller: scrollController,
+                            itemCount: filtered.length,
+                            separatorBuilder: (_, _) =>
+                                const Divider(indent: 16),
+                            itemBuilder: (context, index) {
+                              final stock = filtered[index];
+                              final isAdded =
+                                  selectedSymbols.contains(stock.symbol);
+
+                              return ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 3,
+                                ),
+                                onTap: () => context
+                                    .read<WatchlistCubit>()
+                                    .toggleStock(
+                                      widget.watchlistId,
+                                      stock.symbol,
                                     ),
+                                title: Text(
+                                  stock.symbol,
+                                  style: AppTheme.tickerStyle(
+                                    context,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                              ],
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              PriceFlashBadge(
-                                quoteListenable:
-                                    widget.marketFeed.watchSymbol(stock.symbol),
-                                priceFontSize: 14,
-                                showDayChange: false,
-                              ),
-                              const SizedBox(width: 12),
-                              Icon(
-                                isAdded
-                                    ? Icons.check_circle_rounded
-                                    : Icons.add_circle_outline_rounded,
-                                size: 22,
-                                color: isAdded
-                                    ? palette.gain
-                                    : palette.textSecondary,
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
+                                subtitle: Text.rich(
+                                  TextSpan(
+                                    text: stock.companyName,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: sheetPalette.textSecondary,
+                                    ),
+                                    children: [
+                                      TextSpan(
+                                        text:
+                                            ' · ${stock.sector.localize(l10n)}',
+                                        style: AppTheme.monoStyle(
+                                          context,
+                                          fontSize: 10.5,
+                                          letterSpacing: 0.3,
+                                          color: sheetPalette.textSecondary
+                                              .withValues(alpha: 0.85),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    PriceFlashBadge(
+                                      quoteListenable: widget.marketFeed
+                                          .watchSymbol(stock.symbol),
+                                      priceFontSize: 14,
+                                      showDayChange: false,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Icon(
+                                      isAdded
+                                          ? Icons.check_circle_rounded
+                                          : Icons.add_circle_outline_rounded,
+                                      size: 22,
+                                      color: isAdded
+                                          ? sheetPalette.gain
+                                          : sheetPalette.textSecondary,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
               ),
             ],
           );

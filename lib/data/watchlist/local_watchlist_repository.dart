@@ -16,8 +16,8 @@ class LocalWatchlistRepository implements WatchlistRepository {
     final raw = _store.getString(StorageKeys.watchlists);
     if (raw == null || raw.trim().isEmpty) {
       final seeded = _defaultSeed();
-      // Persist seed synchronously-queued so restarts preserve exact initial IDs.
-      save(seeded);
+      // Persist seed asynchronously so restarts preserve exact initial IDs.
+      save(seeded).catchError((_) {});
       return seeded;
     }
 

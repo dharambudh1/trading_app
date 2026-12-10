@@ -188,6 +188,12 @@ abstract class AppLocalizations {
   /// **'Off'**
   String get tickFlashOff;
 
+  /// No description provided for @tickFlashPreviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get tickFlashPreviewLabel;
+
   /// No description provided for @languageLabel.
   ///
   /// In en, this message translates to:
@@ -397,6 +403,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search symbol, company, or sector...'**
   String get searchStocksHint;
+
+  /// No description provided for @noMatchingStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching stocks'**
+  String get noMatchingStocks;
+
+  /// No description provided for @actionFailedGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get actionFailedGeneric;
 
   /// No description provided for @exchangeNse.
   ///

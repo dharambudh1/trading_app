@@ -16,6 +16,7 @@
   "tickFlashTrailing": "अंक",
   "tickFlashSoftFade": "हल्का",
   "tickFlashOff": "बंद",
+  "tickFlashPreviewLabel": "पूर्वावलोकन",
   "languageLabel": "भाषा",
   "languageEnglish": "English",
   "languageHindi": "हिन्दी",
@@ -52,6 +53,8 @@
   "stockPickerTitle": "वॉचलिस्ट में स्टॉक जोड़ें",
   "doneButton": "हो गया",
   "searchStocksHint": "सिंबल, कंपनी या सेक्टर खोजें...",
+  "noMatchingStocks": "कोई मिलता-जुलता स्टॉक नहीं",
+  "actionFailedGeneric": "कुछ गलत हो गया। कृपया पुनः प्रयास करें।",
   "exchangeNse": "NSE",
 
   "sectorEnergyRetail": "ऊर्जा और रिटेल",

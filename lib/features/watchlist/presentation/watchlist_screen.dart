@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/navigation/safe_navigation.dart';
 import '../../../../core/widgets/empty_state_view.dart';
 import '../../../../core/widgets/preferences_sheet.dart';
 import '../../../../domain/market/market_feed.dart';
@@ -201,14 +202,8 @@ class WatchlistScreen extends StatelessWidget {
   }
 
   void _openStockPicker(BuildContext context, String watchlistId) {
-    showModalBottomSheet<void>(
+    SafeNav.showSheet<void>(
       context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      backgroundColor: context.palette.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => BlocProvider.value(
         value: context.read<WatchlistCubit>(),
         child: StockPickerSheet(
