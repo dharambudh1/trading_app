@@ -41,11 +41,13 @@ class PreferencesState extends Equatable {
     this.themeMode = ThemeMode.dark,
     this.language = AppLanguage.english,
     this.tickFlashStyle = TickFlashStyle.trailing,
+    this.odometerEnabled = true,
   });
 
   final ThemeMode themeMode;
   final AppLanguage language;
   final TickFlashStyle tickFlashStyle;
+  final bool odometerEnabled;
 
   Locale get locale => language.locale;
 
@@ -53,14 +55,21 @@ class PreferencesState extends Equatable {
     ThemeMode? themeMode,
     AppLanguage? language,
     TickFlashStyle? tickFlashStyle,
+    bool? odometerEnabled,
   }) {
     return PreferencesState(
       themeMode: themeMode ?? this.themeMode,
       language: language ?? this.language,
       tickFlashStyle: tickFlashStyle ?? this.tickFlashStyle,
+      odometerEnabled: odometerEnabled ?? this.odometerEnabled,
     );
   }
 
   @override
-  List<Object?> get props => [themeMode, language, tickFlashStyle];
+  List<Object?> get props => [
+        themeMode,
+        language,
+        tickFlashStyle,
+        odometerEnabled,
+      ];
 }

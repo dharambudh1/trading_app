@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/money/money.dart';
+import '../../../../core/widgets/odometer_text.dart';
 import '../../../../core/widgets/pnl_text.dart';
 import '../../cubit/holdings_state.dart';
 
-/// Editorial portfolio summary displaying live current value, total P&L,
-/// and invested capital without boxed gradient clutter.
-class PortfolioSummaryCard extends StatelessWidget {
+/// Editorial portfolio summary displaying live current value with odometer roll,
+/// total P&L, and invested capital without boxed gradient clutter.
+class PortfolioSummaryCard extends StatefulWidget {
   const PortfolioSummaryCard({
     super.key,
     required this.summaryListenable,
@@ -17,14 +19,33 @@ class PortfolioSummaryCard extends StatelessWidget {
   final ValueListenable<PortfolioSummary> summaryListenable;
 
   @override
+  State<PortfolioSummaryCard> createState() => _PortfolioSummaryCardState();
+}
+
+class _PortfolioSummaryCardState extends State<PortfolioSummaryCard> {
+  late Money _lastValue;
+  bool _rollingUp = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _lastValue = widget.summaryListenable.value.totalCurrentValue;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = context.l10n;
 
     return RepaintBoundary(
       child: ValueListenableBuilder<PortfolioSummary>(
-        valueListenable: summaryListenable,
+        valueListenable: widget.summaryListenable,
         builder: (context, summary, _) {
+          if (summary.totalCurrentValue != _lastValue) {
+            _rollingUp = summary.totalCurrentValue >= _lastValue;
+            _lastValue = summary.totalCurrentValue;
+          }
+
           return Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
@@ -41,8 +62,8 @@ class PortfolioSummaryCard extends StatelessWidget {
                   style: AppTheme.eyebrowStyle(context, fontSize: 11),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  summary.totalCurrentValue.formatInr(),
+                OdometerText(
+                  text: summary.totalCurrentValue.formatInr(),
                   style: AppTheme.tickerStyle(
                     context,
                     fontSize: 31,
@@ -50,6 +71,8 @@ class PortfolioSummaryCard extends StatelessWidget {
                     letterSpacing: -0.9,
                     tabular: true,
                   ),
+                  rollUp: _rollingUp,
+                  enabled: palette.odometerEnabled,
                 ),
                 const SizedBox(height: 4),
                 PnlText(

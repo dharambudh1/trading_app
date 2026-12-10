@@ -6,6 +6,7 @@ import '../../../core/constants/stock_universe.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/navigation/safe_navigation.dart';
 import '../../../core/widgets/app_bottom_sheet_surface.dart';
+import '../../../core/widgets/odometer_text.dart';
 import '../../../core/widgets/price_flash_badge.dart';
 import '../../../core/widgets/sliding_segment_control.dart';
 import '../../../domain/market/market_feed.dart';
@@ -634,14 +635,15 @@ class _KeyValueLine extends StatelessWidget {
               color: emphasize ? palette.textPrimary : palette.textSecondary,
             ),
           ),
-          Text(
-            value,
+          OdometerText(
+            text: value,
             style: AppTheme.numericStyle(
               context,
               fontSize: emphasize ? 16.5 : 13.5,
               fontWeight: emphasize ? FontWeight.w700 : FontWeight.w600,
               color: palette.textPrimary,
             ),
+            enabled: palette.odometerEnabled,
           ),
         ],
       ),

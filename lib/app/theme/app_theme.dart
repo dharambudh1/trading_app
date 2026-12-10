@@ -17,6 +17,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
     required this.navBackground,
     required this.onAccent,
     this.tickFlashStyle = TickFlashStyle.trailing,
+    this.odometerEnabled = true,
   });
 
   final Color canvas;
@@ -31,6 +32,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
   final Color navBackground;
   final Color onAccent;
   final TickFlashStyle tickFlashStyle;
+  final bool odometerEnabled;
 
   static const dark = TradingPalette(
     canvas: Color(0xFF0A0B0E),
@@ -80,6 +82,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
     Color? navBackground,
     Color? onAccent,
     TickFlashStyle? tickFlashStyle,
+    bool? odometerEnabled,
   }) {
     return TradingPalette(
       canvas: canvas ?? this.canvas,
@@ -94,6 +97,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
       navBackground: navBackground ?? this.navBackground,
       onAccent: onAccent ?? this.onAccent,
       tickFlashStyle: tickFlashStyle ?? this.tickFlashStyle,
+      odometerEnabled: odometerEnabled ?? this.odometerEnabled,
     );
   }
 
@@ -113,6 +117,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
       navBackground: Color.lerp(navBackground, other.navBackground, t)!,
       onAccent: Color.lerp(onAccent, other.onAccent, t)!,
       tickFlashStyle: t == 0 ? tickFlashStyle : other.tickFlashStyle,
+      odometerEnabled: t == 0 ? odometerEnabled : other.odometerEnabled,
     );
   }
 }
@@ -229,18 +234,26 @@ abstract final class AppTheme {
 
   static ThemeData dark({
     TickFlashStyle tickFlashStyle = TickFlashStyle.trailing,
+    bool odometerEnabled = true,
   }) =>
       _build(
         Brightness.dark,
-        TradingPalette.dark.copyWith(tickFlashStyle: tickFlashStyle),
+        TradingPalette.dark.copyWith(
+          tickFlashStyle: tickFlashStyle,
+          odometerEnabled: odometerEnabled,
+        ),
       );
 
   static ThemeData light({
     TickFlashStyle tickFlashStyle = TickFlashStyle.trailing,
+    bool odometerEnabled = true,
   }) =>
       _build(
         Brightness.light,
-        TradingPalette.light.copyWith(tickFlashStyle: tickFlashStyle),
+        TradingPalette.light.copyWith(
+          tickFlashStyle: tickFlashStyle,
+          odometerEnabled: odometerEnabled,
+        ),
       );
 
   static ThemeData _build(Brightness brightness, TradingPalette palette) {

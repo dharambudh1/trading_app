@@ -17,6 +17,8 @@
   "tickFlashSoftFade": "हल्का",
   "tickFlashOff": "बंद",
   "tickFlashPreviewLabel": "पूर्वावलोकन",
+  "odometerLabel": "ओडोमीटर स्पिनर",
+  "odometerSubtitle": "कीमत बदलने पर अंक स्मूथ रोल हों",
   "languageLabel": "भाषा",
   "languageEnglish": "English",
   "languageHindi": "हिन्दी",

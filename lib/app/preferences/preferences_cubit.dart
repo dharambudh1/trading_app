@@ -25,11 +25,14 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     final tickFlashStyle = TickFlashStyle.fromCode(
       store.getString(StorageKeys.tickFlashStyle),
     );
+    final rawOdometer = store.getString(StorageKeys.odometerEnabled);
+    final odometerEnabled = rawOdometer != 'false';
 
     return PreferencesState(
       themeMode: themeMode,
       language: language,
       tickFlashStyle: tickFlashStyle,
+      odometerEnabled: odometerEnabled,
     );
   }
 
@@ -54,6 +57,17 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     emit(state.copyWith(tickFlashStyle: style));
     try {
       await _store.setString(StorageKeys.tickFlashStyle, style.code);
+    } catch (_) {}
+  }
+
+  Future<void> setOdometerEnabled(bool enabled) async {
+    if (isClosed || state.odometerEnabled == enabled) return;
+    emit(state.copyWith(odometerEnabled: enabled));
+    try {
+      await _store.setString(
+        StorageKeys.odometerEnabled,
+        enabled ? 'true' : 'false',
+      );
     } catch (_) {}
   }
 }

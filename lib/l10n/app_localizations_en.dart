@@ -58,6 +58,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tickFlashPreviewLabel => 'Preview';
 
   @override
+  String get odometerLabel => 'Odometer Spinner';
+
+  @override
+  String get odometerSubtitle => 'Roll digits smoothly on price change';
+
+  @override
   String get languageLabel => 'Language';
 
   @override

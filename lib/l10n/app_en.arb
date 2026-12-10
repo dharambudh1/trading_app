@@ -17,6 +17,8 @@
   "tickFlashSoftFade": "Glow",
   "tickFlashOff": "Off",
   "tickFlashPreviewLabel": "Preview",
+  "odometerLabel": "Odometer Spinner",
+  "odometerSubtitle": "Roll digits smoothly on price change",
   "languageLabel": "Language",
   "languageEnglish": "English",
   "languageHindi": "हिन्दी",

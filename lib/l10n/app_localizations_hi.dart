@@ -58,6 +58,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tickFlashPreviewLabel => 'पूर्वावलोकन';
 
   @override
+  String get odometerLabel => 'ओडोमीटर स्पिनर';
+
+  @override
+  String get odometerSubtitle => 'कीमत बदलने पर अंक स्मूथ रोल हों';
+
+  @override
   String get languageLabel => 'भाषा';
 
   @override

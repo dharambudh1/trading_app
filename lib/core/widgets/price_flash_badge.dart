@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/preferences/preferences_state.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/market/stock_quote.dart';
+import 'odometer_text.dart';
 
 /// Computes the character index in [next] where the changed price suffix starts,
 /// keeping currency symbols anchored and grouping trailing decimal digits
@@ -185,45 +186,39 @@ class _PriceFlashBadgeState extends State<PriceFlashBadge>
                       ? tickColor.withValues(alpha: 0.14 * intensity)
                       : Colors.transparent;
 
-              final Widget priceWidget;
+              final TextStyle? highlightStyle;
+              final int? highlightStart;
               if (!active || flashStyle == TickFlashStyle.off) {
-                priceWidget = Text(priceText, style: baseStyle);
+                highlightStyle = null;
+                highlightStart = null;
               } else if (flashStyle == TickFlashStyle.softFade) {
-                priceWidget = Text(
-                  priceText,
-                  style: baseStyle.copyWith(
-                    color: Color.lerp(
-                      palette.textPrimary,
-                      tickColor,
-                      0.9 * intensity,
-                    ),
+                highlightStyle = baseStyle.copyWith(
+                  color: Color.lerp(
+                    palette.textPrimary,
+                    tickColor,
+                    0.9 * intensity,
                   ),
                 );
+                highlightStart = 0;
               } else {
-                final splitIndex =
-                    _diffStartIndex.clamp(0, priceText.length);
-                final unchangedPrefix = priceText.substring(0, splitIndex);
-                final changedTail = priceText.substring(splitIndex);
-                final tailColor = Color.lerp(
-                  palette.textPrimary,
-                  tickColor,
-                  0.92 * intensity,
-                );
-                priceWidget = Text.rich(
-                  TextSpan(
-                    style: baseStyle,
-                    children: [
-                      if (unchangedPrefix.isNotEmpty)
-                        TextSpan(text: unchangedPrefix),
-                      if (changedTail.isNotEmpty)
-                        TextSpan(
-                          text: changedTail,
-                          style: baseStyle.copyWith(color: tailColor),
-                        ),
-                    ],
+                highlightStyle = baseStyle.copyWith(
+                  color: Color.lerp(
+                    palette.textPrimary,
+                    tickColor,
+                    0.92 * intensity,
                   ),
                 );
+                highlightStart = _diffStartIndex.clamp(0, priceText.length);
               }
+
+              final priceWidget = OdometerText(
+                text: priceText,
+                style: baseStyle,
+                highlightedStyle: highlightStyle,
+                highlightStartIndex: highlightStart,
+                rollUp: _quote.direction != TickDirection.down,
+                enabled: palette.odometerEnabled,
+              );
 
               return Row(
                 mainAxisSize: MainAxisSize.min,

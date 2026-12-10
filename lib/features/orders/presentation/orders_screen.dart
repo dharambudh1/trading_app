@@ -6,6 +6,7 @@ import '../../../core/constants/stock_universe.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/navigation/safe_navigation.dart';
 import '../../../core/widgets/empty_state_view.dart';
+import '../../../core/widgets/odometer_text.dart';
 import '../../../core/widgets/preferences_sheet.dart';
 import '../../../domain/portfolio/order.dart';
 import '../../../domain/portfolio/portfolio_repository.dart';
@@ -61,8 +62,8 @@ class OrdersScreen extends StatelessWidget {
                             style: AppTheme.eyebrowStyle(context, fontSize: 10.5),
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            snapshot.walletBalance.formatInr(),
+                          OdometerText(
+                            text: snapshot.walletBalance.formatInr(),
                             style: AppTheme.tickerStyle(
                               context,
                               fontSize: 29,
@@ -70,6 +71,7 @@ class OrdersScreen extends StatelessWidget {
                               letterSpacing: -0.8,
                               tabular: true,
                             ),
+                            enabled: palette.odometerEnabled,
                           ),
                         ],
                       ),

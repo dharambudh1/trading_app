@@ -194,6 +194,18 @@ abstract class AppLocalizations {
   /// **'Preview'**
   String get tickFlashPreviewLabel;
 
+  /// No description provided for @odometerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer Spinner'**
+  String get odometerLabel;
+
+  /// No description provided for @odometerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll digits smoothly on price change'**
+  String get odometerSubtitle;
+
   /// No description provided for @languageLabel.
   ///
   /// In en, this message translates to:

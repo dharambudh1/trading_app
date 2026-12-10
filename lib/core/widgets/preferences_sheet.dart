@@ -133,7 +133,15 @@ class PreferencesSheet extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
-                _PriceFlashPreview(style: state.tickFlashStyle),
+                _PriceFlashPreview(
+                  style: state.tickFlashStyle,
+                  odometerEnabled: state.odometerEnabled,
+                ),
+                const SizedBox(height: 14),
+                _OdometerToggleRow(
+                  enabled: state.odometerEnabled,
+                  onChanged: cubit.setOdometerEnabled,
+                ),
                 const SizedBox(height: 18),
                 Text(
                   l10n.languageLabel,
@@ -165,13 +173,81 @@ class PreferencesSheet extends StatelessWidget {
   }
 }
 
+class _OdometerToggleRow extends StatelessWidget {
+  const _OdometerToggleRow({
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final bool enabled;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final l10n = context.l10n;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => onChanged(!enabled),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: palette.subtleFill,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.odometerLabel,
+                    style: AppTheme.tickerStyle(
+                      context,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.1,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    l10n.odometerSubtitle,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Switch.adaptive(
+              key: const ValueKey('odometer_toggle_switch'),
+              value: enabled,
+              activeTrackColor: palette.gain,
+              onChanged: onChanged,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Self-contained preview card inside [PreferencesSheet] that pulses sample
-/// up/down ticks whenever [style] changes and periodically so users immediately
-/// see how Digits, Glow, and Off differ without squinting through the sheet scrim.
+/// up/down ticks whenever [style] or [odometerEnabled] changes and periodically
+/// so users immediately inspect Digits, Glow, Off, and Odometer spinning live.
 class _PriceFlashPreview extends StatefulWidget {
-  const _PriceFlashPreview({required this.style});
+  const _PriceFlashPreview({
+    required this.style,
+    required this.odometerEnabled,
+  });
 
   final TickFlashStyle style;
+  final bool odometerEnabled;
 
   @override
   State<_PriceFlashPreview> createState() => _PriceFlashPreviewState();
@@ -208,7 +284,8 @@ class _PriceFlashPreviewState extends State<_PriceFlashPreview> {
   @override
   void didUpdateWidget(covariant _PriceFlashPreview oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.style != widget.style) {
+    if (oldWidget.style != widget.style ||
+        oldWidget.odometerEnabled != widget.odometerEnabled) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           _emitNextTick();
