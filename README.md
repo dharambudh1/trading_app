@@ -10,6 +10,14 @@
 
 ---
 
+## Live End-to-End Walkthrough
+
+[![021 Trade Live Walkthrough](docs/demo/021_trade_walkthrough.gif)](https://github.com/dharambudh1/trading_app/raw/main/docs/demo/021_trade_walkthrough.mp4)
+
+> **Watch Full HD Video (57s):** [`docs/demo/021_trade_walkthrough.mp4`](https://github.com/dharambudh1/trading_app/raw/main/docs/demo/021_trade_walkthrough.mp4) — covers app launch, Watchlist & live Markets, buying RELIANCE, Order Done receipt, live Holdings P&L, Orders history, Dark/Auto theme switch, and selling RELIANCE.
+
+---
+
 ## App Previews (iOS & Android)
 
 ### iPhone (iOS)
