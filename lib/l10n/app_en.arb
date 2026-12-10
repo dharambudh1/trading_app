@@ -9,9 +9,13 @@
 
   "preferencesTitle": "Settings",
   "preferencesTooltip": "Settings",
+  "brandWordmark": "021 TRADE",
+  "brandPhilosophyTagline": "Out of your way. On your side.",
+  "brandPhilosophySubtitle": "Clarity over noise · Clean execution",
+  "executionEngineNote": "021 Execution Engine",
   "accountSectionLabel": "ACCOUNT",
-  "demoAccountTitle": "Paper Trading Account",
-  "demoAccountSubtitle": "Virtual money · Saved safely on device",
+  "demoAccountTitle": "021 Trade Account",
+  "demoAccountSubtitle": "Out of your way · Saved on device",
   "holdingsCountLabel": "Stocks You Own",
   "holdingsCountValue": "{count, plural, =0{No stocks} =1{1 stock} other{{count} stocks}}",
   "@holdingsCountValue": {

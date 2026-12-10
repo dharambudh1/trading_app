@@ -34,13 +34,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String get preferencesTooltip => 'सेटिंग्स';
 
   @override
+  String get brandWordmark => '021 ट्रेड';
+
+  @override
+  String get brandPhilosophyTagline => 'बिना शोर के। हमेशा आपके साथ।';
+
+  @override
+  String get brandPhilosophySubtitle => 'सरल, स्पष्ट और तेज़ ट्रेडिंग अनुभव';
+
+  @override
+  String get executionEngineNote => '021 निष्पादन इंजन';
+
+  @override
   String get accountSectionLabel => 'खाता';
 
   @override
-  String get demoAccountTitle => 'पेपर ट्रेडिंग खाता';
+  String get demoAccountTitle => '021 ट्रेड खाता';
 
   @override
-  String get demoAccountSubtitle => 'वर्चुअल बैलेंस · डिवाइस पर सुरक्षित';
+  String get demoAccountSubtitle => 'डेमो बैलेंस · डिवाइस पर सुरक्षित';
 
   @override
   String get holdingsCountLabel => 'आपके शेयर';

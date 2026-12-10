@@ -34,13 +34,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preferencesTooltip => 'Settings';
 
   @override
+  String get brandWordmark => '021 TRADE';
+
+  @override
+  String get brandPhilosophyTagline => 'Out of your way. On your side.';
+
+  @override
+  String get brandPhilosophySubtitle => 'Clarity over noise · Clean execution';
+
+  @override
+  String get executionEngineNote => '021 Execution Engine';
+
+  @override
   String get accountSectionLabel => 'ACCOUNT';
 
   @override
-  String get demoAccountTitle => 'Paper Trading Account';
+  String get demoAccountTitle => '021 Trade Account';
 
   @override
-  String get demoAccountSubtitle => 'Virtual money · Saved safely on device';
+  String get demoAccountSubtitle => 'Out of your way · Saved on device';
 
   @override
   String get holdingsCountLabel => 'Stocks You Own';

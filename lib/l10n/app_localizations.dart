@@ -146,6 +146,30 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get preferencesTooltip;
 
+  /// No description provided for @brandWordmark.
+  ///
+  /// In en, this message translates to:
+  /// **'021 TRADE'**
+  String get brandWordmark;
+
+  /// No description provided for @brandPhilosophyTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of your way. On your side.'**
+  String get brandPhilosophyTagline;
+
+  /// No description provided for @brandPhilosophySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clarity over noise · Clean execution'**
+  String get brandPhilosophySubtitle;
+
+  /// No description provided for @executionEngineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'021 Execution Engine'**
+  String get executionEngineNote;
+
   /// No description provided for @accountSectionLabel.
   ///
   /// In en, this message translates to:
@@ -155,13 +179,13 @@ abstract class AppLocalizations {
   /// No description provided for @demoAccountTitle.
   ///
   /// In en, this message translates to:
-  /// **'Paper Trading Account'**
+  /// **'021 Trade Account'**
   String get demoAccountTitle;
 
   /// No description provided for @demoAccountSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Virtual money · Saved safely on device'**
+  /// **'Out of your way · Saved on device'**
   String get demoAccountSubtitle;
 
   /// No description provided for @holdingsCountLabel.
