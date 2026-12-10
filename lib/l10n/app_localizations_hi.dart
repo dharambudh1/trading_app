@@ -25,7 +25,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tabOrders => 'ऑर्डर';
 
   @override
-  String get preferencesTitle => 'दिखावट और भाषा';
+  String get preferencesTitle => 'सेटिंग्स';
 
   @override
   String get preferencesTooltip => 'सेटिंग्स';
@@ -215,7 +215,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sectorTelecom => 'टेलीकॉम';
 
   @override
-  String get marketsTitle => 'लाइव बाज़ार';
+  String get marketsTitle => 'बाज़ार';
 
   @override
   String get switchToListTooltip => 'सूची दृश्य में बदलें';
@@ -227,8 +227,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get feedPaused => 'रुका हुआ';
 
   @override
-  String feedLiveStatus(int actual, int target) {
-    return 'लाइव · $actual/सेकंड (लक्ष्य $target/सेकंड)';
+  String feedLiveStatus(int actual) {
+    return 'लाइव · $actual/से';
   }
 
   @override
@@ -522,7 +522,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get valueLabel => 'मूल्य';
 
   @override
-  String get ordersTitle => 'ऑर्डर और वॉलेट';
+  String get ordersTitle => 'ऑर्डर';
 
   @override
   String get newOrderAction => 'नया ऑर्डर';

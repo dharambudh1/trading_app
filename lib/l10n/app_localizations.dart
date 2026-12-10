@@ -131,13 +131,13 @@ abstract class AppLocalizations {
   /// No description provided for @preferencesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Appearance & Language'**
+  /// **'Settings'**
   String get preferencesTitle;
 
   /// No description provided for @preferencesTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Preferences'**
+  /// **'Settings'**
   String get preferencesTooltip;
 
   /// No description provided for @themeLabel.
@@ -149,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeSystem.
   ///
   /// In en, this message translates to:
-  /// **'System'**
+  /// **'Auto'**
   String get themeSystem;
 
   /// No description provided for @themeDark.
@@ -167,7 +167,7 @@ abstract class AppLocalizations {
   /// No description provided for @tickFlashLabel.
   ///
   /// In en, this message translates to:
-  /// **'Price Flash'**
+  /// **'Price Highlight'**
   String get tickFlashLabel;
 
   /// No description provided for @tickFlashTrailing.
@@ -191,19 +191,19 @@ abstract class AppLocalizations {
   /// No description provided for @tickFlashPreviewLabel.
   ///
   /// In en, this message translates to:
-  /// **'Preview'**
+  /// **'Live sample'**
   String get tickFlashPreviewLabel;
 
   /// No description provided for @odometerLabel.
   ///
   /// In en, this message translates to:
-  /// **'Odometer Spinner'**
+  /// **'Rolling Numbers'**
   String get odometerLabel;
 
   /// No description provided for @odometerSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Roll digits smoothly on price change'**
+  /// **'Roll digits smoothly when price moves'**
   String get odometerSubtitle;
 
   /// No description provided for @languageLabel.
@@ -245,49 +245,49 @@ abstract class AppLocalizations {
   /// No description provided for @editItemsTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Edit items'**
+  /// **'Remove stocks'**
   String get editItemsTooltip;
 
   /// No description provided for @doneEditingTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Done editing'**
+  /// **'Done'**
   String get doneEditingTooltip;
 
   /// No description provided for @watchlistActionsTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Watchlist actions'**
+  /// **'List options'**
   String get watchlistActionsTooltip;
 
   /// No description provided for @renameWatchlist.
   ///
   /// In en, this message translates to:
-  /// **'Rename watchlist'**
+  /// **'Rename list'**
   String get renameWatchlist;
 
   /// No description provided for @deleteWatchlist.
   ///
   /// In en, this message translates to:
-  /// **'Delete watchlist'**
+  /// **'Delete list'**
   String get deleteWatchlist;
 
   /// No description provided for @noWatchlistsTitle.
   ///
   /// In en, this message translates to:
-  /// **'No Watchlists Yet'**
+  /// **'No Watchlists'**
   String get noWatchlistsTitle;
 
   /// No description provided for @noWatchlistsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Create a watchlist to organize stocks and monitor live prices.'**
+  /// **'Create a list to save and watch your favourite stocks.'**
   String get noWatchlistsSubtitle;
 
   /// No description provided for @createWatchlistCta.
   ///
   /// In en, this message translates to:
-  /// **'Create Watchlist'**
+  /// **'Create List'**
   String get createWatchlistCta;
 
   /// No description provided for @emptyWatchlistTitle.
@@ -299,13 +299,13 @@ abstract class AppLocalizations {
   /// No description provided for @emptyWatchlistSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Pick from the 10 NSE stocks to track live ticks, reorder rows, and trade with a tap.'**
+  /// **'Add stocks to watch live prices, drag to sort, and tap any stock to trade.'**
   String get emptyWatchlistSubtitle;
 
   /// No description provided for @watchlistReorderHint.
   ///
   /// In en, this message translates to:
-  /// **'Drag handle to reorder · Swipe left to remove'**
+  /// **'Drag handle to sort · Swipe left to remove'**
   String get watchlistReorderHint;
 
   /// No description provided for @removeAction.
@@ -323,7 +323,7 @@ abstract class AppLocalizations {
   /// No description provided for @createWatchlistDialogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Create Watchlist'**
+  /// **'New Watchlist'**
   String get createWatchlistDialogTitle;
 
   /// No description provided for @renameWatchlistDialogTitle.
@@ -335,13 +335,13 @@ abstract class AppLocalizations {
   /// No description provided for @watchlistNameLabel.
   ///
   /// In en, this message translates to:
-  /// **'Watchlist name'**
+  /// **'List name'**
   String get watchlistNameLabel;
 
   /// No description provided for @watchlistNameHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Momentum Picks'**
+  /// **'e.g. Top Picks'**
   String get watchlistNameHint;
 
   /// No description provided for @createButton.
@@ -371,37 +371,37 @@ abstract class AppLocalizations {
   /// No description provided for @deleteWatchlistDialogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete Watchlist?'**
+  /// **'Delete List?'**
   String get deleteWatchlistDialogTitle;
 
   /// No description provided for @deleteWatchlistDialogBody.
   ///
   /// In en, this message translates to:
-  /// **'Remove \"{name}\" ({count, plural, =1{1 stock} other{{count} stocks}})? This cannot be undone.'**
+  /// **'Remove \"{name}\" ({count, plural, =1{1 stock} other{{count} stocks}})? You cannot undo this.'**
   String deleteWatchlistDialogBody(String name, int count);
 
   /// No description provided for @watchlistErrEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Watchlist name cannot be empty.'**
+  /// **'Please type a list name.'**
   String get watchlistErrEmpty;
 
   /// No description provided for @watchlistErrTooLong.
   ///
   /// In en, this message translates to:
-  /// **'Name must be at most {max} characters.'**
+  /// **'Keep name under {max} characters.'**
   String watchlistErrTooLong(int max);
 
   /// No description provided for @watchlistErrDuplicate.
   ///
   /// In en, this message translates to:
-  /// **'A watchlist named \"{name}\" already exists.'**
+  /// **'You already have a list named \"{name}\".'**
   String watchlistErrDuplicate(String name);
 
   /// No description provided for @stockPickerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Add Stocks to Watchlist'**
+  /// **'Add Stocks'**
   String get stockPickerTitle;
 
   /// No description provided for @doneButton.
@@ -413,7 +413,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchStocksHint.
   ///
   /// In en, this message translates to:
-  /// **'Search symbol, company, or sector...'**
+  /// **'Search stock name or sector...'**
   String get searchStocksHint;
 
   /// No description provided for @noMatchingStocks.
@@ -473,61 +473,61 @@ abstract class AppLocalizations {
   /// No description provided for @marketsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Live Markets'**
+  /// **'Markets'**
   String get marketsTitle;
 
   /// No description provided for @switchToListTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Switch to list view'**
+  /// **'List view'**
   String get switchToListTooltip;
 
   /// No description provided for @switchToGridTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Switch to grid view'**
+  /// **'Grid view'**
   String get switchToGridTooltip;
 
   /// No description provided for @feedPaused.
   ///
   /// In en, this message translates to:
-  /// **'PAUSED'**
+  /// **'Paused'**
   String get feedPaused;
 
   /// No description provided for @feedLiveStatus.
   ///
   /// In en, this message translates to:
-  /// **'LIVE · {actual}/s (target {target}/s)'**
-  String feedLiveStatus(int actual, int target);
+  /// **'Live · {actual}/s'**
+  String feedLiveStatus(int actual);
 
   /// No description provided for @customRateTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Custom rate'**
+  /// **'Custom speed'**
   String get customRateTooltip;
 
   /// No description provided for @hideCustomSliderTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Hide custom slider'**
+  /// **'Hide slider'**
   String get hideCustomSliderTooltip;
 
   /// No description provided for @pauseFeedTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Pause feed'**
+  /// **'Pause updates'**
   String get pauseFeedTooltip;
 
   /// No description provided for @resumeFeedTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Resume feed'**
+  /// **'Start updates'**
   String get resumeFeedTooltip;
 
   /// No description provided for @feedRateLabel.
   ///
   /// In en, this message translates to:
-  /// **'Rate:'**
+  /// **'Speed:'**
   String get feedRateLabel;
 
   /// No description provided for @ticksPerSecondShort.
@@ -539,7 +539,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetCalm.
   ///
   /// In en, this message translates to:
-  /// **'Calm'**
+  /// **'Slow'**
   String get presetCalm;
 
   /// No description provided for @presetNormal.
@@ -563,43 +563,43 @@ abstract class AppLocalizations {
   /// No description provided for @presetExtreme.
   ///
   /// In en, this message translates to:
-  /// **'Extreme'**
+  /// **'Max'**
   String get presetExtreme;
 
   /// No description provided for @marketsHeaderSymbol.
   ///
   /// In en, this message translates to:
-  /// **'SYMBOL · NSE'**
+  /// **'STOCK · NSE'**
   String get marketsHeaderSymbol;
 
   /// No description provided for @marketsHeaderPrice.
   ///
   /// In en, this message translates to:
-  /// **'LTP · DAY CHANGE'**
+  /// **'PRICE · CHANGE'**
   String get marketsHeaderPrice;
 
   /// No description provided for @marketOrderTicketTitle.
   ///
   /// In en, this message translates to:
-  /// **'Market Order Ticket'**
+  /// **'Buy / Sell'**
   String get marketOrderTicketTitle;
 
   /// No description provided for @selectStockTitle.
   ///
   /// In en, this message translates to:
-  /// **'Select Stock'**
+  /// **'Pick a Stock'**
   String get selectStockTitle;
 
   /// No description provided for @availableMarginLabel.
   ///
   /// In en, this message translates to:
-  /// **'AVAILABLE MARGIN'**
+  /// **'WALLET BALANCE'**
   String get availableMarginLabel;
 
   /// No description provided for @sharesHeldLabel.
   ///
   /// In en, this message translates to:
-  /// **'SHARES HELD'**
+  /// **'YOU OWN'**
   String get sharesHeldLabel;
 
   /// No description provided for @zeroShares.
@@ -629,13 +629,13 @@ abstract class AppLocalizations {
   /// No description provided for @quantityMarketOrderLabel.
   ///
   /// In en, this message translates to:
-  /// **'Quantity (Market Order)'**
+  /// **'How many shares?'**
   String get quantityMarketOrderLabel;
 
   /// No description provided for @quantityInputHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter shares (e.g. 5)'**
+  /// **'Type shares (e.g. 5)'**
   String get quantityInputHint;
 
   /// No description provided for @sharesSuffix.
@@ -659,37 +659,37 @@ abstract class AppLocalizations {
   /// No description provided for @executionTypeLabel.
   ///
   /// In en, this message translates to:
-  /// **'Execution Type'**
+  /// **'Price Type'**
   String get executionTypeLabel;
 
   /// No description provided for @executionTypeMarket.
   ///
   /// In en, this message translates to:
-  /// **'Market (Instant LTP)'**
+  /// **'Live Market Price'**
   String get executionTypeMarket;
 
   /// No description provided for @liveMarketPriceLabel.
   ///
   /// In en, this message translates to:
-  /// **'Live Market Price'**
+  /// **'Current Price'**
   String get liveMarketPriceLabel;
 
   /// No description provided for @projectedOrderValueLabel.
   ///
   /// In en, this message translates to:
-  /// **'Projected Order Value'**
+  /// **'Total Cost'**
   String get projectedOrderValueLabel;
 
   /// No description provided for @projectedProceedsLabel.
   ///
   /// In en, this message translates to:
-  /// **'Projected Proceeds'**
+  /// **'Total You Get'**
   String get projectedProceedsLabel;
 
   /// No description provided for @marginUtilizationLabel.
   ///
   /// In en, this message translates to:
-  /// **'Margin Usage'**
+  /// **'Balance Used'**
   String get marginUtilizationLabel;
 
   /// No description provided for @submitOrderWithSummary.
@@ -712,85 +712,85 @@ abstract class AppLocalizations {
   /// No description provided for @orderErrEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Enter quantity to place an order.'**
+  /// **'Please enter how many shares you want.'**
   String get orderErrEmpty;
 
   /// No description provided for @orderErrFractional.
   ///
   /// In en, this message translates to:
-  /// **'Fractional quantities are not allowed.'**
+  /// **'Please enter a whole number (no decimals).'**
   String get orderErrFractional;
 
   /// No description provided for @orderErrInvalidNumber.
   ///
   /// In en, this message translates to:
-  /// **'Enter a valid whole number quantity.'**
+  /// **'Please enter a valid whole number.'**
   String get orderErrInvalidNumber;
 
   /// No description provided for @orderErrNonPositive.
   ///
   /// In en, this message translates to:
-  /// **'Quantity must be a positive whole number.'**
+  /// **'Please enter 1 or more shares.'**
   String get orderErrNonPositive;
 
   /// No description provided for @orderErrMaxQty.
   ///
   /// In en, this message translates to:
-  /// **'Maximum order quantity is 10,00,000 shares.'**
+  /// **'Max 10,00,000 shares per order.'**
   String get orderErrMaxQty;
 
   /// No description provided for @orderErrOverflow.
   ///
   /// In en, this message translates to:
-  /// **'Order value exceeds supported range.'**
+  /// **'Order amount is too large.'**
   String get orderErrOverflow;
 
   /// No description provided for @orderErrInsufficientBalance.
   ///
   /// In en, this message translates to:
-  /// **'Insufficient balance. Needed {needed}, available {available}.'**
+  /// **'Not enough balance. Need {needed}, you have {available}.'**
   String orderErrInsufficientBalance(String needed, String available);
 
   /// No description provided for @orderErrNoHoldingToSell.
   ///
   /// In en, this message translates to:
-  /// **'You do not hold any {symbol} shares to sell.'**
+  /// **'You do not own any {symbol} shares to sell.'**
   String orderErrNoHoldingToSell(String symbol);
 
   /// No description provided for @orderErrInsufficientHoldings.
   ///
   /// In en, this message translates to:
-  /// **'Insufficient holdings. Held {held, plural, =1{1 share} other{{held} shares}}, entered {entered}.'**
+  /// **'Not enough shares. You own {held, plural, =1{1 share} other{{held} shares}}, entered {entered}.'**
   String orderErrInsufficientHoldings(int held, int entered);
 
   /// No description provided for @orderErrUnknownSymbol.
   ///
   /// In en, this message translates to:
-  /// **'Unknown stock symbol \"{symbol}\".'**
+  /// **'Stock \"{symbol}\" not found.'**
   String orderErrUnknownSymbol(String symbol);
 
   /// No description provided for @orderErrAlreadySubmitting.
   ///
   /// In en, this message translates to:
-  /// **'Order submission already in progress.'**
+  /// **'Please wait, your order is going through.'**
   String get orderErrAlreadySubmitting;
 
   /// No description provided for @orderErrInvalidGeneric.
   ///
   /// In en, this message translates to:
-  /// **'Invalid order parameters.'**
+  /// **'Please check your order details.'**
   String get orderErrInvalidGeneric;
 
   /// No description provided for @orderExecutedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Order Executed'**
+  /// **'Order Done'**
   String get orderExecutedTitle;
 
   /// No description provided for @orderConfirmedTitle.
   ///
   /// In en, this message translates to:
-  /// **'{side} Order Confirmed'**
+  /// **'{side} Order Done'**
   String orderConfirmedTitle(String side);
 
   /// No description provided for @orderConfirmedSubtitle.
@@ -808,7 +808,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptSide.
   ///
   /// In en, this message translates to:
-  /// **'Side'**
+  /// **'Action'**
   String get receiptSide;
 
   /// No description provided for @receiptStock.
@@ -820,49 +820,49 @@ abstract class AppLocalizations {
   /// No description provided for @receiptQuantity.
   ///
   /// In en, this message translates to:
-  /// **'Quantity'**
+  /// **'Shares'**
   String get receiptQuantity;
 
   /// No description provided for @receiptExecutionLtp.
   ///
   /// In en, this message translates to:
-  /// **'Execution LTP'**
+  /// **'Price'**
   String get receiptExecutionLtp;
 
   /// No description provided for @receiptAmountDebited.
   ///
   /// In en, this message translates to:
-  /// **'Amount Debited'**
+  /// **'Paid from Wallet'**
   String get receiptAmountDebited;
 
   /// No description provided for @receiptProceedsCredited.
   ///
   /// In en, this message translates to:
-  /// **'Proceeds Credited'**
+  /// **'Added to Wallet'**
   String get receiptProceedsCredited;
 
   /// No description provided for @receiptWalletAfter.
   ///
   /// In en, this message translates to:
-  /// **'Wallet Balance After'**
+  /// **'Balance Left'**
   String get receiptWalletAfter;
 
   /// No description provided for @receiptPositionAfter.
   ///
   /// In en, this message translates to:
-  /// **'Position After'**
+  /// **'Now You Own'**
   String get receiptPositionAfter;
 
   /// No description provided for @receiptPositionClosed.
   ///
   /// In en, this message translates to:
-  /// **'0 shares (Closed)'**
+  /// **'0 shares (All sold)'**
   String get receiptPositionClosed;
 
   /// No description provided for @receiptExecutedAt.
   ///
   /// In en, this message translates to:
-  /// **'Executed At'**
+  /// **'Time'**
   String get receiptExecutedAt;
 
   /// No description provided for @shareCountLabel.
@@ -892,7 +892,7 @@ abstract class AppLocalizations {
   /// No description provided for @noHoldingsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Place a market Buy order from Watchlist, Markets, or Trade to track live portfolio P&L.'**
+  /// **'Buy a stock from Watchlist or Markets to see your profit and loss here.'**
   String get noHoldingsSubtitle;
 
   /// No description provided for @buyStockCta.
@@ -904,7 +904,7 @@ abstract class AppLocalizations {
   /// No description provided for @totalPnlHeld.
   ///
   /// In en, this message translates to:
-  /// **'TOTAL P&L ({count} HELD)'**
+  /// **'{count, plural, =1{TOTAL P&L (1 STOCK)} other{TOTAL P&L ({count} STOCKS)}}'**
   String totalPnlHeld(int count);
 
   /// No description provided for @investedLabel.
@@ -940,7 +940,7 @@ abstract class AppLocalizations {
   /// No description provided for @sortSymbol.
   ///
   /// In en, this message translates to:
-  /// **'Symbol'**
+  /// **'Name'**
   String get sortSymbol;
 
   /// No description provided for @qtyPill.
@@ -970,7 +970,7 @@ abstract class AppLocalizations {
   /// No description provided for @ordersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Orders & Wallet'**
+  /// **'Orders'**
   String get ordersTitle;
 
   /// No description provided for @newOrderAction.
@@ -982,7 +982,7 @@ abstract class AppLocalizations {
   /// No description provided for @availableWalletBalanceLabel.
   ///
   /// In en, this message translates to:
-  /// **'AVAILABLE WALLET BALANCE'**
+  /// **'WALLET BALANCE'**
   String get availableWalletBalanceLabel;
 
   /// No description provided for @resetButton.
@@ -994,37 +994,37 @@ abstract class AppLocalizations {
   /// No description provided for @executedOrdersHeader.
   ///
   /// In en, this message translates to:
-  /// **'EXECUTED ORDERS ({count})'**
+  /// **'PAST ORDERS ({count})'**
   String executedOrdersHeader(int count);
 
   /// No description provided for @noOrdersTitle.
   ///
   /// In en, this message translates to:
-  /// **'No Orders Placed Yet'**
+  /// **'No Orders Yet'**
   String get noOrdersTitle;
 
   /// No description provided for @noOrdersSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Market orders executed from Watchlist, Markets, or Holdings are recorded here and saved across restarts.'**
+  /// **'Your completed Buy and Sell orders will appear here.'**
   String get noOrdersSubtitle;
 
   /// No description provided for @placeFirstOrderCta.
   ///
   /// In en, this message translates to:
-  /// **'Place First Order'**
+  /// **'Buy First Stock'**
   String get placeFirstOrderCta;
 
   /// No description provided for @resetAccountDialogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Reset Demo Account?'**
+  /// **'Reset Account?'**
   String get resetAccountDialogTitle;
 
   /// No description provided for @resetAccountDialogBody.
   ///
   /// In en, this message translates to:
-  /// **'This restores wallet balance to {balance} and clears holdings and order history.'**
+  /// **'Reset wallet back to {balance} and clear your holdings and past orders?'**
   String resetAccountDialogBody(String balance);
 
   /// No description provided for @orderHistoryMeta.
@@ -1036,7 +1036,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderStatusExecuted.
   ///
   /// In en, this message translates to:
-  /// **'EXECUTED'**
+  /// **'DONE'**
   String get orderStatusExecuted;
 
   /// No description provided for @orderHistoryTitle.

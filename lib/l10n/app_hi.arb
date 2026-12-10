@@ -6,7 +6,7 @@
   "tabHoldings": "होल्डिंग्स",
   "tabOrders": "ऑर्डर",
 
-  "preferencesTitle": "दिखावट और भाषा",
+  "preferencesTitle": "सेटिंग्स",
   "preferencesTooltip": "सेटिंग्स",
   "themeLabel": "थीम",
   "themeSystem": "सिस्टम",
@@ -66,11 +66,11 @@
   "sectorInfrastructure": "इन्फ्रास्ट्रक्चर",
   "sectorTelecom": "टेलीकॉम",
 
-  "marketsTitle": "लाइव बाज़ार",
+  "marketsTitle": "बाज़ार",
   "switchToListTooltip": "सूची दृश्य में बदलें",
   "switchToGridTooltip": "ग्रिड दृश्य में बदलें",
   "feedPaused": "रुका हुआ",
-  "feedLiveStatus": "लाइव · {actual}/सेकंड (लक्ष्य {target}/सेकंड)",
+  "feedLiveStatus": "लाइव · {actual}/से",
   "customRateTooltip": "कस्टम गति",
   "hideCustomSliderTooltip": "स्लाइडर छिपाएँ",
   "pauseFeedTooltip": "फ़ीड रोकें",
@@ -151,7 +151,7 @@
   "ltpLabel": "LTP",
   "valueLabel": "मूल्य",
 
-  "ordersTitle": "ऑर्डर और वॉलेट",
+  "ordersTitle": "ऑर्डर",
   "newOrderAction": "नया ऑर्डर",
   "availableWalletBalanceLabel": "उपलब्ध वॉलेट बैलेंस",
   "resetButton": "रीसेट",

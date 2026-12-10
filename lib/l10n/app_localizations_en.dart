@@ -25,16 +25,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabOrders => 'Orders';
 
   @override
-  String get preferencesTitle => 'Appearance & Language';
+  String get preferencesTitle => 'Settings';
 
   @override
-  String get preferencesTooltip => 'Preferences';
+  String get preferencesTooltip => 'Settings';
 
   @override
   String get themeLabel => 'Theme';
 
   @override
-  String get themeSystem => 'System';
+  String get themeSystem => 'Auto';
 
   @override
   String get themeDark => 'Dark';
@@ -43,7 +43,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeLight => 'Light';
 
   @override
-  String get tickFlashLabel => 'Price Flash';
+  String get tickFlashLabel => 'Price Highlight';
 
   @override
   String get tickFlashTrailing => 'Digits';
@@ -55,13 +55,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tickFlashOff => 'Off';
 
   @override
-  String get tickFlashPreviewLabel => 'Preview';
+  String get tickFlashPreviewLabel => 'Live sample';
 
   @override
-  String get odometerLabel => 'Odometer Spinner';
+  String get odometerLabel => 'Rolling Numbers';
 
   @override
-  String get odometerSubtitle => 'Roll digits smoothly on price change';
+  String get odometerSubtitle => 'Roll digits smoothly when price moves';
 
   @override
   String get languageLabel => 'Language';
@@ -82,29 +82,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newWatchlist => 'New';
 
   @override
-  String get editItemsTooltip => 'Edit items';
+  String get editItemsTooltip => 'Remove stocks';
 
   @override
-  String get doneEditingTooltip => 'Done editing';
+  String get doneEditingTooltip => 'Done';
 
   @override
-  String get watchlistActionsTooltip => 'Watchlist actions';
+  String get watchlistActionsTooltip => 'List options';
 
   @override
-  String get renameWatchlist => 'Rename watchlist';
+  String get renameWatchlist => 'Rename list';
 
   @override
-  String get deleteWatchlist => 'Delete watchlist';
+  String get deleteWatchlist => 'Delete list';
 
   @override
-  String get noWatchlistsTitle => 'No Watchlists Yet';
+  String get noWatchlistsTitle => 'No Watchlists';
 
   @override
   String get noWatchlistsSubtitle =>
-      'Create a watchlist to organize stocks and monitor live prices.';
+      'Create a list to save and watch your favourite stocks.';
 
   @override
-  String get createWatchlistCta => 'Create Watchlist';
+  String get createWatchlistCta => 'Create List';
 
   @override
   String emptyWatchlistTitle(String name) {
@@ -113,11 +113,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyWatchlistSubtitle =>
-      'Pick from the 10 NSE stocks to track live ticks, reorder rows, and trade with a tap.';
+      'Add stocks to watch live prices, drag to sort, and tap any stock to trade.';
 
   @override
   String get watchlistReorderHint =>
-      'Drag handle to reorder · Swipe left to remove';
+      'Drag handle to sort · Swipe left to remove';
 
   @override
   String get removeAction => 'Remove';
@@ -128,16 +128,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get createWatchlistDialogTitle => 'Create Watchlist';
+  String get createWatchlistDialogTitle => 'New Watchlist';
 
   @override
   String get renameWatchlistDialogTitle => 'Rename Watchlist';
 
   @override
-  String get watchlistNameLabel => 'Watchlist name';
+  String get watchlistNameLabel => 'List name';
 
   @override
-  String get watchlistNameHint => 'e.g. Momentum Picks';
+  String get watchlistNameHint => 'e.g. Top Picks';
 
   @override
   String get createButton => 'Create';
@@ -152,7 +152,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteButton => 'Delete';
 
   @override
-  String get deleteWatchlistDialogTitle => 'Delete Watchlist?';
+  String get deleteWatchlistDialogTitle => 'Delete List?';
 
   @override
   String deleteWatchlistDialogBody(String name, int count) {
@@ -162,30 +162,30 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count stocks',
       one: '1 stock',
     );
-    return 'Remove \"$name\" ($_temp0)? This cannot be undone.';
+    return 'Remove \"$name\" ($_temp0)? You cannot undo this.';
   }
 
   @override
-  String get watchlistErrEmpty => 'Watchlist name cannot be empty.';
+  String get watchlistErrEmpty => 'Please type a list name.';
 
   @override
   String watchlistErrTooLong(int max) {
-    return 'Name must be at most $max characters.';
+    return 'Keep name under $max characters.';
   }
 
   @override
   String watchlistErrDuplicate(String name) {
-    return 'A watchlist named \"$name\" already exists.';
+    return 'You already have a list named \"$name\".';
   }
 
   @override
-  String get stockPickerTitle => 'Add Stocks to Watchlist';
+  String get stockPickerTitle => 'Add Stocks';
 
   @override
   String get doneButton => 'Done';
 
   @override
-  String get searchStocksHint => 'Search symbol, company, or sector...';
+  String get searchStocksHint => 'Search stock name or sector...';
 
   @override
   String get noMatchingStocks => 'No matching stocks';
@@ -215,36 +215,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectorTelecom => 'Telecom';
 
   @override
-  String get marketsTitle => 'Live Markets';
+  String get marketsTitle => 'Markets';
 
   @override
-  String get switchToListTooltip => 'Switch to list view';
+  String get switchToListTooltip => 'List view';
 
   @override
-  String get switchToGridTooltip => 'Switch to grid view';
+  String get switchToGridTooltip => 'Grid view';
 
   @override
-  String get feedPaused => 'PAUSED';
+  String get feedPaused => 'Paused';
 
   @override
-  String feedLiveStatus(int actual, int target) {
-    return 'LIVE · $actual/s (target $target/s)';
+  String feedLiveStatus(int actual) {
+    return 'Live · $actual/s';
   }
 
   @override
-  String get customRateTooltip => 'Custom rate';
+  String get customRateTooltip => 'Custom speed';
 
   @override
-  String get hideCustomSliderTooltip => 'Hide custom slider';
+  String get hideCustomSliderTooltip => 'Hide slider';
 
   @override
-  String get pauseFeedTooltip => 'Pause feed';
+  String get pauseFeedTooltip => 'Pause updates';
 
   @override
-  String get resumeFeedTooltip => 'Resume feed';
+  String get resumeFeedTooltip => 'Start updates';
 
   @override
-  String get feedRateLabel => 'Rate:';
+  String get feedRateLabel => 'Speed:';
 
   @override
   String ticksPerSecondShort(int rate) {
@@ -252,7 +252,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get presetCalm => 'Calm';
+  String get presetCalm => 'Slow';
 
   @override
   String get presetNormal => 'Normal';
@@ -264,25 +264,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetStress => 'Stress';
 
   @override
-  String get presetExtreme => 'Extreme';
+  String get presetExtreme => 'Max';
 
   @override
-  String get marketsHeaderSymbol => 'SYMBOL · NSE';
+  String get marketsHeaderSymbol => 'STOCK · NSE';
 
   @override
-  String get marketsHeaderPrice => 'LTP · DAY CHANGE';
+  String get marketsHeaderPrice => 'PRICE · CHANGE';
 
   @override
-  String get marketOrderTicketTitle => 'Market Order Ticket';
+  String get marketOrderTicketTitle => 'Buy / Sell';
 
   @override
-  String get selectStockTitle => 'Select Stock';
+  String get selectStockTitle => 'Pick a Stock';
 
   @override
-  String get availableMarginLabel => 'AVAILABLE MARGIN';
+  String get availableMarginLabel => 'WALLET BALANCE';
 
   @override
-  String get sharesHeldLabel => 'SHARES HELD';
+  String get sharesHeldLabel => 'YOU OWN';
 
   @override
   String get zeroShares => '0 shares';
@@ -305,10 +305,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sideSell => 'SELL';
 
   @override
-  String get quantityMarketOrderLabel => 'Quantity (Market Order)';
+  String get quantityMarketOrderLabel => 'How many shares?';
 
   @override
-  String get quantityInputHint => 'Enter shares (e.g. 5)';
+  String get quantityInputHint => 'Type shares (e.g. 5)';
 
   @override
   String get sharesSuffix => 'SHARES';
@@ -322,22 +322,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearButton => 'Clear';
 
   @override
-  String get executionTypeLabel => 'Execution Type';
+  String get executionTypeLabel => 'Price Type';
 
   @override
-  String get executionTypeMarket => 'Market (Instant LTP)';
+  String get executionTypeMarket => 'Live Market Price';
 
   @override
-  String get liveMarketPriceLabel => 'Live Market Price';
+  String get liveMarketPriceLabel => 'Current Price';
 
   @override
-  String get projectedOrderValueLabel => 'Projected Order Value';
+  String get projectedOrderValueLabel => 'Total Cost';
 
   @override
-  String get projectedProceedsLabel => 'Projected Proceeds';
+  String get projectedProceedsLabel => 'Total You Get';
 
   @override
-  String get marginUtilizationLabel => 'Margin Usage';
+  String get marginUtilizationLabel => 'Balance Used';
 
   @override
   String submitOrderWithSummary(
@@ -355,31 +355,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get orderErrEmpty => 'Enter quantity to place an order.';
+  String get orderErrEmpty => 'Please enter how many shares you want.';
 
   @override
-  String get orderErrFractional => 'Fractional quantities are not allowed.';
+  String get orderErrFractional => 'Please enter a whole number (no decimals).';
 
   @override
-  String get orderErrInvalidNumber => 'Enter a valid whole number quantity.';
+  String get orderErrInvalidNumber => 'Please enter a valid whole number.';
 
   @override
-  String get orderErrNonPositive => 'Quantity must be a positive whole number.';
+  String get orderErrNonPositive => 'Please enter 1 or more shares.';
 
   @override
-  String get orderErrMaxQty => 'Maximum order quantity is 10,00,000 shares.';
+  String get orderErrMaxQty => 'Max 10,00,000 shares per order.';
 
   @override
-  String get orderErrOverflow => 'Order value exceeds supported range.';
+  String get orderErrOverflow => 'Order amount is too large.';
 
   @override
   String orderErrInsufficientBalance(String needed, String available) {
-    return 'Insufficient balance. Needed $needed, available $available.';
+    return 'Not enough balance. Need $needed, you have $available.';
   }
 
   @override
   String orderErrNoHoldingToSell(String symbol) {
-    return 'You do not hold any $symbol shares to sell.';
+    return 'You do not own any $symbol shares to sell.';
   }
 
   @override
@@ -390,27 +390,27 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$held shares',
       one: '1 share',
     );
-    return 'Insufficient holdings. Held $_temp0, entered $entered.';
+    return 'Not enough shares. You own $_temp0, entered $entered.';
   }
 
   @override
   String orderErrUnknownSymbol(String symbol) {
-    return 'Unknown stock symbol \"$symbol\".';
+    return 'Stock \"$symbol\" not found.';
   }
 
   @override
   String get orderErrAlreadySubmitting =>
-      'Order submission already in progress.';
+      'Please wait, your order is going through.';
 
   @override
-  String get orderErrInvalidGeneric => 'Invalid order parameters.';
+  String get orderErrInvalidGeneric => 'Please check your order details.';
 
   @override
-  String get orderExecutedTitle => 'Order Executed';
+  String get orderExecutedTitle => 'Order Done';
 
   @override
   String orderConfirmedTitle(String side) {
-    return '$side Order Confirmed';
+    return '$side Order Done';
   }
 
   @override
@@ -428,34 +428,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptOrderId => 'Order ID';
 
   @override
-  String get receiptSide => 'Side';
+  String get receiptSide => 'Action';
 
   @override
   String get receiptStock => 'Stock';
 
   @override
-  String get receiptQuantity => 'Quantity';
+  String get receiptQuantity => 'Shares';
 
   @override
-  String get receiptExecutionLtp => 'Execution LTP';
+  String get receiptExecutionLtp => 'Price';
 
   @override
-  String get receiptAmountDebited => 'Amount Debited';
+  String get receiptAmountDebited => 'Paid from Wallet';
 
   @override
-  String get receiptProceedsCredited => 'Proceeds Credited';
+  String get receiptProceedsCredited => 'Added to Wallet';
 
   @override
-  String get receiptWalletAfter => 'Wallet Balance After';
+  String get receiptWalletAfter => 'Balance Left';
 
   @override
-  String get receiptPositionAfter => 'Position After';
+  String get receiptPositionAfter => 'Now You Own';
 
   @override
-  String get receiptPositionClosed => '0 shares (Closed)';
+  String get receiptPositionClosed => '0 shares (All sold)';
 
   @override
-  String get receiptExecutedAt => 'Executed At';
+  String get receiptExecutedAt => 'Time';
 
   @override
   String shareCountLabel(int count) {
@@ -479,14 +479,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noHoldingsSubtitle =>
-      'Place a market Buy order from Watchlist, Markets, or Trade to track live portfolio P&L.';
+      'Buy a stock from Watchlist or Markets to see your profit and loss here.';
 
   @override
   String get buyStockCta => 'Buy a Stock';
 
   @override
   String totalPnlHeld(int count) {
-    return 'TOTAL P&L ($count HELD)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'TOTAL P&L ($count STOCKS)',
+      one: 'TOTAL P&L (1 STOCK)',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -505,7 +511,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortValue => 'Value';
 
   @override
-  String get sortSymbol => 'Symbol';
+  String get sortSymbol => 'Name';
 
   @override
   String qtyPill(int qty) {
@@ -522,38 +528,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get valueLabel => 'Value';
 
   @override
-  String get ordersTitle => 'Orders & Wallet';
+  String get ordersTitle => 'Orders';
 
   @override
   String get newOrderAction => 'New Order';
 
   @override
-  String get availableWalletBalanceLabel => 'AVAILABLE WALLET BALANCE';
+  String get availableWalletBalanceLabel => 'WALLET BALANCE';
 
   @override
   String get resetButton => 'Reset';
 
   @override
   String executedOrdersHeader(int count) {
-    return 'EXECUTED ORDERS ($count)';
+    return 'PAST ORDERS ($count)';
   }
 
   @override
-  String get noOrdersTitle => 'No Orders Placed Yet';
+  String get noOrdersTitle => 'No Orders Yet';
 
   @override
   String get noOrdersSubtitle =>
-      'Market orders executed from Watchlist, Markets, or Holdings are recorded here and saved across restarts.';
+      'Your completed Buy and Sell orders will appear here.';
 
   @override
-  String get placeFirstOrderCta => 'Place First Order';
+  String get placeFirstOrderCta => 'Buy First Stock';
 
   @override
-  String get resetAccountDialogTitle => 'Reset Demo Account?';
+  String get resetAccountDialogTitle => 'Reset Account?';
 
   @override
   String resetAccountDialogBody(String balance) {
-    return 'This restores wallet balance to $balance and clears holdings and order history.';
+    return 'Reset wallet back to $balance and clear your holdings and past orders?';
   }
 
   @override
@@ -562,7 +568,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get orderStatusExecuted => 'EXECUTED';
+  String get orderStatusExecuted => 'DONE';
 
   @override
   String orderHistoryTitle(String symbol, int count) {
