@@ -6,6 +6,22 @@
 
 ---
 
+## App Previews (iOS & Android)
+
+### iPhone (iOS)
+
+| Watchlist | Markets | Holdings | Orders | Settings |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/ios_watchlist.png" width="180" alt="iOS Watchlist"/> | <img src="docs/screenshots/ios_markets.png" width="180" alt="iOS Markets"/> | <img src="docs/screenshots/ios_holdings.png" width="180" alt="iOS Holdings"/> | <img src="docs/screenshots/ios_orders.png" width="180" alt="iOS Orders"/> | <img src="docs/screenshots/ios_settings.png" width="180" alt="iOS Settings"/> |
+
+### Android
+
+| Watchlist | Markets | Holdings | Orders | Settings |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/android_watchlist.png" width="180" alt="Android Watchlist"/> | <img src="docs/screenshots/android_markets.png" width="180" alt="Android Markets"/> | <img src="docs/screenshots/android_holdings.png" width="180" alt="Android Holdings"/> | <img src="docs/screenshots/android_orders.png" width="180" alt="Android Orders"/> | <img src="docs/screenshots/android_settings.png" width="180" alt="Android Settings"/> |
+
+---
+
 ## Table of Contents
 
 - [Quick Start](#-quick-start)
