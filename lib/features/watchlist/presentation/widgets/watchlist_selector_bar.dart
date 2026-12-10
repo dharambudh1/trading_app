@@ -364,6 +364,7 @@ class _WatchlistNameDialogState extends State<_WatchlistNameDialog> {
       content: TextField(
         controller: _controller,
         autofocus: true,
+        keyboardAppearance: Theme.of(context).brightness,
         maxLength: WatchlistCubit.maxNameLength,
         textInputAction: TextInputAction.done,
         textCapitalization: TextCapitalization.words,

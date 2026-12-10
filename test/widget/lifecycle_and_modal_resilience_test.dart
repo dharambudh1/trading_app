@@ -99,7 +99,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Verify initial dark surface on bottom sheet
+        // Verify initial light surface on bottom sheet (Auto defaults to OS light in tests)
         var sheetMaterial = tester.widget<Material>(
           find
               .descendant(
@@ -108,14 +108,14 @@ void main() {
               )
               .first,
         );
-        expect(sheetMaterial.color, TradingPalette.dark.surface);
+        expect(sheetMaterial.color, TradingPalette.light.surface);
         expect(
           find.byKey(const ValueKey('flash_preview_badge')),
           findsOneWidget,
         );
 
-        // Switch to Light theme while sheet stays open -> surface color updates live
-        await tester.tap(find.byKey(const ValueKey('theme_light_option')));
+        // Switch to Dark theme while sheet stays open -> surface color updates live
+        await tester.tap(find.byKey(const ValueKey('theme_dark_option')));
         await tester.pumpAndSettle();
 
         sheetMaterial = tester.widget<Material>(
@@ -126,7 +126,7 @@ void main() {
               )
               .first,
         );
-        expect(sheetMaterial.color, TradingPalette.light.surface);
+        expect(sheetMaterial.color, TradingPalette.dark.surface);
 
         // Dismiss bottom sheet by tapping dimmed barrier
         await tester.tapAt(const Offset(200, 100));

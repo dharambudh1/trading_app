@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -7,9 +8,10 @@ import 'data/market/mock_market_feed.dart';
 import 'data/portfolio/local_portfolio_repository.dart';
 import 'data/watchlist/local_watchlist_repository.dart';
 
-// App entry point that wires local stores, repositories, and market feed.
+// App entry point that configures edge-to-edge UI and dependency wiring.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
   final prefs = await SharedPreferences.getInstance();
   final store = SharedPreferencesStore(prefs);

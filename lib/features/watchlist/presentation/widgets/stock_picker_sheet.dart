@@ -103,6 +103,7 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   child: TextField(
                     controller: _searchController,
+                    keyboardAppearance: Theme.of(context).brightness,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
                       hintText: l10n.searchStocksHint,

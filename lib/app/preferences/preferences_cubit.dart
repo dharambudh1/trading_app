@@ -15,9 +15,9 @@ class PreferencesCubit extends Cubit<PreferencesState> {
   static PreferencesState _loadInitial(KeyValueStore store) {
     final rawTheme = store.getString(StorageKeys.themeMode);
     final themeMode = switch (rawTheme) {
+      'dark' => ThemeMode.dark,
       'light' => ThemeMode.light,
-      'system' => ThemeMode.system,
-      _ => ThemeMode.dark,
+      _ => ThemeMode.system,
     };
 
     final language = AppLanguage.fromCode(

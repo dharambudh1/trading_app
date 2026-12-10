@@ -315,6 +315,8 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
             ],
           ),
           body: SafeArea(
+            top: false,
+            bottom: false,
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
               // Dismisses mobile keyboard when tapping open background areas.
@@ -404,6 +406,9 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                   TextField(
                                     key: const ValueKey('order_quantity_field'),
                                     controller: _qtyController,
+                                    keyboardAppearance: Theme.of(
+                                      context,
+                                    ).brightness,
                                     keyboardType:
                                         const TextInputType.numberWithOptions(
                                           decimal: true,
@@ -687,7 +692,6 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                   state.rawQuantity.trim().isEmpty);
 
                           return Container(
-                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                             decoration: BoxDecoration(
                               color: palette.surface,
                               border: Border(
@@ -697,81 +701,93 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                 ),
                               ),
                             ),
-                            child: SizedBox(
-                              width: double.infinity,
-                              height: 52,
-                              child: FilledButton(
-                                key: const ValueKey('submit_order_button'),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: sideColor,
-                                  foregroundColor: Colors.white,
-                                  disabledBackgroundColor: palette.subtleFill,
-                                  disabledForegroundColor:
-                                      palette.textSecondary,
-                                  shape: const StadiumBorder(),
-                                ),
-                                // Validates and submits order atomically at LTP.
-                                onPressed: allowPress
-                                    ? () => unawaited(
-                                        _submitOrder(context, validation),
-                                      )
-                                    : null,
-                                child: state.isSubmitting
-                                    ? const SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: Colors.white,
-                                        ),
-                                      )
-                                    : Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          AppIcon(
-                                            isBuy
-                                                ? HugeIcons
-                                                      .strokeRoundedArrowUpRight01
-                                                : HugeIcons
-                                                      .strokeRoundedArrowDownLeft01,
-                                            size: 18,
-                                            color: allowPress
-                                                ? Colors.white
-                                                : palette.textSecondary,
+                            child: SafeArea(
+                              top: false,
+                              left: false,
+                              right: false,
+                              minimum: const EdgeInsets.fromLTRB(
+                                16,
+                                12,
+                                16,
+                                16,
+                              ),
+                              child: SizedBox(
+                                width: double.infinity,
+                                height: 52,
+                                child: FilledButton(
+                                  key: const ValueKey('submit_order_button'),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: sideColor,
+                                    foregroundColor: Colors.white,
+                                    disabledBackgroundColor: palette.subtleFill,
+                                    disabledForegroundColor:
+                                        palette.textSecondary,
+                                    shape: const StadiumBorder(),
+                                  ),
+                                  // Validates and submits order atomically at LTP.
+                                  onPressed: allowPress
+                                      ? () => unawaited(
+                                          _submitOrder(context, validation),
+                                        )
+                                      : null,
+                                  child: state.isSubmitting
+                                      ? const SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.white,
                                           ),
-                                          const SizedBox(width: 8),
-                                          Flexible(
-                                            child: Text(
-                                              validation.isValid
-                                                  ? l10n.submitOrderWithSummary(
-                                                      sideLabel,
-                                                      validation
-                                                          .parsedQuantity!,
-                                                      state.symbol,
-                                                      validation
-                                                          .projectedOrderValue!
-                                                          .formatInr(),
-                                                    )
-                                                  : l10n.submitOrderPlain(
-                                                      sideLabel,
-                                                      state.symbol,
-                                                    ),
-                                              overflow: TextOverflow.ellipsis,
-                                              style: AppTheme.tickerStyle(
-                                                context,
-                                                fontSize: 15.5,
-                                                fontWeight: FontWeight.w700,
-                                                letterSpacing: -0.2,
-                                                tabular: true,
-                                                color: allowPress
-                                                    ? Colors.white
-                                                    : palette.textSecondary,
+                                        )
+                                      : Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            AppIcon(
+                                              isBuy
+                                                  ? HugeIcons
+                                                        .strokeRoundedArrowUpRight01
+                                                  : HugeIcons
+                                                        .strokeRoundedArrowDownLeft01,
+                                              size: 18,
+                                              color: allowPress
+                                                  ? Colors.white
+                                                  : palette.textSecondary,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Flexible(
+                                              child: Text(
+                                                validation.isValid
+                                                    ? l10n
+                                                          .submitOrderWithSummary(
+                                                            sideLabel,
+                                                            validation
+                                                                .parsedQuantity!,
+                                                            state.symbol,
+                                                            validation
+                                                                .projectedOrderValue!
+                                                                .formatInr(),
+                                                          )
+                                                    : l10n.submitOrderPlain(
+                                                        sideLabel,
+                                                        state.symbol,
+                                                      ),
+                                                overflow: TextOverflow.ellipsis,
+                                                style: AppTheme.tickerStyle(
+                                                  context,
+                                                  fontSize: 15.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  letterSpacing: -0.2,
+                                                  tabular: true,
+                                                  color: allowPress
+                                                      ? Colors.white
+                                                      : palette.textSecondary,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        ],
-                                      ),
+                                          ],
+                                        ),
+                                ),
                               ),
                             ),
                           );

@@ -293,7 +293,7 @@ abstract final class AppTheme {
     ),
   );
 
-  // Computes system status & navigation bar overlay styling matching active theme.
+  // Computes edge-to-edge status & navigation bar overlay styling without OS scrim.
   static SystemUiOverlayStyle overlayStyleFor(
     Brightness brightness,
     TradingPalette palette,
@@ -303,11 +303,13 @@ abstract final class AppTheme {
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       statusBarBrightness: brightness,
-      systemNavigationBarColor: palette.canvas,
+      systemStatusBarContrastEnforced: false,
+      systemNavigationBarColor: Colors.transparent,
       systemNavigationBarDividerColor: Colors.transparent,
       systemNavigationBarIconBrightness: isDark
           ? Brightness.light
           : Brightness.dark,
+      systemNavigationBarContrastEnforced: false,
     );
   }
 

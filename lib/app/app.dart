@@ -1,9 +1,9 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/l10n_extensions.dart';
 import '../core/storage/key_value_store.dart';
+import '../core/widgets/system_ui_sync.dart';
 import '../domain/market/market_feed.dart';
 import '../domain/portfolio/portfolio_repository.dart';
 import '../domain/watchlist/watchlist_repository.dart';
@@ -31,8 +31,8 @@ class TradingApp extends StatefulWidget {
   final PortfolioRepository portfolioRepository;
   final bool ownsDependencies;
 
-  // Creates the mutable state object for TradingApp.
   @override
+  // Creates the mutable state object for TradingApp.
   State<TradingApp> createState() => _TradingAppState();
 }
 
@@ -85,14 +85,15 @@ class _TradingAppState extends State<TradingApp> {
               odometerEnabled: prefs.odometerEnabled,
             ),
             themeMode: prefs.themeMode,
+            themeAnimationDuration: Duration.zero,
             locale: prefs.locale,
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            // Keeps Android/iOS status and bottom navigation bars synchronized.
+            // Synchronizes Android & iOS system navigation and status bars live.
             builder: (ctx, child) {
-              final brightness = Theme.of(ctx).brightness;
-              return AnnotatedRegion<SystemUiOverlayStyle>(
-                value: AppTheme.overlayStyleFor(brightness, ctx.palette),
+              return SystemUiSync(
+                themeMode: prefs.themeMode,
+                palette: ctx.palette,
                 child: child ?? const SizedBox.shrink(),
               );
             },

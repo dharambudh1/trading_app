@@ -27,28 +27,29 @@ class FloatingNavBar extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   @override
-  // Renders the blurred capsule bar containing animated navigation tabs.
+  // Renders blurred capsule over soft fade veil plus solid system bar backing.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            palette.canvas.withValues(alpha: 0),
-            palette.canvas.withValues(alpha: 0.92),
-            palette.canvas,
-          ],
-          stops: const [0.0, 0.45, 0.88],
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                palette.canvas.withValues(alpha: 0),
+                palette.canvas.withValues(alpha: 0.92),
+                palette.canvas,
+              ],
+              stops: const [0.0, 0.52, 1.0],
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
           child: RepaintBoundary(
             child: Container(
               decoration: BoxDecoration(
@@ -98,7 +99,12 @@ class FloatingNavBar extends StatelessWidget {
             ),
           ),
         ),
-      ),
+        if (bottomInset > 0)
+          ColoredBox(
+            color: palette.canvas,
+            child: SizedBox(height: bottomInset, width: double.infinity),
+          ),
+      ],
     );
   }
 }

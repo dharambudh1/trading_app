@@ -41,7 +41,7 @@ enum TickFlashStyle {
 
 class PreferencesState extends Equatable {
   const PreferencesState({
-    this.themeMode = ThemeMode.dark,
+    this.themeMode = ThemeMode.system,
     this.language = AppLanguage.english,
     this.tickFlashStyle = TickFlashStyle.trailing,
     this.odometerEnabled = true,
