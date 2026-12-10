@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Restrained monochrome financial palette with sharp semantic gain/loss tones.
+import '../preferences/preferences_state.dart';
+
+/// Restrained monochrome financial palette with eye-comfortable gain/loss tones.
 class TradingPalette extends ThemeExtension<TradingPalette> {
   const TradingPalette({
     required this.canvas,
@@ -14,6 +16,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
     required this.accent,
     required this.navBackground,
     required this.onAccent,
+    this.tickFlashStyle = TickFlashStyle.trailing,
   });
 
   final Color canvas;
@@ -27,6 +30,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
   final Color accent;
   final Color navBackground;
   final Color onAccent;
+  final TickFlashStyle tickFlashStyle;
 
   static const dark = TradingPalette(
     canvas: Color(0xFF0A0B0E),
@@ -35,8 +39,8 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
     divider: Color(0x14FFFFFF), // 8% white hairline
     textPrimary: Color(0xFFF3F4F6),
     textSecondary: Color(0xFF8B909E),
-    gain: Color(0xFF00C875),
-    loss: Color(0xFFFF4D4F),
+    gain: Color(0xFF22AB94), // TradingView-inspired calm teal-emerald
+    loss: Color(0xFFEF5350), // TradingView-inspired warm coral-red
     accent: Color(0xFFF3F4F6),
     navBackground: Color(0xE615171E),
     onAccent: Color(0xFF0A0B0E),
@@ -49,8 +53,8 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
     divider: Color(0x12000000), // 7% black hairline
     textPrimary: Color(0xFF0F1115),
     textSecondary: Color(0xFF6B7280),
-    gain: Color(0xFF009E5B),
-    loss: Color(0xFFDC2626),
+    gain: Color(0xFF088770),
+    loss: Color(0xFFD93842),
     accent: Color(0xFF0F1115),
     navBackground: Color(0xEEFFFFFF),
     onAccent: Color(0xFFFFFFFF),
@@ -75,6 +79,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
     Color? accent,
     Color? navBackground,
     Color? onAccent,
+    TickFlashStyle? tickFlashStyle,
   }) {
     return TradingPalette(
       canvas: canvas ?? this.canvas,
@@ -88,6 +93,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
       accent: accent ?? this.accent,
       navBackground: navBackground ?? this.navBackground,
       onAccent: onAccent ?? this.onAccent,
+      tickFlashStyle: tickFlashStyle ?? this.tickFlashStyle,
     );
   }
 
@@ -106,6 +112,7 @@ class TradingPalette extends ThemeExtension<TradingPalette> {
       accent: Color.lerp(accent, other.accent, t)!,
       navBackground: Color.lerp(navBackground, other.navBackground, t)!,
       onAccent: Color.lerp(onAccent, other.onAccent, t)!,
+      tickFlashStyle: t < 0.5 ? tickFlashStyle : other.tickFlashStyle,
     );
   }
 }
@@ -136,9 +143,21 @@ abstract final class AppTheme {
     );
   }
 
-  static ThemeData dark() => _build(Brightness.dark, TradingPalette.dark);
+  static ThemeData dark({
+    TickFlashStyle tickFlashStyle = TickFlashStyle.trailing,
+  }) =>
+      _build(
+        Brightness.dark,
+        TradingPalette.dark.copyWith(tickFlashStyle: tickFlashStyle),
+      );
 
-  static ThemeData light() => _build(Brightness.light, TradingPalette.light);
+  static ThemeData light({
+    TickFlashStyle tickFlashStyle = TickFlashStyle.trailing,
+  }) =>
+      _build(
+        Brightness.light,
+        TradingPalette.light.copyWith(tickFlashStyle: tickFlashStyle),
+      );
 
   static ThemeData _build(Brightness brightness, TradingPalette palette) {
     final base = ThemeData(

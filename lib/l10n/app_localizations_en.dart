@@ -28,7 +28,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preferencesTitle => 'Appearance & Language';
 
   @override
-  String get preferencesTooltip => 'Theme & language';
+  String get preferencesTooltip => 'Preferences';
 
   @override
   String get themeLabel => 'Theme';
@@ -41,6 +41,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeLight => 'Light';
+
+  @override
+  String get tickFlashLabel => 'Price Flash';
+
+  @override
+  String get tickFlashTrailing => 'Digits';
+
+  @override
+  String get tickFlashSoftFade => 'Glow';
+
+  @override
+  String get tickFlashOff => 'Off';
 
   @override
   String get languageLabel => 'Language';

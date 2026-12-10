@@ -18,27 +18,49 @@ enum AppLanguage {
   }
 }
 
+/// Visual treatment applied to live price ticks to balance readability and
+/// eye comfort under high-frequency updates.
+enum TickFlashStyle {
+  trailing('trailing'),
+  softFade('soft_fade'),
+  off('off');
+
+  const TickFlashStyle(this.code);
+  final String code;
+
+  static TickFlashStyle fromCode(String? code) {
+    for (final style in TickFlashStyle.values) {
+      if (style.code == code) return style;
+    }
+    return TickFlashStyle.trailing;
+  }
+}
+
 class PreferencesState extends Equatable {
   const PreferencesState({
     this.themeMode = ThemeMode.dark,
     this.language = AppLanguage.english,
+    this.tickFlashStyle = TickFlashStyle.trailing,
   });
 
   final ThemeMode themeMode;
   final AppLanguage language;
+  final TickFlashStyle tickFlashStyle;
 
   Locale get locale => language.locale;
 
   PreferencesState copyWith({
     ThemeMode? themeMode,
     AppLanguage? language,
+    TickFlashStyle? tickFlashStyle,
   }) {
     return PreferencesState(
       themeMode: themeMode ?? this.themeMode,
       language: language ?? this.language,
+      tickFlashStyle: tickFlashStyle ?? this.tickFlashStyle,
     );
   }
 
   @override
-  List<Object?> get props => [themeMode, language];
+  List<Object?> get props => [themeMode, language, tickFlashStyle];
 }

@@ -53,7 +53,7 @@ class PreferencesSheet extends StatelessWidget {
     final l10n = context.l10n;
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         child: BlocBuilder<PreferencesCubit, PreferencesState>(
           builder: (context, state) {
@@ -102,6 +102,37 @@ class PreferencesSheet extends StatelessWidget {
                       label: l10n.themeLight,
                       icon: Icons.light_mode_outlined,
                       buttonKey: const ValueKey('theme_light_option'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  l10n.tickFlashLabel,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: palette.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SlidingSegmentControl<TickFlashStyle>(
+                  selectedValue: state.tickFlashStyle,
+                  onChanged: cubit.setTickFlashStyle,
+                  options: [
+                    SegmentOption(
+                      value: TickFlashStyle.trailing,
+                      label: l10n.tickFlashTrailing,
+                      buttonKey: const ValueKey('flash_trailing_option'),
+                    ),
+                    SegmentOption(
+                      value: TickFlashStyle.softFade,
+                      label: l10n.tickFlashSoftFade,
+                      buttonKey: const ValueKey('flash_soft_fade_option'),
+                    ),
+                    SegmentOption(
+                      value: TickFlashStyle.off,
+                      label: l10n.tickFlashOff,
+                      buttonKey: const ValueKey('flash_off_option'),
                     ),
                   ],
                 ),

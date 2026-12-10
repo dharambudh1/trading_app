@@ -137,7 +137,7 @@ abstract class AppLocalizations {
   /// No description provided for @preferencesTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Theme & language'**
+  /// **'Preferences'**
   String get preferencesTooltip;
 
   /// No description provided for @themeLabel.
@@ -163,6 +163,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Light'**
   String get themeLight;
+
+  /// No description provided for @tickFlashLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price Flash'**
+  String get tickFlashLabel;
+
+  /// No description provided for @tickFlashTrailing.
+  ///
+  /// In en, this message translates to:
+  /// **'Digits'**
+  String get tickFlashTrailing;
+
+  /// No description provided for @tickFlashSoftFade.
+  ///
+  /// In en, this message translates to:
+  /// **'Glow'**
+  String get tickFlashSoftFade;
+
+  /// No description provided for @tickFlashOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get tickFlashOff;
 
   /// No description provided for @languageLabel.
   ///

@@ -28,7 +28,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get preferencesTitle => 'दिखावट और भाषा';
 
   @override
-  String get preferencesTooltip => 'थीम और भाषा';
+  String get preferencesTooltip => 'सेटिंग्स';
 
   @override
   String get themeLabel => 'थीम';
@@ -41,6 +41,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get themeLight => 'लाइट';
+
+  @override
+  String get tickFlashLabel => 'कीमत फ़्लैश';
+
+  @override
+  String get tickFlashTrailing => 'अंक';
+
+  @override
+  String get tickFlashSoftFade => 'हल्का';
+
+  @override
+  String get tickFlashOff => 'बंद';
 
   @override
   String get languageLabel => 'भाषा';

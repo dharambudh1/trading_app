@@ -68,8 +68,8 @@ class _TradingAppState extends State<TradingApp> {
           return MaterialApp(
             onGenerateTitle: (ctx) => ctx.l10n.appTitle,
             debugShowCheckedModeBanner: false,
-            theme: AppTheme.light(),
-            darkTheme: AppTheme.dark(),
+            theme: AppTheme.light(tickFlashStyle: prefs.tickFlashStyle),
+            darkTheme: AppTheme.dark(tickFlashStyle: prefs.tickFlashStyle),
             themeMode: prefs.themeMode,
             locale: prefs.locale,
             localizationsDelegates: appLocalizationsDelegates,

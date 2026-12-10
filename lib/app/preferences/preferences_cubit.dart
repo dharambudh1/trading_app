@@ -22,10 +22,14 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     final language = AppLanguage.fromCode(
       store.getString(StorageKeys.localeCode),
     );
+    final tickFlashStyle = TickFlashStyle.fromCode(
+      store.getString(StorageKeys.tickFlashStyle),
+    );
 
     return PreferencesState(
       themeMode: themeMode,
       language: language,
+      tickFlashStyle: tickFlashStyle,
     );
   }
 
@@ -39,5 +43,11 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     if (state.language == language) return;
     emit(state.copyWith(language: language));
     await _store.setString(StorageKeys.localeCode, language.code);
+  }
+
+  Future<void> setTickFlashStyle(TickFlashStyle style) async {
+    if (state.tickFlashStyle == style) return;
+    emit(state.copyWith(tickFlashStyle: style));
+    await _store.setString(StorageKeys.tickFlashStyle, style.code);
   }
 }
