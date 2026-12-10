@@ -58,11 +58,11 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                     Expanded(
                       child: Text(
                         l10n.stockPickerTitle,
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
+                        style: AppTheme.displayStyle(
+                          context,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: -0.3,
-                          color: palette.textPrimary,
                         ),
                       ),
                     ),
@@ -113,20 +113,35 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                               .toggleStock(widget.watchlistId, stock.symbol),
                           title: Text(
                             stock.symbol,
-                            style: TextStyle(
+                            style: AppTheme.tickerStyle(
+                              context,
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
-                              color: palette.textPrimary,
                             ),
                           ),
-                          subtitle: Text(
-                            '${stock.companyName} · ${stock.sector.localize(l10n)}',
+                          subtitle: Text.rich(
+                            TextSpan(
+                              text: stock.companyName,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: palette.textSecondary,
+                              ),
+                              children: [
+                                TextSpan(
+                                  text: ' · ${stock.sector.localize(l10n)}',
+                                  style: AppTheme.monoStyle(
+                                    context,
+                                    fontSize: 10.5,
+                                    letterSpacing: 0.3,
+                                    color: palette.textSecondary.withValues(
+                                      alpha: 0.85,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: palette.textSecondary,
-                            ),
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,

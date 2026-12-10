@@ -42,20 +42,21 @@ class EmptyStateView extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.2,
+              style: AppTheme.displayStyle(
+                context,
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.3,
                 color: palette.textPrimary,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               subtitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.5,
-                height: 1.45,
+                height: 1.5,
                 color: palette.textSecondary,
               ),
             ),
@@ -69,7 +70,15 @@ class EmptyStateView extends StatelessWidget {
                     vertical: 12,
                   ),
                 ),
-                child: Text(actionLabel!),
+                child: Text(
+                  actionLabel!,
+                  style: AppTheme.tickerStyle(
+                    context,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: palette.onAccent,
+                  ),
+                ),
               ),
             ],
           ],

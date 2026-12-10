@@ -46,12 +46,7 @@ class HoldingRow extends StatelessWidget {
                     children: [
                       Text(
                         holding.symbol,
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.2,
-                          color: palette.textPrimary,
-                        ),
+                        style: AppTheme.tickerStyle(context, fontSize: 15.5),
                       ),
                       const SizedBox(height: 3),
                       Text(

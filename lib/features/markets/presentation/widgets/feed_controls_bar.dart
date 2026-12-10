@@ -192,7 +192,7 @@ class _SpeedPill extends StatelessWidget {
           label,
           style: AppTheme.numericStyle(
             context,
-            fontSize: 12,
+            fontSize: 11.5,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected ? palette.textPrimary : palette.textSecondary,
           ),

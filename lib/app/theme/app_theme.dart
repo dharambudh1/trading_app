@@ -125,9 +125,91 @@ extension TradingThemeX on BuildContext {
 abstract final class AppTheme {
   static const double floatingNavClearance = 96;
 
+  /// Multi-font editorial stack inspired by ionio.ai:
+  /// - PlayfairDisplay: Editorial screen titles, dialog headers & display moments
+  /// - SpaceGrotesk: Tickers, navigation tabs, hero currency figures & CTAs
+  /// - JetBrainsMono: Technical eyebrows, live counters, IDs & tabular market prices
+  /// - Inter: Clean UI body, company names & form labels
+  static const String uiFont = 'Inter';
+  static const String displayFont = 'PlayfairDisplay';
+  static const String tickerFont = 'SpaceGrotesk';
+  static const String monoFont = 'JetBrainsMono';
+  static const List<String> monoFallback = [uiFont];
+
   static const List<FontFeature> tabularFeatures = [
     FontFeature.tabularFigures(),
   ];
+
+  static TextStyle displayStyle(
+    BuildContext context, {
+    double fontSize = 22,
+    FontWeight fontWeight = FontWeight.w600,
+    FontStyle fontStyle = FontStyle.normal,
+    double letterSpacing = -0.4,
+    Color? color,
+  }) {
+    return TextStyle(
+      fontFamily: displayFont,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      fontStyle: fontStyle,
+      letterSpacing: letterSpacing,
+      color: color ?? context.palette.textPrimary,
+    );
+  }
+
+  static TextStyle tickerStyle(
+    BuildContext context, {
+    double fontSize = 15.5,
+    FontWeight fontWeight = FontWeight.w700,
+    double letterSpacing = -0.3,
+    Color? color,
+    bool tabular = false,
+  }) {
+    return TextStyle(
+      fontFamily: tickerFont,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      letterSpacing: letterSpacing,
+      color: color ?? context.palette.textPrimary,
+      fontFeatures: tabular ? tabularFeatures : null,
+    );
+  }
+
+  static TextStyle eyebrowStyle(
+    BuildContext context, {
+    double fontSize = 11,
+    FontWeight fontWeight = FontWeight.w600,
+    double letterSpacing = 0.85,
+    Color? color,
+  }) {
+    return TextStyle(
+      fontFamily: monoFont,
+      fontFamilyFallback: monoFallback,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      letterSpacing: letterSpacing,
+      color: color ?? context.palette.textSecondary,
+    );
+  }
+
+  static TextStyle monoStyle(
+    BuildContext context, {
+    double fontSize = 12,
+    FontWeight fontWeight = FontWeight.w500,
+    double? letterSpacing,
+    Color? color,
+  }) {
+    return TextStyle(
+      fontFamily: monoFont,
+      fontFamilyFallback: monoFallback,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      letterSpacing: letterSpacing,
+      color: color ?? context.palette.textPrimary,
+      fontFeatures: tabularFeatures,
+    );
+  }
 
   static TextStyle numericStyle(
     BuildContext context, {
@@ -136,6 +218,8 @@ abstract final class AppTheme {
     Color? color,
   }) {
     return TextStyle(
+      fontFamily: monoFont,
+      fontFamilyFallback: monoFallback,
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color ?? context.palette.textPrimary,
@@ -162,6 +246,7 @@ abstract final class AppTheme {
   static ThemeData _build(Brightness brightness, TradingPalette palette) {
     final base = ThemeData(
       useMaterial3: true,
+      fontFamily: uiFont,
       brightness: brightness,
       scaffoldBackgroundColor: palette.canvas,
       colorScheme: ColorScheme.fromSeed(
@@ -175,6 +260,7 @@ abstract final class AppTheme {
     );
 
     return base.copyWith(
+      textTheme: base.textTheme.apply(fontFamily: uiFont),
       appBarTheme: AppBarTheme(
         backgroundColor: palette.canvas,
         foregroundColor: palette.textPrimary,
@@ -183,10 +269,21 @@ abstract final class AppTheme {
         centerTitle: false,
         titleSpacing: 18,
         titleTextStyle: TextStyle(
+          fontFamily: displayFont,
           color: palette.textPrimary,
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.6,
+          fontSize: 25,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.5,
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: palette.surface,
+        titleTextStyle: TextStyle(
+          fontFamily: displayFont,
+          color: palette.textPrimary,
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.3,
         ),
       ),
       dividerTheme: DividerThemeData(

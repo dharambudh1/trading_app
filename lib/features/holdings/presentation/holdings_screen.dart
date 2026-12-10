@@ -67,11 +67,10 @@ class HoldingsScreen extends StatelessWidget {
                   children: [
                     Text(
                       l10n.sortByLabel,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.4,
-                        color: palette.textSecondary,
+                      style: AppTheme.eyebrowStyle(
+                        context,
+                        fontSize: 10.5,
+                        letterSpacing: 0.9,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -166,9 +165,11 @@ class _SortChip extends StatelessWidget {
           children: [
             Text(
               label,
-              style: TextStyle(
+              style: AppTheme.tickerStyle(
+                context,
                 fontSize: 12.5,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                letterSpacing: -0.1,
                 color: selected ? palette.textPrimary : palette.textSecondary,
               ),
             ),

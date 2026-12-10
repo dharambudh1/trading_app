@@ -71,14 +71,14 @@ class OrderConfirmationScreen extends StatelessWidget {
                       Text(
                         l10n.orderConfirmedTitle(sideLabel),
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.5,
-                          color: palette.textPrimary,
+                        style: AppTheme.displayStyle(
+                          context,
+                          fontSize: 25,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.4,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       Text(
                         l10n.orderConfirmedSubtitle(
                           order.quantity,
@@ -86,10 +86,12 @@ class OrderConfirmationScreen extends StatelessWidget {
                           order.executionPrice.formatInr(),
                         ),
                         textAlign: TextAlign.center,
-                        style: AppTheme.numericStyle(
+                        style: AppTheme.displayStyle(
                           context,
-                          fontSize: 14,
+                          fontSize: 15,
                           fontWeight: FontWeight.w500,
+                          fontStyle: FontStyle.italic,
+                          letterSpacing: 0,
                           color: palette.textSecondary,
                         ),
                       ),
@@ -162,9 +164,11 @@ class OrderConfirmationScreen extends StatelessWidget {
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(
                     l10n.doneButton,
-                    style: const TextStyle(
-                      fontSize: 15,
+                    style: AppTheme.tickerStyle(
+                      context,
+                      fontSize: 15.5,
                       fontWeight: FontWeight.w600,
+                      color: palette.onAccent,
                     ),
                   ),
                 ),

@@ -49,7 +49,6 @@ class PreferencesSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     final l10n = context.l10n;
 
     return SafeArea(
@@ -64,21 +63,17 @@ class PreferencesSheet extends StatelessWidget {
               children: [
                 Text(
                   l10n.preferencesTitle,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                  style: AppTheme.displayStyle(
+                    context,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
-                    color: palette.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 18),
                 Text(
                   l10n.themeLabel,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: palette.textSecondary,
-                  ),
+                  style: AppTheme.eyebrowStyle(context, fontSize: 11),
                 ),
                 const SizedBox(height: 8),
                 SlidingSegmentControl<ThemeMode>(
@@ -108,11 +103,7 @@ class PreferencesSheet extends StatelessWidget {
                 const SizedBox(height: 18),
                 Text(
                   l10n.tickFlashLabel,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: palette.textSecondary,
-                  ),
+                  style: AppTheme.eyebrowStyle(context, fontSize: 11),
                 ),
                 const SizedBox(height: 8),
                 SlidingSegmentControl<TickFlashStyle>(
@@ -139,11 +130,7 @@ class PreferencesSheet extends StatelessWidget {
                 const SizedBox(height: 18),
                 Text(
                   l10n.languageLabel,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: palette.textSecondary,
-                  ),
+                  style: AppTheme.eyebrowStyle(context, fontSize: 11),
                 ),
                 const SizedBox(height: 8),
                 SlidingSegmentControl<AppLanguage>(

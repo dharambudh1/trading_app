@@ -38,19 +38,17 @@ class PortfolioSummaryCard extends StatelessWidget {
               children: [
                 Text(
                   l10n.currentValueLabel,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: palette.textSecondary,
-                  ),
+                  style: AppTheme.eyebrowStyle(context, fontSize: 11),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   summary.totalCurrentValue.formatInr(),
-                  style: AppTheme.numericStyle(
+                  style: AppTheme.tickerStyle(
                     context,
-                    fontSize: 29,
+                    fontSize: 31,
                     fontWeight: FontWeight.w700,
+                    letterSpacing: -0.9,
+                    tabular: true,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -81,11 +79,10 @@ class PortfolioSummaryCard extends StatelessWidget {
                     const Spacer(),
                     Text(
                       l10n.totalPnlHeld(summary.holdingCount),
-                      style: AppTheme.numericStyle(
+                      style: AppTheme.eyebrowStyle(
                         context,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
-                        color: palette.textSecondary,
+                        fontSize: 10.5,
+                        letterSpacing: 0.8,
                       ),
                     ),
                   ],

@@ -108,11 +108,13 @@ class SlidingSegmentControl<T> extends StatelessWidget {
                                   option.label,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
+                                  style: AppTheme.tickerStyle(
+                                    context,
                                     fontSize: 13,
                                     fontWeight: option.value == selectedValue
                                         ? FontWeight.w700
                                         : FontWeight.w500,
+                                    letterSpacing: -0.1,
                                     color: option.value == selectedValue
                                         ? textActiveColor
                                         : palette.textSecondary,

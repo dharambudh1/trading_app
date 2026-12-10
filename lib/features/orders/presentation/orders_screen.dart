@@ -57,19 +57,17 @@ class OrdersScreen extends StatelessWidget {
                         children: [
                           Text(
                             l10n.availableWalletBalanceLabel,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w500,
-                              color: palette.textSecondary,
-                            ),
+                            style: AppTheme.eyebrowStyle(context, fontSize: 10.5),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             snapshot.walletBalance.formatInr(),
-                            style: AppTheme.numericStyle(
+                            style: AppTheme.tickerStyle(
                               context,
-                              fontSize: 27,
+                              fontSize: 29,
                               fontWeight: FontWeight.w700,
+                              letterSpacing: -0.8,
+                              tabular: true,
                             ),
                           ),
                         ],
@@ -92,12 +90,7 @@ class OrdersScreen extends StatelessWidget {
                 ),
                 child: Text(
                   l10n.executedOrdersHeader(snapshot.orders.length),
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.4,
-                    color: palette.textSecondary,
-                  ),
+                  style: AppTheme.eyebrowStyle(context, fontSize: 10.5),
                 ),
               ),
               Expanded(
@@ -205,9 +198,11 @@ class _OrderHistoryTile extends StatelessWidget {
                       children: [
                         Text(
                           order.side.localize(l10n),
-                          style: TextStyle(
-                            fontSize: 11.5,
+                          style: AppTheme.eyebrowStyle(
+                            context,
+                            fontSize: 10.5,
                             fontWeight: FontWeight.w700,
+                            letterSpacing: 0.7,
                             color: sideColor,
                           ),
                         ),
@@ -217,10 +212,10 @@ class _OrderHistoryTile extends StatelessWidget {
                             l10n.orderHistoryTitle(order.symbol, order.quantity),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
+                            style: AppTheme.tickerStyle(
+                              context,
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
-                              color: palette.textPrimary,
                             ),
                           ),
                         ),
@@ -257,9 +252,10 @@ class _OrderHistoryTile extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     l10n.orderStatusExecuted,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w600,
+                    style: AppTheme.eyebrowStyle(
+                      context,
+                      fontSize: 10,
+                      letterSpacing: 0.8,
                       color: palette.gain,
                     ),
                   ),

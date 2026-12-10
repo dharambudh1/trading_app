@@ -58,8 +58,9 @@ class WatchlistSelectorBar extends StatelessWidget {
                         const SizedBox(width: 3),
                         Text(
                           l10n.newWatchlist,
-                          style: TextStyle(
-                            fontSize: 13.5,
+                          style: AppTheme.monoStyle(
+                            context,
+                            fontSize: 12.5,
                             fontWeight: FontWeight.w500,
                             color: palette.textSecondary,
                           ),
@@ -271,9 +272,11 @@ class _WatchlistTab extends StatelessWidget {
           children: [
             Text(
               watchlist.name,
-              style: TextStyle(
+              style: AppTheme.tickerStyle(
+                context,
                 fontSize: 14,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                letterSpacing: -0.2,
                 color: isSelected ? palette.textPrimary : palette.textSecondary,
               ),
             ),

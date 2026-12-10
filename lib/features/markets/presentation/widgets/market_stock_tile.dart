@@ -52,12 +52,7 @@ class MarketStockTile extends StatelessWidget {
                     children: [
                       Text(
                         stock.symbol,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                          color: palette.textPrimary,
-                        ),
+                        style: AppTheme.tickerStyle(context, fontSize: 15),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -108,22 +103,32 @@ class MarketStockTile extends StatelessWidget {
                     children: [
                       Text(
                         stock.symbol,
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.2,
-                          color: palette.textPrimary,
-                        ),
+                        style: AppTheme.tickerStyle(context, fontSize: 15.5),
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        '${stock.companyName} · $sectorText',
+                      Text.rich(
+                        TextSpan(
+                          text: stock.companyName,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: palette.textSecondary,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: ' · $sectorText',
+                              style: AppTheme.monoStyle(
+                                context,
+                                fontSize: 10,
+                                letterSpacing: 0,
+                                color: palette.textSecondary.withValues(
+                                  alpha: 0.85,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: palette.textSecondary,
-                        ),
                       ),
                     ],
                   ),

@@ -68,22 +68,33 @@ class WatchlistStockRow extends StatelessWidget {
                   children: [
                     Text(
                       info.symbol,
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.2,
-                        color: palette.textPrimary,
-                      ),
+                      style: AppTheme.tickerStyle(context, fontSize: 15.5),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      '${info.companyName} · ${l10n.exchangeNse}',
+                    Text.rich(
+                      TextSpan(
+                        text: info.companyName,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: palette.textSecondary,
+                        ),
+                        children: [
+                          TextSpan(
+                            text: ' · ${l10n.exchangeNse}',
+                            style: AppTheme.monoStyle(
+                              context,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: 0.4,
+                              color: palette.textSecondary.withValues(
+                                alpha: 0.85,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: palette.textSecondary,
-                      ),
                     ),
                   ],
                 ),

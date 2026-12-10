@@ -107,11 +107,11 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
                 child: Text(
                   l10n.selectStockTitle,
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                  style: AppTheme.displayStyle(
+                    context,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.3,
-                    color: palette.textPrimary,
                   ),
                 ),
               ),
@@ -132,11 +132,10 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                       onTap: () => Navigator.of(ctx).pop(stock.symbol),
                       title: Text(
                         stock.symbol,
-                        style: TextStyle(
+                        style: AppTheme.tickerStyle(
+                          context,
                           fontSize: 15,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w600,
-                          color: palette.textPrimary,
+                          fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                         ),
                       ),
                       subtitle: Text(
@@ -243,11 +242,10 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                     children: [
                                       Text(
                                         stock.symbol,
-                                        style: TextStyle(
-                                          fontSize: 21,
-                                          fontWeight: FontWeight.w700,
+                                        style: AppTheme.tickerStyle(
+                                          context,
+                                          fontSize: 22,
                                           letterSpacing: -0.5,
-                                          color: palette.textPrimary,
                                         ),
                                       ),
                                       const SizedBox(width: 4),
@@ -310,11 +308,7 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
 
                           Text(
                             l10n.quantityMarketOrderLabel,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: palette.textSecondary,
-                            ),
+                            style: AppTheme.eyebrowStyle(context, fontSize: 11),
                           ),
                           const SizedBox(height: 8),
                           TextField(
@@ -324,18 +318,25 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                               decimal: true,
                               signed: true,
                             ),
-                            style: AppTheme.numericStyle(
+                            style: AppTheme.tickerStyle(
                               context,
-                              fontSize: 24,
+                              fontSize: 25,
                               fontWeight: FontWeight.w700,
+                              letterSpacing: -0.5,
+                              tabular: true,
                             ),
                             decoration: InputDecoration(
                               hintText: l10n.quantityInputHint,
-                              suffixText: l10n.sharesSuffix,
-                              suffixStyle: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                              hintStyle: TextStyle(
+                                fontFamily: AppTheme.uiFont,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w400,
                                 color: palette.textSecondary,
+                              ),
+                              suffixText: l10n.sharesSuffix,
+                              suffixStyle: AppTheme.eyebrowStyle(
+                                context,
+                                fontSize: 10.5,
                               ),
                             ),
                             onChanged: (value) => context
@@ -543,10 +544,12 @@ class _BuySellTicketViewState extends State<_BuySellTicketView> {
                                               sideLabel,
                                               state.symbol,
                                             ),
-                                      style: AppTheme.numericStyle(
+                                      style: AppTheme.tickerStyle(
                                         context,
-                                        fontSize: 15,
+                                        fontSize: 15.5,
                                         fontWeight: FontWeight.w700,
+                                        letterSpacing: -0.2,
+                                        tabular: true,
                                         color: allowPress
                                             ? Colors.white
                                             : palette.textSecondary,
