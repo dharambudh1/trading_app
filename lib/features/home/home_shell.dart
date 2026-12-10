@@ -11,11 +11,12 @@ import '../../domain/portfolio/portfolio_repository.dart';
 import '../holdings/presentation/holdings_screen.dart';
 import '../markets/presentation/markets_screen.dart';
 import '../orders/presentation/orders_screen.dart';
+import '../settings/presentation/settings_screen.dart';
 import '../trade/presentation/buy_sell_ticket_screen.dart';
 import '../watchlist/presentation/watchlist_screen.dart';
 
-/// Root shell hosting the 4 main tabs with animated tab transitions and
-/// a floating frosted-glass bottom navigation bar.
+/// Root shell hosting all 5 tabs (Watchlist, Markets, Holdings, Orders, and
+/// Settings) with silky animated tab transitions above [FloatingNavBar].
 class HomeShell extends StatefulWidget {
   const HomeShell({
     super.key,
@@ -53,6 +54,7 @@ class _HomeShellState extends State<HomeShell> {
   // Switches active bottom-navigation tab and records direction for animation.
   void _selectTab(int nextIndex) {
     if (nextIndex == _selectedIndex) return;
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _previousIndex = _selectedIndex;
       _selectedIndex = nextIndex;
@@ -81,6 +83,10 @@ class _HomeShellState extends State<HomeShell> {
       OrdersScreen(
         portfolioRepository: widget.portfolioRepository,
         onOpenTicket: _openBuySellTicket,
+      ),
+      SettingsScreen(
+        portfolioRepository: widget.portfolioRepository,
+        marketFeed: widget.marketFeed,
       ),
     ];
 
@@ -117,6 +123,10 @@ class _HomeShellState extends State<HomeShell> {
                   icon: HugeIcons.strokeRoundedInvoice01,
                   label: l10n.tabOrders,
                 ),
+                FloatingNavItem(
+                  icon: HugeIcons.strokeRoundedSettings02,
+                  label: l10n.tabSettings,
+                ),
               ],
             ),
           ),
@@ -126,8 +136,8 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-/// Keeps inactive tabs mounted to preserve scroll position and live streams
-/// while animating fade and directional glide when entering or leaving.
+/// Keeps inactive tabs mounted to preserve scroll position while gating
+/// background ticker animations via [TickerMode] for 120fps silky performance.
 class _AnimatedTabPane extends StatefulWidget {
   const _AnimatedTabPane({
     required this.isActive,
@@ -180,15 +190,18 @@ class _AnimatedTabPaneState extends State<_AnimatedTabPane>
   }
 
   @override
-  // Renders fading+sliding view while active, or keeps child offstage when idle.
+  // Renders fading+sliding view while active, or pauses tickers when offstage.
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _controller,
-      child: widget.child,
-      // Updates transition opacity, slide offset, and offstage state per frame.
+      child: RepaintBoundary(child: widget.child),
+      // Updates transition opacity, slide offset, TickerMode, and offstage state.
       builder: (context, child) {
         if (!widget.isActive && _controller.isDismissed) {
-          return Offstage(offstage: true, child: child);
+          return Offstage(
+            offstage: true,
+            child: TickerMode(enabled: false, child: child!),
+          );
         }
 
         final curved = Curves.easeOutCubic.transform(_controller.value);
@@ -197,13 +210,16 @@ class _AnimatedTabPaneState extends State<_AnimatedTabPane>
             ? sign * 0.035 * (1.0 - curved)
             : -sign * 0.02 * (1.0 - curved);
 
-        return IgnorePointer(
-          ignoring: !widget.isActive,
-          child: Opacity(
-            opacity: curved.clamp(0.0, 1.0),
-            child: FractionalTranslation(
-              translation: Offset(dx, 0),
-              child: child,
+        return TickerMode(
+          enabled: widget.isActive || _controller.isAnimating,
+          child: IgnorePointer(
+            ignoring: !widget.isActive,
+            child: Opacity(
+              opacity: curved.clamp(0.0, 1.0),
+              child: FractionalTranslation(
+                translation: Offset(dx, 0),
+                child: child,
+              ),
             ),
           ),
         );

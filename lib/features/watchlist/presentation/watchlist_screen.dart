@@ -9,7 +9,6 @@ import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/navigation/safe_navigation.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/empty_state_view.dart';
-import '../../../../core/widgets/preferences_sheet.dart';
 import '../../../../domain/market/market_feed.dart';
 import '../cubit/watchlist_cubit.dart';
 import '../cubit/watchlist_state.dart';
@@ -53,7 +52,6 @@ class WatchlistScreen extends StatelessWidget {
               );
             },
           ),
-          const PreferencesButton(),
         ],
       ),
       body: Column(

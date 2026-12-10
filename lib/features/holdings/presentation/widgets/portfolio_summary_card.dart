@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/money/money.dart';
+import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/odometer_text.dart';
 import '../../../../core/widgets/pnl_text.dart';
 import '../../cubit/holdings_state.dart';
@@ -49,18 +51,29 @@ class _PortfolioSummaryCardState extends State<PortfolioSummaryCard> {
 
           return Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+            margin: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(color: palette.divider, width: 0.7),
-              ),
+              color: palette.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: palette.divider, width: 0.7),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.currentValueLabel,
-                  style: AppTheme.eyebrowStyle(context, fontSize: 11),
+                Row(
+                  children: [
+                    AppIcon(
+                      HugeIcons.strokeRoundedPieChart,
+                      size: 14,
+                      color: palette.textSecondary,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      l10n.currentValueLabel,
+                      style: AppTheme.eyebrowStyle(context, fontSize: 11),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 4),
                 OdometerText(

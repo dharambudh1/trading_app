@@ -21,7 +21,7 @@ class OrderConfirmationScreen extends StatelessWidget {
   final Holding? updatedHolding;
 
   @override
-  // Renders animated confirmation check badge, summary, receipt table, and Done CTA.
+  // Renders themed hero banner, icon-rich receipt card, and Done navigation CTA.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = context.l10n;
@@ -34,12 +34,27 @@ class OrderConfirmationScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: AppBackButton(
+          // Returns safely back to the previous root screen on iOS and Android.
+          onPressed: () => SafeNav.pop<void>(context),
+        ),
         title: Text(l10n.orderExecutedTitle),
-        automaticallyImplyLeading: false,
+        actions: [
+          IconButton(
+            tooltip: l10n.closeButtonTooltip,
+            // Offers top-right Close control alongside bottom Done CTA.
+            onPressed: () => SafeNav.pop<void>(context),
+            icon: AppIcon(
+              HugeIcons.strokeRoundedCancel01,
+              size: 19,
+              color: palette.textSecondary,
+            ),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: Column(
             children: [
               Expanded(
@@ -47,134 +62,192 @@ class OrderConfirmationScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SizedBox(height: 12),
-                      Center(
-                        child: TweenAnimationBuilder<double>(
-                          tween: Tween(begin: 0.7, end: 1.0),
-                          duration: const Duration(milliseconds: 280),
-                          curve: Curves.easeOutBack,
-                          // Scales check badge smoothly with gentle spring.
-                          builder: (context, scale, child) =>
-                              Transform.scale(scale: scale, child: child),
-                          child: Container(
-                            width: 60,
-                            height: 60,
-                            decoration: BoxDecoration(
-                              color: accent.withValues(alpha: 0.14),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: AppIcon(
-                                HugeIcons.strokeRoundedTick02,
-                                size: 30,
-                                color: accent,
-                                strokeWidth: 2.2,
-                              ),
-                            ),
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(18, 22, 18, 20),
+                        decoration: BoxDecoration(
+                          color: palette.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: accent.withValues(alpha: 0.35),
+                            width: 0.9,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        l10n.orderConfirmedTitle(sideLabel),
-                        textAlign: TextAlign.center,
-                        style: AppTheme.displayStyle(
-                          context,
-                          fontSize: 25,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.4,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        l10n.orderConfirmedSubtitle(
-                          order.quantity,
-                          order.symbol,
-                          order.executionPrice.formatInr(),
-                        ),
-                        textAlign: TextAlign.center,
-                        style: AppTheme.displayStyle(
-                          context,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          fontStyle: FontStyle.italic,
-                          letterSpacing: 0,
-                          color: palette.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                      const Divider(),
-                      _ReceiptRow(label: l10n.receiptOrderId, value: order.id),
-                      const Divider(),
-                      _ReceiptRow(
-                        label: l10n.receiptSide,
-                        value: sideLabel,
-                        valueColor: accent,
-                      ),
-                      const Divider(),
-                      _ReceiptRow(
-                        label: l10n.receiptStock,
-                        value: order.symbol,
-                      ),
-                      const Divider(),
-                      _ReceiptRow(
-                        label: l10n.receiptQuantity,
-                        value: l10n.shareCountLabel(order.quantity),
-                      ),
-                      const Divider(),
-                      _ReceiptRow(
-                        label: l10n.receiptExecutionLtp,
-                        value: order.executionPrice.formatInr(),
-                      ),
-                      const Divider(),
-                      _ReceiptRow(
-                        label: isBuy
-                            ? l10n.receiptAmountDebited
-                            : l10n.receiptProceedsCredited,
-                        value: order.orderValue.formatInr(),
-                        emphasize: true,
-                      ),
-                      const Divider(),
-                      _ReceiptRow(
-                        label: l10n.receiptWalletAfter,
-                        value: order.balanceAfter.formatInr(),
-                      ),
-                      const Divider(),
-                      _ReceiptRow(
-                        label: l10n.receiptPositionAfter,
-                        value: updatedHolding == null
-                            ? l10n.receiptPositionClosed
-                            : l10n.sharesAtAvg(
-                                updatedHolding!.quantity,
-                                updatedHolding!.avgCost.formatInr(),
+                        child: Column(
+                          children: [
+                            TweenAnimationBuilder<double>(
+                              tween: Tween(begin: 0.72, end: 1.0),
+                              duration: const Duration(milliseconds: 280),
+                              curve: Curves.easeOutBack,
+                              // Scales check badge smoothly with gentle spring.
+                              builder: (context, scale, child) =>
+                                  Transform.scale(scale: scale, child: child),
+                              child: Container(
+                                width: 62,
+                                height: 62,
+                                decoration: BoxDecoration(
+                                  color: accent.withValues(alpha: 0.14),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: accent.withValues(alpha: 0.35),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Center(
+                                  child: AppIcon(
+                                    HugeIcons.strokeRoundedTick02,
+                                    size: 30,
+                                    color: accent,
+                                    strokeWidth: 2.2,
+                                  ),
+                                ),
                               ),
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              l10n.orderConfirmedTitle(sideLabel),
+                              textAlign: TextAlign.center,
+                              style: AppTheme.displayStyle(
+                                context,
+                                fontSize: 24,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              l10n.orderConfirmedSubtitle(
+                                order.quantity,
+                                order.symbol,
+                                order.executionPrice.formatInr(),
+                              ),
+                              textAlign: TextAlign.center,
+                              style: AppTheme.displayStyle(
+                                context,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                                fontStyle: FontStyle.italic,
+                                letterSpacing: 0,
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      const Divider(),
-                      _ReceiptRow(
-                        label: l10n.receiptExecutedAt,
-                        value: timestamp,
+                      const SizedBox(height: 14),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: palette.surface,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: palette.divider,
+                            width: 0.7,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            _ReceiptRow(
+                              icon: HugeIcons.strokeRoundedInvoice01,
+                              label: l10n.receiptOrderId,
+                              value: order.id,
+                            ),
+                            const Divider(),
+                            _ReceiptRow(
+                              icon: isBuy
+                                  ? HugeIcons.strokeRoundedArrowUpRight01
+                                  : HugeIcons.strokeRoundedArrowDownLeft01,
+                              label: l10n.receiptSide,
+                              value: sideLabel,
+                              valueColor: accent,
+                            ),
+                            const Divider(),
+                            _ReceiptRow(
+                              icon: HugeIcons.strokeRoundedTag01,
+                              label: l10n.receiptStock,
+                              value: order.symbol,
+                            ),
+                            const Divider(),
+                            _ReceiptRow(
+                              icon: HugeIcons.strokeRoundedLayers01,
+                              label: l10n.receiptQuantity,
+                              value: l10n.shareCountLabel(order.quantity),
+                            ),
+                            const Divider(),
+                            _ReceiptRow(
+                              icon: HugeIcons.strokeRoundedChartIncrease,
+                              label: l10n.receiptExecutionLtp,
+                              value: order.executionPrice.formatInr(),
+                            ),
+                            const Divider(),
+                            _ReceiptRow(
+                              icon: HugeIcons.strokeRoundedMoney01,
+                              label: isBuy
+                                  ? l10n.receiptAmountDebited
+                                  : l10n.receiptProceedsCredited,
+                              value: order.orderValue.formatInr(),
+                              valueColor: accent,
+                              emphasize: true,
+                            ),
+                            const Divider(),
+                            _ReceiptRow(
+                              icon: HugeIcons.strokeRoundedWallet01,
+                              label: l10n.receiptWalletAfter,
+                              value: order.balanceAfter.formatInr(),
+                            ),
+                            const Divider(),
+                            _ReceiptRow(
+                              icon: HugeIcons.strokeRoundedPieChart,
+                              label: l10n.receiptPositionAfter,
+                              value: updatedHolding == null
+                                  ? l10n.receiptPositionClosed
+                                  : l10n.sharesAtAvg(
+                                      updatedHolding!.quantity,
+                                      updatedHolding!.avgCost.formatInr(),
+                                    ),
+                            ),
+                            const Divider(),
+                            _ReceiptRow(
+                              icon: HugeIcons.strokeRoundedClock01,
+                              label: l10n.receiptExecutedAt,
+                              value: timestamp,
+                            ),
+                          ],
+                        ),
                       ),
-                      const Divider(),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
-                height: 50,
+                height: 52,
                 child: FilledButton(
                   key: const ValueKey('confirmation_done_button'),
                   // Safely pops back to previous root screen without double-pop.
                   onPressed: () => SafeNav.pop<void>(context),
-                  child: Text(
-                    l10n.doneButton,
-                    style: AppTheme.tickerStyle(
-                      context,
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w600,
-                      color: palette.onAccent,
-                    ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AppIcon(
+                        HugeIcons.strokeRoundedCheckmarkCircle02,
+                        size: 18,
+                        color: palette.onAccent,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.doneButton,
+                        style: AppTheme.tickerStyle(
+                          context,
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w600,
+                          color: palette.onAccent,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -186,36 +259,49 @@ class OrderConfirmationScreen extends StatelessWidget {
   }
 }
 
-/// Single hairline-delimited line item in the execution receipt.
+/// Hairline-delimited receipt row showing icon, label, and monospace value.
 class _ReceiptRow extends StatelessWidget {
   const _ReceiptRow({
+    required this.icon,
     required this.label,
     required this.value,
     this.valueColor,
     this.emphasize = false,
   });
 
+  final AppIconData icon;
   final String label;
   final String value;
   final Color? valueColor;
   final bool emphasize;
 
   @override
-  // Renders receipt field label on the left and tabular monospace value right.
+  // Renders icon, field label on the left, and tabular monospace value right.
   Widget build(BuildContext context) {
     final palette = context.palette;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: 11),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          AppIcon(
+            icon,
+            size: 16,
+            color: emphasize
+                ? (valueColor ?? palette.textPrimary)
+                : palette.textSecondary,
+          ),
+          const SizedBox(width: 9),
           Text(
             label,
-            style: TextStyle(fontSize: 13.5, color: palette.textSecondary),
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: emphasize ? FontWeight.w600 : FontWeight.w400,
+              color: emphasize ? palette.textPrimary : palette.textSecondary,
+            ),
           ),
           const SizedBox(width: 12),
-          Flexible(
+          Expanded(
             child: Text(
               value,
               textAlign: TextAlign.end,

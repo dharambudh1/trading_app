@@ -8,10 +8,10 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/stock_universe.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/navigation/safe_navigation.dart';
+import '../../../core/widgets/app_feedback.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/empty_state_view.dart';
 import '../../../core/widgets/odometer_text.dart';
-import '../../../core/widgets/preferences_sheet.dart';
 import '../../../domain/portfolio/order.dart';
 import '../../../domain/portfolio/portfolio_repository.dart';
 import '../../../domain/portfolio/portfolio_snapshot.dart';
@@ -28,7 +28,7 @@ class OrdersScreen extends StatelessWidget {
   final void Function(String symbol) onOpenTicket;
 
   @override
-  // Renders minimalist AppBar, wallet balance header, and executed orders list.
+  // Renders minimalist AppBar, wallet balance card, and executed orders list.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = context.l10n;
@@ -43,7 +43,6 @@ class OrdersScreen extends StatelessWidget {
             onPressed: () => onOpenTicket(StockUniverse.symbols.first),
             icon: const AppIcon(HugeIcons.strokeRoundedAdd01, size: 21),
           ),
-          const PreferencesButton(),
         ],
       ),
       body: ValueListenableBuilder<PortfolioSnapshot>(
@@ -53,15 +52,31 @@ class OrdersScreen extends StatelessWidget {
           return Column(
             children: [
               Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+                margin: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: palette.divider, width: 0.7),
-                  ),
+                  color: palette.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: palette.divider, width: 0.7),
                 ),
                 child: Row(
                   children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: palette.subtleFill,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Center(
+                        child: AppIcon(
+                          HugeIcons.strokeRoundedWallet01,
+                          size: 20,
+                          color: palette.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,14 +88,14 @@ class OrdersScreen extends StatelessWidget {
                               fontSize: 10.5,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 3),
                           OdometerText(
                             text: snapshot.walletBalance.formatInr(),
                             style: AppTheme.tickerStyle(
                               context,
-                              fontSize: 29,
+                              fontSize: 25,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: -0.8,
+                              letterSpacing: -0.7,
                               tabular: true,
                             ),
                             enabled: palette.odometerEnabled,
@@ -88,25 +103,40 @@ class OrdersScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    OutlinedButton(
+                    OutlinedButton.icon(
                       // Prompts user confirmation before resetting wallet/history.
                       onPressed: () => unawaited(_confirmReset(context)),
-                      child: Text(l10n.resetButton),
+                      icon: AppIcon(
+                        HugeIcons.strokeRoundedRefresh,
+                        size: 15,
+                        color: palette.textPrimary,
+                      ),
+                      label: Text(l10n.resetButton),
                     ),
                   ],
                 ),
               ),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(color: palette.divider, width: 0.7),
                   ),
                 ),
-                child: Text(
-                  l10n.executedOrdersHeader(snapshot.orders.length),
-                  style: AppTheme.eyebrowStyle(context, fontSize: 10.5),
+                child: Row(
+                  children: [
+                    AppIcon(
+                      HugeIcons.strokeRoundedInvoice01,
+                      size: 14,
+                      color: palette.textSecondary,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      l10n.executedOrdersHeader(snapshot.orders.length),
+                      style: AppTheme.eyebrowStyle(context, fontSize: 10.5),
+                    ),
+                  ],
                 ),
               ),
               Expanded(
@@ -146,11 +176,23 @@ class OrdersScreen extends StatelessWidget {
   // Shows confirmation dialog and safely resets demo balance/orders on confirm.
   Future<void> _confirmReset(BuildContext context) async {
     final l10n = context.l10n;
+    final palette = context.palette;
+
     final confirmed = await SafeNav.showAppDialog<bool>(
       context: context,
-      // Builds the reset confirmation AlertDialog.
+      // Builds the reset confirmation AlertDialog with a leading warning icon.
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.resetAccountDialogTitle),
+        title: Row(
+          children: [
+            AppIcon(
+              HugeIcons.strokeRoundedRefresh,
+              size: 20,
+              color: palette.loss,
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(l10n.resetAccountDialogTitle)),
+          ],
+        ),
         content: Text(
           l10n.resetAccountDialogBody(
             PortfolioSnapshot.defaultInitialBalance.formatInr(),
@@ -175,14 +217,20 @@ class OrdersScreen extends StatelessWidget {
       ),
     );
 
-    if (confirmed == true) {
-      try {
-        await portfolioRepository.resetDemoAccount();
-      } catch (_) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l10n.actionFailedGeneric)));
-        }
+    if (confirmed != true) return;
+    try {
+      await portfolioRepository.resetDemoAccount();
+      if (context.mounted) {
+        AppFeedback.showSuccess(
+          context,
+          l10n.accountResetSuccess(
+            PortfolioSnapshot.defaultInitialBalance.formatInr(),
+          ),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        AppFeedback.showError(context, l10n.actionFailedGeneric);
       }
     }
   }
@@ -196,7 +244,7 @@ class _OrderHistoryTile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  // Renders side tag, symbol/qty, execution price/time, total, and DONE badge.
+  // Renders side badge icon, symbol/qty, price/time, total, and done badge.
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = context.l10n;
@@ -219,6 +267,24 @@ class _OrderHistoryTile extends StatelessWidget {
           ),
           child: Row(
             children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: sideColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Center(
+                  child: AppIcon(
+                    isBuy
+                        ? HugeIcons.strokeRoundedArrowUpRight01
+                        : HugeIcons.strokeRoundedArrowDownLeft01,
+                    size: 18,
+                    color: sideColor,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,7 +301,7 @@ class _OrderHistoryTile extends StatelessWidget {
                             color: sideColor,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 7),
                         Expanded(
                           child: Text(
                             l10n.orderHistoryTitle(
@@ -254,17 +320,31 @@ class _OrderHistoryTile extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 3),
-                    Text(
-                      l10n.orderHistoryMeta(
-                        order.executionPrice.formatInr(),
-                        timeStr,
-                      ),
-                      style: AppTheme.numericStyle(
-                        context,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                        color: palette.textSecondary,
-                      ),
+                    Row(
+                      children: [
+                        AppIcon(
+                          HugeIcons.strokeRoundedClock01,
+                          size: 12,
+                          color: palette.textSecondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            l10n.orderHistoryMeta(
+                              order.executionPrice.formatInr(),
+                              timeStr,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTheme.numericStyle(
+                              context,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                              color: palette.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -282,14 +362,25 @@ class _OrderHistoryTile extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
-                    l10n.orderStatusExecuted,
-                    style: AppTheme.eyebrowStyle(
-                      context,
-                      fontSize: 10,
-                      letterSpacing: 0.8,
-                      color: palette.gain,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppIcon(
+                        HugeIcons.strokeRoundedCheckmarkCircle02,
+                        size: 12,
+                        color: palette.gain,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        l10n.orderStatusExecuted,
+                        style: AppTheme.eyebrowStyle(
+                          context,
+                          fontSize: 10,
+                          letterSpacing: 0.8,
+                          color: palette.gain,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

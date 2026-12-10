@@ -55,6 +55,12 @@ class _FeedControlsBarState extends State<FeedControlsBar> {
                     ),
                   ),
                   const SizedBox(width: 7),
+                  AppIcon(
+                    HugeIcons.strokeRoundedActivity01,
+                    size: 14,
+                    color: statusColor,
+                  ),
+                  const SizedBox(width: 5),
                   Expanded(
                     child: Text(
                       cfg.isPaused

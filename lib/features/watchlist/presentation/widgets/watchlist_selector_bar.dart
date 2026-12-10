@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/navigation/safe_navigation.dart';
+import '../../../../core/widgets/app_feedback.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../domain/watchlist/watchlist.dart';
 import '../../cubit/watchlist_cubit.dart';
@@ -192,6 +193,7 @@ class WatchlistSelectorBar extends StatelessWidget {
         title: l10n.createWatchlistDialogTitle,
         confirmLabel: l10n.createButton,
         initialValue: '',
+        icon: HugeIcons.strokeRoundedBookmarkAdd02,
         onSubmit: cubit.createWatchlist,
       ),
     );
@@ -211,6 +213,7 @@ class WatchlistSelectorBar extends StatelessWidget {
         title: l10n.renameWatchlistDialogTitle,
         confirmLabel: l10n.saveButton,
         initialValue: watchlist.name,
+        icon: HugeIcons.strokeRoundedPencilEdit02,
         // Delegates rename validation and saving to WatchlistCubit.
         onSubmit: (name) => cubit.renameWatchlist(watchlist.id, name),
       ),
@@ -227,9 +230,19 @@ class WatchlistSelectorBar extends StatelessWidget {
 
     final confirmed = await SafeNav.showAppDialog<bool>(
       context: context,
-      // Builds the delete confirmation AlertDialog.
+      // Builds the delete confirmation AlertDialog with leading delete icon.
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.deleteWatchlistDialogTitle),
+        title: Row(
+          children: [
+            AppIcon(
+              HugeIcons.strokeRoundedDelete02,
+              size: 20,
+              color: ctx.palette.loss,
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(l10n.deleteWatchlistDialogTitle)),
+          ],
+        ),
         content: Text(
           l10n.deleteWatchlistDialogBody(
             watchlist.name,
@@ -260,8 +273,7 @@ class WatchlistSelectorBar extends StatelessWidget {
         await cubit.deleteWatchlist(watchlist.id);
       } catch (_) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l10n.actionFailedGeneric)));
+          AppFeedback.showError(context, l10n.actionFailedGeneric);
         }
       }
     }
@@ -275,12 +287,14 @@ class _WatchlistNameDialog extends StatefulWidget {
     required this.title,
     required this.confirmLabel,
     required this.initialValue,
+    required this.icon,
     required this.onSubmit,
   });
 
   final String title;
   final String confirmLabel;
   final String initialValue;
+  final AppIconData icon;
   final Future<WatchlistNameFailure?> Function(String name) onSubmit;
 
   @override
@@ -340,11 +354,18 @@ class _WatchlistNameDialogState extends State<_WatchlistNameDialog> {
     final l10n = context.l10n;
 
     return AlertDialog(
-      title: Text(widget.title),
+      title: Row(
+        children: [
+          AppIcon(widget.icon, size: 20, color: context.palette.textPrimary),
+          const SizedBox(width: 10),
+          Expanded(child: Text(widget.title)),
+        ],
+      ),
       content: TextField(
         controller: _controller,
         autofocus: true,
         maxLength: WatchlistCubit.maxNameLength,
+        textInputAction: TextInputAction.done,
         textCapitalization: TextCapitalization.words,
         decoration: InputDecoration(
           labelText: l10n.watchlistNameLabel,

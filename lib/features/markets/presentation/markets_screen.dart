@@ -5,7 +5,6 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/stock_universe.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/widgets/app_icon.dart';
-import '../../../../core/widgets/preferences_sheet.dart';
 import '../../../../domain/market/market_feed.dart';
 import 'widgets/feed_controls_bar.dart';
 import 'widgets/market_stock_tile.dart';
@@ -54,7 +53,6 @@ class _MarketsScreenState extends State<MarketsScreen> {
             // Toggles cleanly between dense list and 2-column grid layouts.
             onPressed: () => setState(() => _isGridView = !_isGridView),
           ),
-          const PreferencesButton(),
         ],
       ),
       body: Column(
