@@ -13,11 +13,13 @@ void main() {
       expect(cubit.state.themeMode, ThemeMode.dark);
       expect(cubit.state.language, AppLanguage.english);
       expect(cubit.state.tickFlashStyle, TickFlashStyle.trailing);
+      expect(cubit.state.odometerEnabled, isTrue);
       expect(cubit.state.locale, const Locale('en'));
 
       await cubit.setThemeMode(ThemeMode.light);
       await cubit.setLanguage(AppLanguage.hindi);
       await cubit.setTickFlashStyle(TickFlashStyle.softFade);
+      await cubit.setOdometerEnabled(false);
       await cubit.close();
 
       // Restart with new cubit over same store
@@ -27,12 +29,15 @@ void main() {
       expect(cubit.state.themeMode, ThemeMode.light);
       expect(cubit.state.language, AppLanguage.hindi);
       expect(cubit.state.tickFlashStyle, TickFlashStyle.softFade);
+      expect(cubit.state.odometerEnabled, isFalse);
       expect(cubit.state.locale, const Locale('hi'));
 
       await cubit.setThemeMode(ThemeMode.system);
       expect(cubit.state.themeMode, ThemeMode.system);
       await cubit.setTickFlashStyle(TickFlashStyle.off);
       expect(cubit.state.tickFlashStyle, TickFlashStyle.off);
+      await cubit.setOdometerEnabled(true);
+      expect(cubit.state.odometerEnabled, isTrue);
     });
   });
 }

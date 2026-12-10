@@ -55,6 +55,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('flash_soft_fade_option')));
     await tester.pumpAndSettle();
 
+    // Toggle Odometer Spinner switch off then back on cleanly
+    await tester.tap(find.byKey(const ValueKey('odometer_toggle_switch')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('odometer_toggle_switch')));
+    await tester.pumpAndSettle();
+
     // Switch Language to Hindi
     await tester.tap(find.byKey(const ValueKey('lang_hi_option')));
     await tester.pumpAndSettle();
